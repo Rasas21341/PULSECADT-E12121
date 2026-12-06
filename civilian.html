@@ -3180,7 +3180,7 @@ function selectCivilianCard(civilian, cardElement) {
                     .from("citations")
                     .select("*")
                     .eq("civilian_id", civilianId)
-                    .eq("status", "paid")
+                    .eq("paid", true)
                     .order("created_at", { ascending: false });
                 if (error) {
                     list.innerHTML = '<div class="banking-activity-empty">Failed to load activity.</div>';
