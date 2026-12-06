@@ -2492,6 +2492,36 @@
                                     </div>
                                     <div class="members-view-list" id="membersViewList"></div>
                                 </div>
+
+                                <div class="modal-overlay" id="moneyGiveModal">
+                                    <div class="modal">
+                                        <div class="modal-header">
+                                            <div class="modal-title">Give Money</div>
+                                            <button type="button" class="modal-close" id="moneyGiveClose" aria-label="Close">×</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Member</label>
+                                                <div style="font-weight:700;color:#0f172a;" id="moneyGiveMemberName"></div>
+                                            </div>
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Current Balance</label>
+                                                <div style="color:#64748b;" id="moneyGiveCurrentBal">$0.00</div>
+                                            </div>
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Amount ($)</label>
+                                                <input type="text" id="moneyGiveAmount" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div class="field" style="margin-bottom:16px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Banking ID</label>
+                                                <input type="text" id="moneyGiveBankId" placeholder="LC-00000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div id="moneyGiveError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <div id="moneyGiveSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <button type="button" id="moneyGiveSubmit" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">Give Money</button>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="departments-view" id="departmentsView">
                                     <div class="members-view-header">
                                         <div class="members-view-title">Departments</div>
@@ -3229,7 +3259,7 @@ if (supervisorInput) {
 
                                 // Attach give-money click listeners directly to avoid data-attribute issues
                                 targetEl.querySelectorAll(".give-money-btn").forEach((btn) => {
-                                    btn.addEventListener("click", async (ev) => {
+                                    btn.addEventListener("click", (ev) => {
                                         const userId = ev.currentTarget.getAttribute("data-user-id");
                                         if (!userId) {
                                             alert("Could not identify member.");
@@ -3237,22 +3267,66 @@ if (supervisorInput) {
                                         }
                                         const memberName = (targetEl.emailById && targetEl.emailById[userId]) || userId;
                                         const currentBal = (targetEl.balanceById && targetEl.balanceById[userId]) || 0;
-                                        const amountStr = prompt(`Give money to ${memberName} (current balance: $${currentBal.toFixed(2)}):`);
-                                        if (amountStr === null) return;
-                                        const amount = Number(amountStr);
-                                        if (!amount || amount <= 0) {
-                                            alert("Please enter a valid amount.");
-                                            return;
+
+                                        const moneyModal = document.getElementById("moneyGiveModal");
+                                        const moneyMemberName = document.getElementById("moneyGiveMemberName");
+                                        const moneyCurrentBal = document.getElementById("moneyGiveCurrentBal");
+                                        const moneyAmountInput = document.getElementById("moneyGiveAmount");
+                                        const moneyBankIdInput = document.getElementById("moneyGiveBankId");
+                                        const moneySubmitBtn = document.getElementById("moneyGiveSubmit");
+                                        const moneyCloseBtn = document.getElementById("moneyGiveClose");
+                                        const moneyError = document.getElementById("moneyGiveError");
+                                        const moneySuccess = document.getElementById("moneyGiveSuccess");
+
+                                        if (!moneyModal) return;
+
+                                        moneyMemberName.textContent = memberName;
+                                        moneyCurrentBal.textContent = currentBal.toFixed(2);
+                                        moneyAmountInput.value = "";
+                                        moneyBankIdInput.value = "";
+                                        moneyError.style.display = "none";
+                                        moneySuccess.style.display = "none";
+
+                                        moneyModal.dataset.userId = userId;
+                                        moneyModal.dataset.currentBal = String(currentBal);
+                                        moneyModal.classList.add("open");
+
+                                        const closeModal = () => { moneyModal.classList.remove("open"); };
+
+                                        const onSubmit = async () => {
+                                            const amountStr = moneyAmountInput ? moneyAmountInput.value.trim() : "";
+                                            const bankId = moneyBankIdInput ? moneyBankIdInput.value.trim() : "";
+                                            const amount = Number(amountStr);
+                                            if (!amount || amount <= 0) {
+                                                if (moneyError) { moneyError.textContent = "Please enter a valid amount."; moneyError.style.display = "block"; }
+                                                return;
+                                            }
+                                            try {
+                                                const update = { balance: currentBal + amount };
+                                                const { error: updErr } = await localSupabase
+                                                    .from("users")
+                                                    .update(update)
+                                                    .eq("id", userId);
+                                                if (updErr) throw updErr;
+
+                                                if (moneySuccess) { moneySuccess.textContent = "Money given successfully."; moneySuccess.style.display = "block"; }
+                                                setTimeout(() => { closeModal(); loadMembersInto(targetEl, { loadingText: "Loading members...", openDropdown: false }); }, 800);
+                                            } catch (err) {
+                                                if (moneyError) { moneyError.textContent = "Failed to give money: " + (err.message || err); moneyError.style.display = "block"; }
+                                            }
+                                        };
+
+                                        if (moneySubmitBtn) {
+                                            moneySubmitBtn.onclick = null;
+                                            moneySubmitBtn.addEventListener("click", onSubmit);
                                         }
-                                        try {
-                                            const { error: updErr } = await localSupabase
-                                                .from("users")
-                                                .update({ balance: currentBal + amount })
-                                                .eq("id", userId);
-                                            if (updErr) throw updErr;
-                                            loadMembersInto(targetEl, { loadingText: "Loading members...", openDropdown: false });
-                                        } catch (err) {
-                                            alert("Failed to give money: " + (err.message || err));
+                                        if (moneyCloseBtn) {
+                                            moneyCloseBtn.onclick = null;
+                                            moneyCloseBtn.addEventListener("click", closeModal);
+                                        }
+                                        if (moneyModal) {
+                                            moneyModal.onclick = null;
+                                            moneyModal.addEventListener("click", (e) => { if (e.target === moneyModal) closeModal(); });
                                         }
                                     });
                                 });
