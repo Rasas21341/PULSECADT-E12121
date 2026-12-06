@@ -3145,13 +3145,15 @@ function selectCivilianCard(civilian, cardElement) {
                     const date = c.created_at ? new Date(c.created_at).toLocaleDateString() : "";
                     const citationNo = c.citation_number ? "#" + c.citation_number : "";
                     const fine = c.fine != null && c.fine !== "" ? " ($" + Number(c.fine).toFixed(2) + ")" : "";
-                    const isPaid = c.status === "paid" || c.paid === true;
+                    const isPaid = c.status === "paid" || c.paid === true || c.paid === 1 || c.paid === "true";
+                    const statusLabel = isPaid ? "Paid" : "Open";
+                    const statusColor = isPaid ? "#15803d" : "#64748b";
                     const payBtn = isPaid ? '<span class="banking-ticket-badge paid">Paid</span>' : '<button type="button" class="banking-pay-btn" data-citation-id="' + escapeHtml(String(c.id)) + '" data-fine="' + escapeHtml(String(c.fine || "0")) + '">Pay $' + Number(c.fine || 0).toFixed(2) + '</button>';
                     return `
                         <div class="banking-ticket-item" data-citation-id="${escapeHtml(String(c.id))}">
                             <div class="banking-ticket-top">
                                 <span class="banking-ticket-type">Citation ${escapeHtml(citationNo)}${escapeHtml(fine)}</span>
-                                <span class="banking-ticket-status">${escapeHtml(c.statute || "Violation")}</span>
+                                <span class="banking-ticket-status" style="color:${statusColor};font-weight:700;">${statusLabel}</span>
                             </div>
                             <div class="banking-ticket-preview">${escapeHtml((c.reason || "").slice(0, 70))}</div>
                             <div class="banking-ticket-date">${escapeHtml(c.location || "")} ${escapeHtml(date)}</div>
