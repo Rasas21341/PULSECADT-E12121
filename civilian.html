@@ -1373,11 +1373,23 @@
             if (!localSupabase) return null;
             try {
                 const { data: { user } } = await localSupabase.auth.getUser();
-                return user;
+                if (user) return user;
             } catch (err) {
                 console.error("Auth check failed:", err);
-                return null;
             }
+            // Discord fallback: signed in via Discord but not Supabase auth
+            try {
+                const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                if (discordUser && discordUser.id) {
+                    return {
+                        id: "discord-" + discordUser.id,
+                        email: discordUser.email || "",
+                        discord: true,
+                        username: discordUser.display_name || discordUser.global_name || discordUser.username || ""
+                    };
+                }
+            } catch (e) {}
+            return null;
         }
 
         async function loadMyCivilians() {
