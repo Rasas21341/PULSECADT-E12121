@@ -3269,7 +3269,24 @@ if (supervisorInput) {
                                 // Give Money handler (global, called via inline onclick)
                                 window.handleGiveMoneyClick = async function(button, userId) {
                                     if (!userId) {
-                                        alert("Could not identify member.");
+                                        // Fallback: look up userId from DOM by finding member email
+                                        const memberRow = button.closest(".member-row, .member-item");
+                                        if (memberRow) {
+                                            const emailSpan = memberRow.querySelector(".member-email");
+                                            if (emailSpan) {
+                                                const email = emailSpan.textContent.trim();
+                                                const idByEmail = {};
+                                                // Build lookup from emailById on membersViewList
+                                                const mvList = document.getElementById("membersViewList");
+                                                const eById = mvList ? mvList.emailById : {};
+                                                if (eById) {
+                                                    Object.entries(eById).forEach(([uid, em]) => { idByEmail[em] = uid; });
+                                                }
+                                                userId = idByEmail[email] || "";
+                                            }
+                                        }
+                                    }
+                                    if (!userId) {
                                         return;
                                     }
 
