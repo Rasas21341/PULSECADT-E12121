@@ -136,6 +136,29 @@
             background: #eff6ff;
         }
 
+        .banking-account-box .transfer-btn {
+            margin-top: 10px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #2563eb;
+            background: #ffffff;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease;
+            width: 100%;
+        }
+
+        .banking-account-box .transfer-btn:hover {
+            background: #eff6ff;
+        }
+
+        .banking-account-box .transfer-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .banking-account-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1313,11 +1336,13 @@
                         <label class="banking-account-label" for="checkingBalance"><span class="banking-account-icon" aria-hidden="true">▰</span>Checking</label>
                         <input type="text" id="checkingBalance" aria-label="Checking balance" placeholder="$0.00" />
                         <div class="banking-account-id" id="checkingBankingId">LC-00000</div>
+                        <button type="button" class="transfer-btn" id="transferToSavingsBtn">Transfer to Savings</button>
                     </div>
                     <div class="banking-account-box savings">
                         <label class="banking-account-label" for="savingsBalance"><span class="banking-account-icon" aria-hidden="true">◆</span>Savings</label>
                         <input type="text" id="savingsBalance" aria-label="Savings balance" placeholder="$0.00" />
                         <div class="banking-account-id" id="savingsBankingId">LC-00000</div>
+                        <button type="button" class="transfer-btn" id="transferToCheckingBtn">Transfer to Checking</button>
                     </div>
                 </div>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
