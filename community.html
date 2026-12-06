@@ -3275,14 +3275,22 @@ if (supervisorInput) {
                                             const emailSpan = memberRow.querySelector(".member-email");
                                             if (emailSpan) {
                                                 const email = emailSpan.textContent.trim();
-                                                const idByEmail = {};
-                                                // Build lookup from emailById on membersViewList
                                                 const mvList = document.getElementById("membersViewList");
                                                 const eById = mvList ? mvList.emailById : {};
                                                 if (eById) {
-                                                    Object.entries(eById).forEach(([uid, em]) => { idByEmail[em] = uid; });
+                                                    const match = Object.entries(eById).find(([uid, em]) => em === email);
+                                                    if (match) userId = match[0];
                                                 }
-                                                userId = idByEmail[email] || "";
+                                                if (!userId && localSupabase) {
+                                                    try {
+                                                        const { data } = await localSupabase
+                                                            .from("users")
+                                                            .select("id")
+                                                            .eq("email", email)
+                                                            .maybeSingle();
+                                                        if (data) userId = data.id;
+                                                    } catch (e) {}
+                                                }
                                             }
                                         }
                                     }
