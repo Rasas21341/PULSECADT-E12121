@@ -1270,6 +1270,31 @@
             background: #f8fafc;
         }
 
+        .member-balance {
+            float: right;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .give-money-btn {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #2563eb;
+            background: #ffffff;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 6px;
+        }
+
+        .give-money-btn:hover {
+            background: #eff6ff;
+        }
+
         .approval-options {
             display: flex;
             gap: 8px;
@@ -3336,6 +3361,29 @@ if (res.ok) {
                                 if (supBtn) {
                                     const userId = supBtn.getAttribute("data-user-id");
                                     await toggleSupervisor(userId, membersViewList, false);
+                                }
+                                const giveMoneyBtn = e.target.closest(".give-money-btn");
+                                if (giveMoneyBtn) {
+                                    const userId = giveMoneyBtn.getAttribute("data-user-id");
+                                    const memberName = emailById[userId] || userId;
+                                    const currentBal = balanceById[userId] || 0;
+                                    const amountStr = prompt(`Give money to ${memberName} (current balance: $${currentBal.toFixed(2)}):`);
+                                    if (amountStr === null) return;
+                                    const amount = Number(amountStr);
+                                    if (!amount || amount <= 0) {
+                                        alert("Please enter a valid amount.");
+                                        return;
+                                    }
+                                    try {
+                                        const { error: updErr } = await localSupabase
+                                            .from("users")
+                                            .update({ balance: currentBal + amount })
+                                            .eq("id", userId);
+                                        if (updErr) throw updErr;
+                                        loadMembersInto(membersViewList, { loadingText: "Loading members...", openDropdown: false });
+                                    } catch (err) {
+                                        alert("Failed to give money: " + (err.message || err));
+                                    }
                                 }
                             });
                             membersViewList.addEventListener("change", async (e) => {
