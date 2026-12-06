@@ -3223,6 +3223,8 @@ if (supervisorInput) {
                                         return `<div class="member-row" style="display:flex;align-items:center;gap:8px;"><button type="button" class="member-btn" style="flex:1;">${memberAvatarHtml}${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</button><button type="button" class="give-money-btn" data-user-id="${esc(r.user_id)}">Give</button></div>`;
                                     }).join('');
                                 }
+                                targetEl.emailById = emailById;
+                                targetEl.balanceById = balanceById;
                                 targetEl.innerHTML = html;
                             } catch (err) {
                                 console.error("Failed to load members:", err);
@@ -3367,8 +3369,8 @@ if (res.ok) {
                                 const giveMoneyBtn = e.target.closest(".give-money-btn");
                                 if (giveMoneyBtn) {
                                     const userId = giveMoneyBtn.getAttribute("data-user-id");
-                                    const memberName = emailById[userId] || userId;
-                                    const currentBal = balanceById[userId] || 0;
+                                    const memberName = (e.currentTarget.emailById && e.currentTarget.emailById[userId]) || userId;
+                                    const currentBal = (e.currentTarget.balanceById && e.currentTarget.balanceById[userId]) || 0;
                                     const amountStr = prompt(`Give money to ${memberName} (current balance: $${currentBal.toFixed(2)}):`);
                                     if (amountStr === null) return;
                                     const amount = Number(amountStr);
