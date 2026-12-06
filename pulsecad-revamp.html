@@ -1113,7 +1113,7 @@
          @media (max-width: 480px) {
              .topbar { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
              .topbar .login-btn, .topbar .pro-btn, .topbar .features-btn { padding: 4px 8px; font-size: 11px; }
-         }
+
             .join-community-centered-btn {
                 padding: 6px 12px;
                 font-size: 12px;
@@ -1988,6 +1988,155 @@
               display: none;
           }
         </style>
+        <style>
+          .advent-calendar {
+              margin: 24px auto 0;
+              max-width: 640px;
+              width: 100%;
+          }
+          .advent-title {
+              font-size: 16px;
+              font-weight: 700;
+              color: #0f172a;
+              text-align: center;
+              margin-bottom: 14px;
+          }
+          .advent-grid {
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 10px;
+          }
+          .advent-door {
+              width: 110px;
+              height: 110px;
+              border-radius: 14px;
+              border: 2px solid #cbd5e1;
+              background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              cursor: pointer;
+              position: relative;
+              transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+              font-family: inherit;
+          }
+          .advent-door:hover {
+              transform: translateY(-3px);
+              box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+              border-color: #2563eb;
+          }
+          .advent-door.opened {
+              cursor: default;
+              background: #ffffff;
+              border-color: #22c55e;
+              box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+          }
+          .advent-door:active { transform: scale(0.98); }
+          .advent-day {
+              font-size: 11px;
+              font-weight: 700;
+              color: #64748b;
+              margin-bottom: 6px;
+          }
+          .advent-icon {
+              font-size: 34px;
+              margin-bottom: 4px;
+          }
+          .advent-locked {
+              opacity: 0.55;
+              filter: grayscale(0.6);
+          }
+          .advent-locked .advent-icon { opacity: 0.6; }
+          .advent-popup {
+              position: fixed;
+              inset: 0;
+              background: rgba(15, 23, 42, 0.55);
+              display: none;
+              align-items: center;
+              justify-content: center;
+              z-index: 1200;
+              padding: 16px;
+          }
+          .advent-popup.open { display: flex; }
+          .advent-modal {
+              background: #ffffff;
+              border-radius: 16px;
+              border: 1px solid #e2e8f0;
+              padding: 22px;
+              width: 100%;
+              max-width: 360px;
+              text-align: center;
+              box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+          }
+          .advent-modal-close {
+              border: none;
+              background: transparent;
+              color: #64748b;
+              font-size: 22px;
+              cursor: pointer;
+              line-height: 1;
+              position: absolute;
+              top: 10px;
+              right: 12px;
+          }
+          .advent-modal-day {
+              font-size: 13px;
+              font-weight: 700;
+              color: #2563eb;
+              margin-bottom: 10px;
+          }
+          .advent-modal-content {
+              font-size: 16px;
+              font-weight: 700;
+              color: #0f172a;
+              margin-bottom: 14px;
+              min-height: 40px;
+          }
+          .advent-modal-desc {
+              font-size: 13px;
+              color: #64748b;
+              line-height: 1.5;
+              margin-bottom: 16px;
+          }
+          .advent-btn {
+              width: 100%;
+              padding: 10px 14px;
+              border-radius: 10px;
+              border: none;
+              background: #2563eb;
+              color: #ffffff;
+              font-size: 14px;
+              font-weight: 700;
+              cursor: pointer;
+          }
+          .advent-btn:hover { background: #1d4ed8; }
+          .advent-btn.secondary {
+              background: #f1f5f9;
+              color: #334155;
+              margin-top: 8px;
+          }
+          .advent-btn.secondary:hover { background: #e2e8f0; }
+          @media (max-width: 640px) {
+              .advent-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+              .advent-door { width: 90px; height: 90px; }
+              .advent-icon { font-size: 26px; }
+          }
+          .advent-open-btn {
+              margin-top: 16px;
+              padding: 10px 16px;
+              border-radius: 10px;
+              border: none;
+              background: #2563eb;
+              color: #ffffff;
+              font-size: 14px;
+              font-weight: 700;
+              cursor: pointer;
+              width: 100%;
+              max-width: 260px;
+          }
+          .advent-open-btn:hover { background: #1d4ed8; }
+        </style>
 <style>
 body{background:#0C0D10!important;color:#e6e6e6!important}
 </style>
@@ -2060,6 +2209,7 @@ enable-ga="false"
             <button type="button" class="login-btn" id="topbarPricingBtn" onclick="document.getElementById('pricingOverlay').style.display='flex'">Pricing</button>
             <div class="tos-dropdown-wrap">
                 <button type="button" class="features-btn" id="topbarTosBtn">More</button>
+                <button type="button" class="features-btn" id="topbarAdventBtn">Advent</button>
                 <div class="features-dropdown" id="tosDropdown" style="right:0;">
                     <button type="button" class="features-dropdown-item" id="tosDropdownItem">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;">
@@ -2141,6 +2291,12 @@ enable-ga="false"
         <h1>PulseCAD Revamp</h1>
         <p>We are actively working on the PulseCAD Revamp. Updates are in progress.</p>
         <span class="status"><span class="status-dot"></span>In Progress</span>
+
+        <div class="advent-calendar">
+            <div class="advent-title">🎄 Holiday Advent Calendar</div>
+            <div class="advent-grid" id="adventGrid" style="display:none;"></div>
+            <button type="button" class="advent-open-btn" id="adventOpenBtn">Open Advent Calendar</button>
+        </div>
 </div>
     
     <div class="logged-in-screen" id="loggedInScreen">
@@ -2380,7 +2536,13 @@ enable-ga="false"
         console.log("window.supabase:", typeof window.supabase);
         try {
             if (typeof window.supabase !== "undefined") {
-                localSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                localSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: {
+                        persistSession: false,
+                        autoRefreshToken: false,
+                        detectSessionInUrl: false
+                    }
+                });
                 console.log("Supabase client created:", !!localSupabase);
             } else {
                 console.error("window.supabase is undefined - CDN script may not have loaded");
@@ -2441,7 +2603,9 @@ enable-ga="false"
                         return { userId: data.user.id || null, email: data.user.email };
                     }
                 } catch (err) {
-                    console.error("Failed to get authenticated account:", err);
+                    if (err?.name !== "AuthSessionMissingError") {
+                        console.error("Failed to get authenticated account:", err);
+                    }
                 }
             }
 
@@ -4117,6 +4281,142 @@ if (action === "leave") {
             }
         }
 
+        // Advent Calendar (shows only when not signed in)
+        (function initAdventCalendar() {
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initAdventCalendar, { once: true });
+                return;
+            }
+
+            const grid = document.getElementById("adventGrid");
+            const popup = document.getElementById("adventPopup");
+            const openBtn = document.getElementById("adventOpenBtn");
+            if (!grid || !popup) return;
+
+            const prizes = [
+                { icon: "🎁", text: "Free Starter Pack", desc: "A welcome bundle to get you started." },
+                { icon: "⭐", text: "Bonus XP Boost", desc: "Double XP for your next session." },
+                { icon: "🎟️", text: "Redeem Ticket", desc: "One free community redeem ticket." },
+                { icon: "💎", text: "Gem Shard", desc: "A shard of premium currency." },
+                { icon: "🧢", text: "Exclusive Hat", desc: "Limited-edition winter hat." },
+                { icon: "🎫", text: "Fast Pass", desc: "Skip the queue once." },
+                { icon: "🦊", text: "Pet Fox", desc: "A loyal companion for your profile." },
+                { icon: "🪙", text: "500 Coins", desc: "Add some coins to your wallet." },
+                { icon: "🎧", text: "Support Badge", desc: "Show you helped the community." },
+                { icon: "🔮", text: "Mystery Box", desc: "What's inside? Open to find out." },
+                { icon: "🎨", text: "Theme Pack", desc: "Customize your look." },
+                { icon: "🏆", text: "Trophy", desc: "Display your achievement." },
+                { icon: "🎄", text: "Tree Ornament", desc: "Festive profile decoration." },
+                { icon: "🍪", text: "Cookie Treat", desc: "A sweet little bonus." },
+                { icon: "❄️", text: "Snowflake Frame", desc: "Winter profile frame." },
+                { icon: "🎅", text: "Santa Outfit", desc: "Holiday avatar clothing." },
+                { icon: "🛷", text: "Sled Ride", desc: "Seasonal emote." },
+                { icon: "🔔", text: "Jingle Bell", desc: "Profile accessory." },
+                { icon: "🕯️", text: "Candle Glow", desc: "Cozy profile effect." }
+            ];
+
+            const today = new Date();
+            let opened = [];
+            try {
+                opened = JSON.parse(localStorage.getItem("pulsecad_advent_opened") || "[]");
+            } catch (_) {
+                opened = [];
+            }
+            let doorsRendered = false;
+            const doors = [];
+
+            function isDayUnlocked(day) {
+                const d = new Date(today.getFullYear(), 11, day, 0, 0, 0, 0);
+                return today >= d;
+            }
+
+            function renderDoors() {
+                if (doorsRendered) return;
+                doorsRendered = true;
+                grid.style.display = "grid";
+                if (openBtn) openBtn.style.display = "none";
+
+                for (let i = 1; i <= 19; i++) {
+                    const doorEl = document.createElement("div");
+                    doorEl.className = "advent-door";
+                    doorEl.dataset.day = i;
+
+                    const dayNumEl = document.createElement("div");
+                    dayNumEl.className = "advent-day";
+                    dayNumEl.textContent = "Day " + i;
+
+                    const iconEl = document.createElement("div");
+                    iconEl.className = "advent-icon";
+                    iconEl.textContent = prizes[i - 1]?.icon || "❓";
+
+                    doorEl.appendChild(dayNumEl);
+                    doorEl.appendChild(iconEl);
+                    grid.appendChild(doorEl);
+                    doors.push({ el: doorEl, day: i, prize: prizes[i - 1] || { icon: "❓", text: "Surprise", desc: "A mystery reward." } });
+                }
+                render();
+            }
+
+            function render() {
+                doors.forEach(({ el, day, prize }) => {
+                    const alreadyOpened = opened.includes(day);
+                    const unlocked = isDayUnlocked(day);
+
+                    if (alreadyOpened) {
+                        el.classList.add("opened");
+                        el.classList.remove("locked");
+                        el.querySelector(".advent-day").textContent = "Day " + day + " ✓";
+                        el.onclick = null;
+                    } else if (unlocked) {
+                        el.classList.remove("opened", "locked");
+                        el.onclick = () => openDoor(day, prize);
+                    } else {
+                        el.classList.add("locked");
+                        el.classList.remove("opened");
+                        el.onclick = null;
+                    }
+                });
+            }
+
+            function openDoor(day, prize) {
+                if (opened.includes(day)) return;
+                if (!isDayUnlocked(day)) return;
+
+                opened.push(day);
+                try {
+                    localStorage.setItem("pulsecad_advent_opened", JSON.stringify(opened));
+                } catch (_) {
+                    // Storage can be unavailable when tracking prevention is enabled.
+                }
+
+                const modal = popup.querySelector(".advent-modal");
+                const dayEl = modal.querySelector(".advent-modal-day");
+                const iconEl = modal.querySelector(".advent-modal-icon");
+                const contentEl = modal.querySelector(".advent-modal-content");
+                const descEl = modal.querySelector(".advent-modal-desc");
+
+                dayEl.textContent = "Day " + day;
+                iconEl.textContent = prize.icon;
+                contentEl.textContent = prize.text;
+                descEl.textContent = prize.desc;
+
+                popup.classList.add("open");
+                render();
+            }
+
+            popup.querySelector(".advent-modal-close").onclick = () => popup.classList.remove("open");
+            popup.querySelector(".advent-btn.secondary").onclick = () => popup.classList.remove("open");
+            popup.onclick = (e) => { if (e.target === popup) popup.classList.remove("open"); };
+
+            if (openBtn) {
+                openBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    renderDoors();
+                });
+            }
+            window.renderAdventDoors = renderDoors;
+        })();
+
         loadCommunities();
 
         if (createCommunityCenteredBtn) {
@@ -5086,6 +5386,32 @@ if (joinCommunityCenteredBtn) {
             });
         }
 
+        const topbarAdventBtn = document.getElementById("topbarAdventBtn");
+        const adventPopup = document.getElementById("adventPopup");
+        const adventOpenBtn = document.getElementById("adventOpenBtn");
+        if (topbarAdventBtn && adventPopup) {
+            topbarAdventBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (tosDropdown) tosDropdown.classList.remove("open");
+                if (typeof window.renderAdventDoors === "function") window.renderAdventDoors();
+                adventPopup.classList.toggle("open");
+            });
+            document.addEventListener("click", (e) => {
+                if (adventPopup && !adventPopup.contains(e.target) && e.target !== topbarAdventBtn && e.target !== adventOpenBtn) {
+                    adventPopup.classList.remove("open");
+                }
+            });
+            adventPopup.addEventListener("click", (e) => {
+                e.stopPropagation();
+            });
+        }
+        if (adventOpenBtn && adventPopup) {
+            adventOpenBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                adventPopup.classList.add("open");
+            });
+        }
+
         function setTosDropdownVisible(visible) {
             const wrap = document.querySelector(".tos-dropdown-wrap");
             if (wrap) wrap.style.display = visible ? "" : "none";
@@ -5245,6 +5571,18 @@ if (joinCommunityCenteredBtn) {
       <button type="button" class="cc-btn-cancel" id="ccModalCancel">Cancel</button>
       <button type="button" class="cc-btn-create" id="ccModalCreate">Create Community</button>
     </div>
+  </div>
+</div>
+
+<div class="advent-popup" id="adventPopup">
+  <div class="advent-modal">
+    <button type="button" class="advent-modal-close" aria-label="Close">×</button>
+    <div class="advent-modal-day">Day 1</div>
+    <div class="advent-modal-icon">🎁</div>
+    <div class="advent-modal-content">Free Starter Pack</div>
+    <div class="advent-modal-desc">A welcome bundle to get you started.</div>
+    <button type="button" class="advent-btn">Claim</button>
+    <button type="button" class="advent-btn secondary">Close</button>
   </div>
 </div>
 

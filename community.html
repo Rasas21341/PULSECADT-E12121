@@ -4299,8 +4299,8 @@ async function addDepartment(name, passcode, banner, type) {
                         const penalCodesBtn = document.getElementById("penalCodesBtn");
                         const penalCodesList = document.getElementById("penalCodesList");
 
-                        const communityIsPro = !!(communityData && communityData.pro);
-                        if (documentsBtn && !communityIsPro) {
+                        const communityIsPro = true; // docs are free
+                        if (false && documentsBtn && !communityIsPro) {
                             documentsBtn.disabled = true;
                             documentsBtn.style.opacity = "0.5";
                             documentsBtn.style.cursor = "not-allowed";
