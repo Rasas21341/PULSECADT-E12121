@@ -2954,13 +2954,13 @@ function selectCivilianCard(civilian, cardElement) {
                     const status = t.status || "open";
                     const created = t.created_at ? new Date(t.created_at).toLocaleDateString() : "";
                     return `
-                        <div class="banking-ticket-item" data-id="${t.id}">
+                        <div class="banking-ticket-item" data-id="${escapeHtml(String(t.id))}">
                             <div class="banking-ticket-top">
-                                <span class="banking-ticket-type">${t.report_type || "Regular Support"}</span>
-                                <span class="banking-ticket-status">${status}</span>
+                                <span class="banking-ticket-type">${escapeHtml(t.report_type || "Regular Support")}</span>
+                                <span class="banking-ticket-status">${escapeHtml(status)}</span>
                             </div>
-                            <div class="banking-ticket-preview">${(t.description || "").slice(0, 70)}</div>
-                            <div class="banking-ticket-date">${created}</div>
+                            <div class="banking-ticket-preview">${escapeHtml((t.description || "").slice(0, 70))}</div>
+                            <div class="banking-ticket-date">${escapeHtml(created)}</div>
                         </div>
                     `;
                 }).join("");
