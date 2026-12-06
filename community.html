@@ -3267,36 +3267,27 @@ if (supervisorInput) {
                                 targetEl.innerHTML = html;
 
                                 // Give Money handler (global, called via inline onclick)
-                                window.handleGiveMoneyClick = async function(button, userId) {
-                                    if (!userId) {
-                                        // Fallback: look up userId from DOM by finding member email
-                                        const memberRow = button.closest(".member-row, .member-item");
-                                        if (memberRow) {
-                                            const emailSpan = memberRow.querySelector(".member-email");
-                                            if (emailSpan) {
-                                                const email = emailSpan.textContent.trim();
-                                                const mvList = document.getElementById("membersViewList");
-                                                const eById = mvList ? mvList.emailById : {};
-                                                if (eById) {
-                                                    const match = Object.entries(eById).find(([uid, em]) => em === email);
-                                                    if (match) userId = match[0];
-                                                }
-                                                if (!userId && localSupabase) {
-                                                    try {
-                                                        const { data } = await localSupabase
-                                                            .from("users")
-                                                            .select("id")
-                                                            .eq("email", email)
-                                                            .maybeSingle();
-                                                        if (data) userId = data.id;
-                                                    } catch (e) {}
-                                                }
-                                            }
-                                        }
+                                window.handleGiveMoneyClick = async function(button) {
+                                    const memberRow = button.closest(".member-row, .member-item");
+                                    if (!memberRow) return;
+                                    const emailSpan = memberRow.querySelector(".member-email");
+                                    if (!emailSpan) return;
+                                    const email = emailSpan.textContent.trim();
+
+                                    let userId = null;
+                                    const mvList = document.getElementById("membersViewList");
+                                    const eById = mvList ? mvList.emailById : {};
+                                    if (eById) {
+                                        const match = Object.entries(eById).find(([uid, e]) => e === email);
+                                        if (match) userId = match[0];
                                     }
-                                    if (!userId) {
-                                        return;
+                                    if (!userId && localSupabase) {
+                                        try {
+                                            const { data } = await localSupabase.from("users").select("id").eq("email", email).maybeSingle();
+                                            if (data) userId = data.id;
+                                        } catch (e) {}
                                     }
+                                    if (!userId) return;
 
                                     const moneyModal = document.getElementById("moneyGiveModal");
                                     const moneyMemberName = document.getElementById("moneyGiveMemberName");
@@ -3310,14 +3301,10 @@ if (supervisorInput) {
 
                                     if (!moneyModal) return;
 
-                                    const membersViewList = document.getElementById("membersViewList");
-                                    const emailById = membersViewList ? membersViewList.emailById : {};
-                                    const balanceById = membersViewList ? membersViewList.balanceById : {};
-
-                                    const memberName = (emailById && emailById[userId]) || userId;
+                                    const balanceById = mvList ? mvList.balanceById : {};
                                     const currentBal = (balanceById && balanceById[userId]) || 0;
 
-                                    moneyMemberName.textContent = memberName;
+                                    moneyMemberName.textContent = email;
                                     moneyCurrentBal.textContent = currentBal.toFixed(2);
                                     moneyAmountInput.value = "";
                                     moneyBankIdInput.value = "";
@@ -3340,11 +3327,9 @@ if (supervisorInput) {
                                         }
                                         try {
                                             const update = { balance: currentBal + amount };
-                                            const { error: updErr } = await localSupabase
-                                                .from("users")
-                                                .update(update)
-                                                .eq("id", userId);
+                                            const { error: updErr } = await localSupabase.from("users").update(update).eq("id", userId);
                                             if (updErr) throw updErr;
+
 
                                             if (moneySuccess) { moneySuccess.textContent = "Money given successfully."; moneySuccess.style.display = "block"; }
                                             setTimeout(() => { 
