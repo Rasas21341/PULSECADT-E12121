@@ -2921,16 +2921,26 @@ function selectCivilianCard(civilian, cardElement) {
             if (!list || !localSupabase) return;
             list.innerHTML = `<div class="banking-ticket-empty">Loading tickets...</div>`;
             try {
-                const { data: { user } } = await localSupabase.auth.getUser();
+                const user = await getCurrentUser();
                 if (!user) {
-                    list.innerHTML = `<div class="banking-ticket-empty">Log in to view your tickets.</div>`;
+                    list.innerHTML = `<div class="banking-ticket-empty">Log in with Discord to view your tickets.</div>`;
                     return;
                 }
-                const { data, error } = await localSupabase
+                const query = localSupabase
                     .from("support_tickets")
                     .select("*")
-                    .or(`user_id.eq.${user.id},email.eq.${user.email}`)
                     .order("created_at", { ascending: false });
+                if (user.discord) {
+                    if (user.email) {
+                        query.eq("email", user.email);
+                    } else {
+                        list.innerHTML = `<div class="banking-ticket-empty">No email found for your Discord account.</div>`;
+                        return;
+                    }
+                } else {
+                    query.or(`user_id.eq.${user.id},email.eq.${user.email}`);
+                }
+                const { data, error } = await query;
                 if (error) {
                     list.innerHTML = `<div class="banking-ticket-empty">Failed to load tickets.</div>`;
                     console.error("Load banking tickets failed:", error);
