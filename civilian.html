@@ -3232,6 +3232,7 @@ function selectCivilianCard(civilian, cardElement) {
                     if (markErr) throw markErr;
                     await loadBankingAccounts();
                     await loadBankingTickets();
+                    await loadBankingActivity();
                 } catch (err) {
                     alert("Failed to pay ticket: " + (err.message || err));
                     console.error("Pay ticket failed:", err);
