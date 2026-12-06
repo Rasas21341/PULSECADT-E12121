@@ -3191,7 +3191,7 @@ if (supervisorInput) {
                                     const match = Object.entries(emailById).find(([uid, email]) => email === creatorEmail);
                                     return match ? match[0] : null;
                                 })() : null;
-                                    if (creatorEmail && creatorUserId) {
+                                    if (creatorEmail) {
                                     const ownerDisplay = (creatorEmail.trim().toLowerCase() === (currentEmail || "").trim().toLowerCase() && currentDiscordUsername)
                                         ? currentDiscordUsername
                                         : creatorEmail;
