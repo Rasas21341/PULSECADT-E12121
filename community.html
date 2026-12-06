@@ -227,6 +227,12 @@
             margin-bottom: 14px;
         }
 
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .field {
             margin-bottom: 14px;
         }
@@ -2497,7 +2503,7 @@
                                     <div class="modal">
                                         <div class="modal-header">
                                             <div class="modal-title">Give Money</div>
-                                            <button type="button" class="modal-close" id="moneyGiveClose" aria-label="Close">×</button>
+                                            <button type="button" class="modal-close" id="moneyGiveClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#ffffff;font-size:18px;color:#64748b;cursor:pointer;line-height:1;">×</button>
                                         </div>
                                         <div class="modal-body">
                                             <div class="field" style="margin-bottom:10px;">
