@@ -3029,6 +3029,16 @@ function selectCivilianCard(civilian, cardElement) {
         const checkingBalanceInput = document.getElementById("checkingBalance");
         const savingsBalanceInput = document.getElementById("savingsBalance");
         const copyBankingIdBtn = document.getElementById("copyBankingIdBtn");
+        const transferToSavingsBtn = document.getElementById("transferToSavingsBtn");
+        const transferToCheckingBtn = document.getElementById("transferToCheckingBtn");
+        const bankingTransferModal = document.getElementById("bankingTransferModal");
+        const bankingTransferClose = document.getElementById("bankingTransferClose");
+        const transferFromSelect = document.getElementById("transferFromSelect");
+        const transferToSelect = document.getElementById("transferToSelect");
+        const transferAmountInput = document.getElementById("transferAmountInput");
+        const bankingTransferSubmit = document.getElementById("bankingTransferSubmit");
+        const bankingTransferError = document.getElementById("bankingTransferError");
+        const bankingTransferSuccess = document.getElementById("bankingTransferSuccess");
 
         if (copyBankingIdBtn && bankingIdInput) {
             copyBankingIdBtn.addEventListener("click", async () => {
@@ -3041,6 +3051,92 @@ function selectCivilianCard(civilian, cardElement) {
                     setTimeout(() => { copyBankingIdBtn.textContent = original; }, 1200);
                 } catch (err) {
                     console.warn("Copy failed:", err);
+                }
+            });
+        }
+
+        if (transferToSavingsBtn && bankingTransferModal) {
+            transferToSavingsBtn.addEventListener("click", () => {
+                if (transferFromSelect) transferFromSelect.value = "checking";
+                if (transferToSelect) transferToSelect.value = "savings";
+                transferAmountInput.value = "";
+                bankingTransferError.style.display = "none";
+                bankingTransferSuccess.style.display = "none";
+                bankingTransferModal.classList.add("open");
+            });
+        }
+
+        if (transferToCheckingBtn && bankingTransferModal) {
+            transferToCheckingBtn.addEventListener("click", () => {
+                if (transferFromSelect) transferFromSelect.value = "savings";
+                if (transferToSelect) transferToSelect.value = "checking";
+                transferAmountInput.value = "";
+                bankingTransferError.style.display = "none";
+                bankingTransferSuccess.style.display = "none";
+                bankingTransferModal.classList.add("open");
+            });
+        }
+
+        if (bankingTransferClose) {
+            bankingTransferClose.addEventListener("click", () => {
+                bankingTransferModal.classList.remove("open");
+            });
+        }
+
+        if (bankingTransferModal) {
+            bankingTransferModal.addEventListener("click", (e) => {
+                if (e.target === bankingTransferModal) bankingTransferModal.classList.remove("open");
+            });
+        }
+
+        if (bankingTransferSubmit && localSupabase) {
+            bankingTransferSubmit.addEventListener("click", async () => {
+                const fromType = transferFromSelect ? transferFromSelect.value : "checking";
+                const toType = transferToSelect ? transferToSelect.value : "savings";
+                const amountStr = transferAmountInput ? transferAmountInput.value.trim() : "";
+                const amount = Number(amountStr);
+
+                if (!amount || amount <= 0) {
+                    if (bankingTransferError) { bankingTransferError.textContent = "Enter a valid amount."; bankingTransferError.style.display = "block"; }
+                    return;
+                }
+
+                try {
+                    const { data: acct, error: acctErr } = await localSupabase
+                        .from("banking_accounts")
+                        .select("id, checking_balance, savings_balance")
+                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
+                        .maybeSingle();
+
+                    if (acctErr) throw acctErr;
+                    if (!acct) {
+                        if (bankingTransferError) { bankingTransferError.textContent = "No banking account found."; bankingTransferError.style.display = "block"; }
+                        return;
+                    }
+
+                    const fromBalance = fromType === "checking" ? Number(acct.checking_balance || 0) : Number(acct.savings_balance || 0);
+                    if (fromBalance < amount) {
+                        if (bankingTransferError) { bankingTransferError.textContent = "Insufficient funds in " + fromType + "."; bankingTransferError.style.display = "block"; }
+                        return;
+                    }
+
+                    const updates = { updated_at: new Date().toISOString() };
+                    updates[fromType === "checking" ? "checking_balance" : "savings_balance"] = fromBalance - amount;
+                    updates[toType === "checking" ? "checking_balance" : "savings_balance"] = Number(acct[toType === "checking" ? "checking_balance" : "savings_balance"] || 0) + amount;
+
+                    const { error: updErr } = await localSupabase
+                        .from("banking_accounts")
+                        .update(updates)
+                        .eq("id", acct.id);
+
+                    if (updErr) throw updErr;
+
+                    if (bankingTransferSuccess) { bankingTransferSuccess.textContent = "Transfer complete."; bankingTransferSuccess.style.display = "block"; }
+                    try { await loadBankingAccounts(); } catch (e) {}
+                    setTimeout(() => { bankingTransferModal.classList.remove("open"); }, 800);
+                } catch (err) {
+                    if (bankingTransferError) { bankingTransferError.textContent = "Transfer failed: " + (err.message || err); bankingTransferError.style.display = "block"; }
+                    console.error("Transfer failed:", err);
                 }
             });
         }
