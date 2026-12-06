@@ -3301,11 +3301,19 @@ if (supervisorInput) {
 
                                     if (!moneyModal) return;
 
-                                    const balanceById = mvList ? mvList.balanceById : {};
-                                    const currentBal = (balanceById && balanceById[userId]) || 0;
+                                    // Look up the member's checking balance from banking_accounts
+                                    let currentAcctBal = 0;
+                                    try {
+                                        const { data: acct } = await localSupabase
+                                            .from("banking_accounts")
+                                            .select("checking_balance")
+                                            .eq("civilian_id", userId)
+                                            .maybeSingle();
+                                        if (acct) currentAcctBal = Number(acct.checking_balance || 0);
+                                    } catch (e) {}
 
                                     moneyMemberName.textContent = email;
-                                    moneyCurrentBal.textContent = currentBal.toFixed(2);
+                                    moneyCurrentBal.textContent = currentAcctBal.toFixed(2);
                                     moneyAmountInput.value = "";
                                     moneyBankIdInput.value = "";
                                     moneyError.style.display = "none";
@@ -3326,10 +3334,35 @@ if (supervisorInput) {
                                             return;
                                         }
                                         try {
-                                            const update = { balance: currentBal + amount };
-                                            const { error: updErr } = await localSupabase.from("users").update(update).eq("id", userId);
-                                            if (updErr) throw updErr;
+                                            const { data: acct, error: acctErr } = await localSupabase
+                                                .from("banking_accounts")
+                                                .select("id, checking_balance")
+                                                .eq("civilian_id", userId)
+                                                .maybeSingle();
 
+                                            let acctId = null;
+                                            let currentAcctBal = 0;
+
+                                            if (acctErr || !acct) {
+                                                const { data: newAcct, error: insErr } = await localSupabase
+                                                    .from("banking_accounts")
+                                                    .insert([{ civilian_id: userId, checking_balance: 0, savings_balance: 0 }])
+                                                    .select("id, checking_balance")
+                                                    .maybeSingle();
+                                                if (insErr) throw insErr;
+                                                acctId = newAcct.id;
+                                                currentAcctBal = Number(newAcct.checking_balance || 0);
+                                            } else {
+                                                acctId = acct.id;
+                                                currentAcctBal = Number(acct.checking_balance || 0);
+                                            }
+
+                                            const newBal = currentAcctBal + amount;
+                                            const { error: updErr } = await localSupabase
+                                                .from("banking_accounts")
+                                                .update({ checking_balance: newBal, updated_at: new Date().toISOString() })
+                                                .eq("id", acctId);
+                                            if (updErr) throw updErr;
 
                                             if (moneySuccess) { moneySuccess.textContent = "Money given successfully."; moneySuccess.style.display = "block"; }
                                             setTimeout(() => { 
