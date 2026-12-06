@@ -3192,6 +3192,7 @@ function selectCivilianCard(civilian, cardElement) {
                 bankingSection.style.display = "block";
                 await loadBankingAccounts();
                 await loadBankingTickets();
+                await loadBankingActivity();
             });
         }
 
