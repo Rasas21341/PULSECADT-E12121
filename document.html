@@ -13,7 +13,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f8fafc;
+            background: #ffffff;
             color: #1a202c;
             min-height: 100vh;
         }
@@ -53,10 +53,11 @@
 
         /* Sidebar */
         .doc-sidebar {
-            width: 280px;
-            flex: 0 0 280px;
+            order: 2;
+            width: 250px;
+            flex: 0 0 250px;
             background: #ffffff;
-            border-right: 1px solid #e2e8f0;
+            border-left: 1px solid #e2e8f0;
             padding: 20px 16px;
             display: flex;
             flex-direction: column;
@@ -93,11 +94,13 @@
             text-transform: uppercase;
             letter-spacing: 0.6px;
             color: #64748b;
-            padding: 14px 8px 6px;
+            padding: 12px 8px 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
         }
 
         .doc-nav-page {
@@ -105,16 +108,16 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            padding: 8px 10px;
-            border-radius: 10px;
+            padding: 8px 10px 8px 18px;
+            border-radius: 6px;
             cursor: pointer;
             border: none;
             background: transparent;
             width: 100%;
             text-align: left;
-            font-size: 14px;
-            font-weight: 600;
-            color: #334155;
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
         }
 
         .doc-nav-page:hover {
@@ -226,6 +229,7 @@
 
         .doc-sidebar.collapsed .doc-sidebar-title,
         .doc-sidebar.collapsed .doc-sidebar-sub,
+        .doc-sidebar.collapsed .doc-sidebar-pages-title,
         .doc-sidebar.collapsed .doc-nav,
         .doc-sidebar.collapsed .doc-add-btns {
             display: none;
@@ -296,9 +300,11 @@
 
         /* Main */
         .doc-main {
+            order: 1;
             flex: 1;
             min-width: 0;
-            padding: 30px 40px 64px;
+            padding: 30px clamp(20px, 5vw, 72px) 64px;
+            background: #ffffff;
         }
 
         .doc-toolbar {
@@ -339,11 +345,135 @@
             position: relative;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            border-radius: 12px;
             padding: 40px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
             min-height: 500px;
-            max-width: 820px;
+            max-width: 1000px;
+        }
+
+        .doc-overview {
+            max-width: 1000px;
+        }
+
+        .doc-overview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 0 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .doc-overview-group {
+            margin: 0 0 30px;
+        }
+
+        .doc-overview-group-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 0 10px;
+            margin: 0 0 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .doc-overview-group-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .doc-overview-group-icon {
+            font-size: 18px;
+        }
+
+        .doc-overview-group-count {
+            color: #64748b;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .doc-overview-pages {
+            display: grid;
+            gap: 8px;
+        }
+
+        .doc-overview-page {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            min-height: 74px;
+            padding: 14px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+        }
+
+        .doc-overview-page:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .doc-overview-page-icon {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 17px;
+        }
+
+        .doc-overview-page-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doc-overview-page-title {
+            display: block;
+            overflow: hidden;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .doc-overview-page-meta {
+            display: block;
+            margin-top: 5px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .doc-overview-page-arrow {
+            color: #94a3b8;
+            font-size: 20px;
+        }
+
+        .doc-sidebar-pages-title {
+            padding: 12px 8px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
         }
 
         .doc-page-title {
@@ -422,14 +552,16 @@
         @media (max-width: 760px) {
             .doc-layout { flex-direction: column; }
             .doc-sidebar {
+                order: 1;
                 width: 100%;
                 flex: 1 1 auto;
                 height: auto;
+                max-height: 330px;
                 position: static;
-                border-right: none;
+                border-left: none;
                 border-bottom: 1px solid #e2e8f0;
             }
-            .doc-main { padding: 20px; }
+            .doc-main { order: 2; padding: 20px; }
             .doc-card { padding: 24px; }
             .doc-theme-panel { right: 12px; left: 12px; width: auto; }
         }
@@ -627,6 +759,7 @@
                 </div>
                 <button type="button" class="doc-sidebar-toggle" id="sidebarToggle" title="Collapse sidebar" aria-label="Collapse sidebar">&#8249;</button>
             </div>
+            <div class="doc-sidebar-pages-title">Pages</div>
             <input type="text" class="doc-search" id="docSearch" placeholder="Search pages..." aria-label="Search pages" />
             <div class="doc-nav" id="docNav"></div>
             <div class="doc-add-btns" id="addBtns" style="display:none;">
@@ -639,6 +772,7 @@
             <div class="doc-toolbar">
                 <button type="button" class="btn" id="backBtn">← Back</button>
                 <div class="doc-toolbar-actions">
+                    <button type="button" class="btn" id="allPagesBtn" style="display:none;">All pages</button>
                     <button type="button" class="btn" id="copyLinkBtn">Copy Link</button>
                     <button type="button" class="btn primary" id="editBtn" style="display:none;">Edit</button>
                     <button type="button" class="btn success" id="saveBtn" style="display:none;">Save</button>
@@ -646,7 +780,14 @@
                 </div>
             </div>
 
-            <div class="doc-card">
+            <section class="doc-overview" id="pageOverview" style="display:none;">
+                <div class="doc-overview-header">
+                    <span id="overviewPageCount"></span>
+                </div>
+                <div id="overviewGroups"></div>
+            </section>
+
+            <div class="doc-card" id="docCard" style="display:none;">
                 <div class="doc-watermark" id="docWatermark"></div>
                 <div id="viewMode">
                     <div class="doc-page-title" id="viewTitle"></div>
@@ -730,6 +871,10 @@
         const sidebarToggle = document.getElementById("sidebarToggle");
         const docSearch = document.getElementById("docSearch");
         const docFooter = document.getElementById("docFooter");
+        const pageOverview = document.getElementById("pageOverview");
+        const overviewGroups = document.getElementById("overviewGroups");
+        const overviewPageCount = document.getElementById("overviewPageCount");
+        const docCardEl = document.getElementById("docCard");
         const addBtns = document.getElementById("addBtns");
         const addPageBtn = document.getElementById("addPageBtn");
         const addSectionBtn = document.getElementById("addSectionBtn");
@@ -745,6 +890,7 @@
         const saveBtn = document.getElementById("saveBtn");
         const cancelBtn = document.getElementById("cancelBtn");
         const copyLinkBtn = document.getElementById("copyLinkBtn");
+        const allPagesBtn = document.getElementById("allPagesBtn");
         const themePanel = document.getElementById("themePanel");
         const themeCloseBtn = document.getElementById("themeCloseBtn");
         const themePresets = document.getElementById("themePresets");
@@ -768,6 +914,7 @@ const themeBg = document.getElementById("themeBg");
          let currentCommunityName = "";
          let currentTheme = { bg: "", text: "", accent: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
          let searchTerm = "";
+         let showingOverview = true;
 
         try {
             if (typeof window.supabase !== "undefined") {
@@ -849,6 +996,105 @@ const themeBg = document.getElementById("themeBg");
             return firstPage ? firstPage.id : null;
         }
 
+        function getPageGroups() {
+            const groups = [];
+            let current = { id: null, title: "Pages", entries: [] };
+            let hasSections = false;
+
+            pages.forEach((entry) => {
+                if (entry.type === "section") {
+                    if (current.entries.length || current.title !== "Pages") groups.push(current);
+                    current = { id: entry.id, title: entry.title || "Section", entries: [] };
+                    hasSections = true;
+                } else {
+                    current.entries.push(entry);
+                }
+            });
+
+            if (current.entries.length || current.title !== "Pages" || groups.length === 0) {
+                groups.push(current);
+            }
+            return hasSections ? groups : [{ title: "Pages", entries: groups.flatMap((group) => group.entries) }];
+        }
+
+        function renderOverview() {
+            if (!overviewGroups || !overviewPageCount) return;
+            overviewGroups.innerHTML = "";
+            const groups = getPageGroups();
+            const pageCount = pages.filter((entry) => entry.type === "page").length;
+            overviewPageCount.textContent = `${pageCount} ${pageCount === 1 ? "page" : "pages"} inside ${groups.length} ${groups.length === 1 ? "category" : "categories"}`;
+
+            groups.forEach((group) => {
+                const section = document.createElement("section");
+                section.className = "doc-overview-group";
+                if (group.id) section.id = "doc-category-" + group.id;
+
+                const heading = document.createElement("div");
+                heading.className = "doc-overview-group-head";
+                const title = document.createElement("h2");
+                title.className = "doc-overview-group-title";
+                const icon = document.createElement("span");
+                icon.className = "doc-overview-group-icon";
+                icon.textContent = "📜";
+                const label = document.createElement("span");
+                label.textContent = group.title;
+                title.append(icon, label);
+
+                const count = document.createElement("span");
+                count.className = "doc-overview-group-count";
+                count.textContent = `${group.entries.length} ${group.entries.length === 1 ? "page" : "pages"}`;
+                heading.append(title, count);
+                section.appendChild(heading);
+
+                const pageList = document.createElement("div");
+                pageList.className = "doc-overview-pages";
+                group.entries.forEach((entry) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "doc-overview-page";
+
+                    const pageIcon = document.createElement("span");
+                    pageIcon.className = "doc-overview-page-icon";
+                    pageIcon.textContent = "▤";
+
+                    const info = document.createElement("span");
+                    info.className = "doc-overview-page-info";
+                    const pageTitle = document.createElement("span");
+                    pageTitle.className = "doc-overview-page-title";
+                    pageTitle.textContent = entry.title || "Untitled";
+
+                    const meta = document.createElement("span");
+                    meta.className = "doc-overview-page-meta";
+                    const wordCount = String(entry.content || "").trim().split(/\s+/).filter(Boolean).length;
+                    const readMinutes = Math.max(1, Math.ceil(wordCount / 220));
+                    const updatedAt = currentDoc && (currentDoc.updated_at || currentDoc.created_at);
+                    const updatedLabel = updatedAt && !Number.isNaN(new Date(updatedAt).getTime())
+                        ? ` · Updated ${new Date(updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+                        : "";
+                    meta.textContent = `${readMinutes} min read${updatedLabel}`;
+                    info.append(pageTitle, meta);
+
+                    const arrow = document.createElement("span");
+                    arrow.className = "doc-overview-page-arrow";
+                    arrow.textContent = "›";
+                    card.append(pageIcon, info, arrow);
+                    card.addEventListener("click", () => selectPage(entry.id));
+                    pageList.appendChild(card);
+                });
+
+                if (group.entries.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "doc-empty-state";
+                    empty.style.padding = "18px";
+                    empty.textContent = "No pages in this category yet.";
+                    pageList.appendChild(empty);
+                }
+
+                section.appendChild(pageList);
+                overviewGroups.appendChild(section);
+            });
+        }
+
         function renderSidebar() {
             if (!docNav) return;
             docNav.innerHTML = "";
@@ -868,8 +1114,19 @@ const themeBg = document.getElementById("themeBg");
                 if (entry.type === "section") {
                     const sec = document.createElement("div");
                     sec.className = "doc-nav-section";
-                    sec.innerHTML = `<span>${escapeHtml(entry.title || "Section")}</span>` +
+                    const sectionIndex = pages.indexOf(entry);
+                    let sectionPageCount = 0;
+                    for (let i = sectionIndex + 1; i < pages.length && pages[i].type !== "section"; i++) {
+                        if (pages[i].type === "page") sectionPageCount++;
+                    }
+                    sec.innerHTML = `<span>${escapeHtml(entry.title || "Section")}</span><span>${sectionPageCount}</span>` +
                         (isOwner ? `<button type="button" class="doc-nav-del" title="Delete section" data-del="${escapeHtml(entry.id)}">×</button>` : "");
+                    sec.addEventListener("click", (e) => {
+                        if (e.target.closest("[data-del]")) return;
+                        if (!showingOverview) showAllPages();
+                        const category = document.getElementById("doc-category-" + entry.id);
+                        if (category) category.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
                     docNav.appendChild(sec);
                 } else {
                     const btn = document.createElement("button");
@@ -963,8 +1220,22 @@ const themeBg = document.getElementById("themeBg");
                 exitEditMode();
             }
             selectedId = id;
+            showingOverview = false;
             renderSidebar();
             renderMainView();
+        }
+
+        function showAllPages() {
+            if (editing) {
+                if (!confirm("Discard unsaved changes?")) return;
+                exitEditMode();
+            }
+            showingOverview = true;
+            if (pageOverview) pageOverview.style.display = "block";
+            if (docCardEl) docCardEl.style.display = "none";
+            if (allPagesBtn) allPagesBtn.style.display = "none";
+            if (editBtn) editBtn.style.display = "none";
+            renderOverview();
         }
 
         function getSelected() {
@@ -1012,7 +1283,19 @@ const themeBg = document.getElementById("themeBg");
         }
 
         function renderMainView() {
+            if (showingOverview) {
+                if (pageOverview) pageOverview.style.display = "block";
+                if (docCardEl) docCardEl.style.display = "none";
+                if (allPagesBtn) allPagesBtn.style.display = "none";
+                if (editBtn) editBtn.style.display = "none";
+                renderOverview();
+                return;
+            }
+
             const page = getSelected();
+            if (pageOverview) pageOverview.style.display = "none";
+            if (docCardEl) docCardEl.style.display = "block";
+            if (allPagesBtn) allPagesBtn.style.display = "inline-block";
             if (!page) {
                 if (viewTitle) viewTitle.textContent = "";
                 if (viewContent) viewContent.innerHTML = "";
@@ -1039,6 +1322,7 @@ const themeBg = document.getElementById("themeBg");
         function enterEditMode() {
             const page = getSelected();
             if (!page) return;
+            showingOverview = false;
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
             if (editContent) editContent.value = page.content || "";
@@ -1207,7 +1491,7 @@ function applyTheme(t) {
              if (sidebar) {
                  sidebar.style.background = currentTheme.sidebarBg || "";
              }
-             if (document.body) document.body.style.background = currentTheme.bg || "";
+             if (document.body) document.body.style.background = "#ffffff";
              if (viewTitle) viewTitle.style.color = currentTheme.accent || "";
              if (viewContent) viewContent.style.color = currentTheme.text || "";
              if (editTitle) editTitle.style.color = currentTheme.accent || "";
@@ -1364,7 +1648,8 @@ function readThemeInputs() {
                 }
 
                 normalizePages();
-                selectedId = firstPageId();
+                selectedId = null;
+                showingOverview = true;
 
                 document.title = (currentDoc.title || "Document") + " - PulseCAD";
                 if (sidebarTitle) sidebarTitle.textContent = currentCommunityName || currentDoc.title || "Document";
@@ -1387,6 +1672,7 @@ function readThemeInputs() {
         }
 
         if (editBtn) editBtn.addEventListener("click", enterEditMode);
+        if (allPagesBtn) allPagesBtn.addEventListener("click", showAllPages);
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (addPageBtn) addPageBtn.addEventListener("click", addPage);
