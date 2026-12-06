@@ -193,22 +193,6 @@
             background: #ffffff;
         }
 
-        .generate-id-btn {
-            padding: 7px 10px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            background: #f1f5f9;
-            color: #0f172a;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .15s ease;
-        }
-
-        .generate-id-btn:hover {
-            background: #e2e8f0;
-        }
-
         .shared-account-icon {
             flex: 0 0 auto;
             color: #64748b;
@@ -1182,7 +1166,6 @@
                     <div class="banking-id-box">
                         <label for="bankingId">Banking ID</label>
                         <input type="text" id="bankingId" placeholder="LC-00000" readonly />
-                        <button type="button" class="generate-id-btn" id="generateBankingIdBtn">Generate</button>
                     </div>
                 </div>
                 <div class="banking-account-grid">
@@ -2825,7 +2808,6 @@ function selectCivilianCard(civilian, cardElement) {
             });
         }
 
-        const generateBankingIdBtn = document.getElementById("generateBankingIdBtn");
         const bankingIdInput = document.getElementById("bankingId");
         const checkingBalanceInput = document.getElementById("checkingBalance");
         const savingsBalanceInput = document.getElementById("savingsBalance");
@@ -2979,67 +2961,6 @@ function selectCivilianCard(civilian, cardElement) {
             bankingIdInput.value = pendingBankingId;
         }
         syncBankingIdDisplays();
-        if (generateBankingIdBtn && bankingIdInput) {
-            generateBankingIdBtn.addEventListener("click", async () => {
-                let newId = null;
-                for (let attempt = 0; attempt < 20; attempt++) {
-                    const num = Math.floor(10000 + Math.random() * 90000);
-                    const candidate = "LC-" + num;
-                    try {
-                        const { data: existing } = await localSupabase
-                            .from("civilians")
-                            .select("id")
-                            .eq("banking_id", candidate)
-                            .maybeSingle();
-                        if (!existing) {
-                            newId = candidate;
-                            break;
-                        }
-                    } catch (err) {
-                        console.warn("Banking ID uniqueness check failed:", err);
-                    }
-                }
-                if (!newId) {
-                    newId = "LC-" + Date.now().toString().slice(-5);
-                }
-                bankingIdInput.value = newId;
-                syncBankingIdDisplays();
-                if (currentCivilianId && localSupabase) {
-                    try {
-                        await localSupabase
-                            .from("civilians")
-                            .update({ banking_id: newId })
-                            .eq("id", currentCivilianId);
-
-                        // Keep the banking_accounts table in sync by banking ID
-                        try {
-                            const { data: existingAcct } = await localSupabase
-                                .from("banking_accounts")
-                                .select("id")
-                                .eq("civilian_id", currentCivilianId)
-                                .limit(1);
-                            if (Array.isArray(existingAcct) && existingAcct.length > 0) {
-                                await localSupabase
-                                    .from("banking_accounts")
-                                    .update({ banking_id: newId, updated_at: new Date().toISOString() })
-                                    .eq("id", existingAcct[0].id);
-                            } else {
-                                await localSupabase
-                                    .from("banking_accounts")
-                                    .insert([{ banking_id: newId, civilian_id: currentCivilianId, checking_balance: 0, savings_balance: 0 }]);
-                            }
-                        } catch (acctErr) {
-                            console.warn("Failed to sync banking_accounts:", acctErr);
-                        }
-                    } catch (err) {
-                        console.error("Failed to save banking ID to civilian:", err);
-                    }
-                } else {
-                    pendingBankingId = newId;
-                    try { localStorage.setItem("pendingBankingId", newId); } catch (e) {}
-                }
-            });
-        }
 
         loadMyCivilians();
 
