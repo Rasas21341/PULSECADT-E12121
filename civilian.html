@@ -3172,7 +3172,7 @@ function selectCivilianCard(civilian, cardElement) {
                         .from("banking_accounts")
                         .select("id, checking_balance")
                         .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
-                        .limit(1);
+                        .maybeSingle();
                     if (lookupErr) throw lookupErr;
                     if (!acct) {
                         alert("No checking account found.");
