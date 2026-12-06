@@ -1373,18 +1373,21 @@
             if (!localSupabase) return null;
             try {
                 const { data: { user } } = await localSupabase.auth.getUser();
-                if (user) return user;
+                if (user) return { id: user.id, email: user.email || "", discord: false };
             } catch (err) {
                 console.error("Auth check failed:", err);
             }
-            // Discord fallback: signed in via Discord but not Supabase auth
+            // Discord fallback: signed in via Discord but not Supabase auth.
+            // The civilians.user_id column is UUID, so Discord users are stored
+            // via a separate text discord_id column instead.
             try {
                 const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
                 if (discordUser && discordUser.id) {
                     return {
-                        id: "discord-" + discordUser.id,
+                        id: null,
                         email: discordUser.email || "",
                         discord: true,
+                        discordId: String(discordUser.id),
                         username: discordUser.display_name || discordUser.global_name || discordUser.username || ""
                     };
                 }
@@ -1410,9 +1413,15 @@
 
                 let query = localSupabase
                     .from("civilians")
-                    .select("*")
-                    .eq("user_id", user.id)
-                    .order("created_at", { ascending: false });
+                    .select("*");
+
+                if (user.discord) {
+                    query = query.eq("discord_id", user.discordId);
+                } else {
+                    query = query.eq("user_id", user.id);
+                }
+
+                query = query.order("created_at", { ascending: false });
 
                 if (currentCommunityId) {
                     query = query.eq("community_id", currentCommunityId);
