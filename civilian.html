@@ -2920,47 +2920,38 @@ function selectCivilianCard(civilian, cardElement) {
             const list = document.getElementById("bankingTicketsList");
             if (!list || !localSupabase) return;
             list.innerHTML = `<div class="banking-ticket-empty">Loading tickets...</div>`;
+            const civilianId = selectedCivilianId || currentCivilianId || null;
+            if (!civilianId) {
+                list.innerHTML = `<div class="banking-ticket-empty">No civilian selected.</div>`;
+                return;
+            }
             try {
-                const user = await getCurrentUser();
-                if (!user) {
-                    list.innerHTML = `<div class="banking-ticket-empty">Log in with Discord to view your tickets.</div>`;
-                    return;
-                }
-                const query = localSupabase
-                    .from("support_tickets")
+                const { data, error } = await localSupabase
+                    .from("citations")
                     .select("*")
+                    .eq("civilian_id", civilianId)
                     .order("created_at", { ascending: false });
-                if (user.discord) {
-                    if (user.email) {
-                        query.eq("email", user.email);
-                    } else {
-                        list.innerHTML = `<div class="banking-ticket-empty">No email found for your Discord account.</div>`;
-                        return;
-                    }
-                } else {
-                    query.or(`user_id.eq.${user.id},email.eq.${user.email}`);
-                }
-                const { data, error } = await query;
                 if (error) {
                     list.innerHTML = `<div class="banking-ticket-empty">Failed to load tickets.</div>`;
                     console.error("Load banking tickets failed:", error);
                     return;
                 }
                 if (!Array.isArray(data) || data.length === 0) {
-                    list.innerHTML = `<div class="banking-ticket-empty">You have not opened any tickets yet.</div>`;
+                    list.innerHTML = `<div class="banking-ticket-empty">You have not received any tickets yet.</div>`;
                     return;
                 }
-                list.innerHTML = data.map((t) => {
-                    const status = t.status || "open";
-                    const created = t.created_at ? new Date(t.created_at).toLocaleDateString() : "";
+                list.innerHTML = data.map((c) => {
+                    const date = c.created_at ? new Date(c.created_at).toLocaleDateString() : "";
+                    const citationNo = c.citation_number ? "#" + c.citation_number : "";
+                    const fine = c.fine != null && c.fine !== "" ? " ($" + Number(c.fine).toFixed(2) + ")" : "";
                     return `
-                        <div class="banking-ticket-item" data-id="${escapeHtml(String(t.id))}">
+                        <div class="banking-ticket-item" data-citation-id="${escapeHtml(String(c.id))}">
                             <div class="banking-ticket-top">
-                                <span class="banking-ticket-type">${escapeHtml(t.report_type || "Regular Support")}</span>
-                                <span class="banking-ticket-status">${escapeHtml(status)}</span>
+                                <span class="banking-ticket-type">Citation ${escapeHtml(citationNo)}${escapeHtml(fine)}</span>
+                                <span class="banking-ticket-status">${escapeHtml(c.statute || "Violation")}</span>
                             </div>
-                            <div class="banking-ticket-preview">${escapeHtml((t.description || "").slice(0, 70))}</div>
-                            <div class="banking-ticket-date">${escapeHtml(created)}</div>
+                            <div class="banking-ticket-preview">${escapeHtml((c.reason || "").slice(0, 70))}</div>
+                            <div class="banking-ticket-date">${escapeHtml(c.location || "")} ${escapeHtml(date)}</div>
                         </div>
                     `;
                 }).join("");
