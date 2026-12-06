@@ -5456,11 +5456,6 @@ civilianRecordsList.innerHTML = records.map((record) => {
                 const citationError = document.getElementById("citationError");
                 const citationSuccess = document.getElementById("citationSuccess");
 
-                if (!reason || !location) {
-                    if (citationError) { citationError.textContent = "Violation and location are required."; citationError.style.display = "block"; }
-                    return;
-                }
-
                 if (!localSupabase) {
                     if (citationError) { citationError.textContent = "Database unavailable."; citationError.style.display = "block"; }
                     return;
