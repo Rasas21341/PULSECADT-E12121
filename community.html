@@ -2535,7 +2535,12 @@
                                         </div>
 <div class="field">
     <label>ERLC API Key</label>
-    <input type="text" id="erlcApiKeyInput" placeholder="ERLC API key" value="${initialErkKey.replace(/</g, '&lt;').replace(/>/g, '&gt;')}" />
+    <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="erlcApiKeyInput" placeholder="ERLC API key" value="${initialErkKey.replace(/</g, '&lt;').replace(/>/g, '&gt;')}" style="flex:1;" />
+        <button type="button" id="testErlcApiKeyBtn" class="btn sm" style="padding:6px 12px; font-size:12px;">Test</button>
+        <span id="erlcApiKeyStatus" style="font-size:12px; color:#64748b;"></span>
+    </div>
+    <p style="font-size:12px; color:#64748b; margin-top:6px;">Test your ERLC server API connection.</p>
 </div>
 <div class="field">
                                             <label>Supervisor Password</label>
@@ -3178,7 +3183,43 @@ if (erlcApiKeyInput) {
                                       } catch (e) {}
                                   }
                               });
+
+                              const testErlcApiKeyBtn = document.getElementById("testErlcApiKeyBtn");
+                              const erlcApiKeyStatus = document.getElementById("erlcApiKeyStatus");
+                              if (testErlcApiKeyBtn && erlcApiKeyStatus) {
+                                  testErlcApiKeyBtn.addEventListener("click", async () => {
+                                      const val = erlcApiKeyInput.value.trim();
+                                      if (!val) {
+                                          erlcApiKeyStatus.textContent = "Enter an API key first.";
+                                          erlcApiKeyStatus.style.color = "#991b1b";
+                                          return;
+                                      }
+                                      testErlcApiKeyBtn.textContent = "Testing...";
+                                      erlcApiKeyStatus.textContent = "";
+                                      try {
+                                          const resp = await fetch("https://api.erlc.gg/api/server/status", {
+                                              method: "POST",
+                                              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + val },
+                                              body: JSON.stringify({}),
+                                          });
+                                          if (resp.ok) {
+                                              const data = await resp.json().catch(() => ({}));
+                                              const name = data.community_name || data.name || data.server_name || "ERLC Server";
+                                              erlcApiKeyStatus.textContent = "Tested — " + name;
+                                              erlcApiKeyStatus.style.color = "#15803d";
+                                          } else {
+                                              erlcApiKeyStatus.textContent = "Test failed (" + resp.status + ").";
+                                              erlcApiKeyStatus.style.color = "#991b1b";
+                                          }
+                                      } catch (err) {
+                                          erlcApiKeyStatus.textContent = "Test error: " + (err.message || err);
+                                          erlcApiKeyStatus.style.color = "#991b1b";
+                                      }
+                                      testErlcApiKeyBtn.textContent = "Test";
+                                  });
+                              }
 }
+
 
 if (supervisorInput) {
                                 supervisorInput.addEventListener("blur", async () => {
