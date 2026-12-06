@@ -3226,6 +3226,36 @@ if (supervisorInput) {
                                 targetEl.emailById = emailById;
                                 targetEl.balanceById = balanceById;
                                 targetEl.innerHTML = html;
+
+                                // Attach give-money click listeners directly to avoid data-attribute issues
+                                targetEl.querySelectorAll(".give-money-btn").forEach((btn) => {
+                                    btn.addEventListener("click", async (ev) => {
+                                        const userId = ev.currentTarget.getAttribute("data-user-id");
+                                        if (!userId) {
+                                            alert("Could not identify member.");
+                                            return;
+                                        }
+                                        const memberName = (targetEl.emailById && targetEl.emailById[userId]) || userId;
+                                        const currentBal = (targetEl.balanceById && targetEl.balanceById[userId]) || 0;
+                                        const amountStr = prompt(`Give money to ${memberName} (current balance: $${currentBal.toFixed(2)}):`);
+                                        if (amountStr === null) return;
+                                        const amount = Number(amountStr);
+                                        if (!amount || amount <= 0) {
+                                            alert("Please enter a valid amount.");
+                                            return;
+                                        }
+                                        try {
+                                            const { error: updErr } = await localSupabase
+                                                .from("users")
+                                                .update({ balance: currentBal + amount })
+                                                .eq("id", userId);
+                                            if (updErr) throw updErr;
+                                            loadMembersInto(targetEl, { loadingText: "Loading members...", openDropdown: false });
+                                        } catch (err) {
+                                            alert("Failed to give money: " + (err.message || err));
+                                        }
+                                    });
+                                });
                             } catch (err) {
                                 console.error("Failed to load members:", err);
                                 if (err && err.code === "42501" || (err && err.message && /permission|policy|row-level/i.test(err.message))) {
@@ -3365,33 +3395,6 @@ if (res.ok) {
                                 if (supBtn) {
                                     const userId = supBtn.getAttribute("data-user-id");
                                     await toggleSupervisor(userId, membersViewList, false);
-                                }
-                                const giveMoneyBtn = e.target.closest(".give-money-btn");
-                                if (giveMoneyBtn) {
-                                    const userId = giveMoneyBtn.getAttribute("data-user-id");
-                                    if (!userId) {
-                                        alert("Could not identify member.");
-                                        return;
-                                    }
-                                    const memberName = (e.currentTarget.emailById && e.currentTarget.emailById[userId]) || userId;
-                                    const currentBal = (e.currentTarget.balanceById && e.currentTarget.balanceById[userId]) || 0;
-                                    const amountStr = prompt(`Give money to ${memberName} (current balance: $${currentBal.toFixed(2)}):`);
-                                    if (amountStr === null) return;
-                                    const amount = Number(amountStr);
-                                    if (!amount || amount <= 0) {
-                                        alert("Please enter a valid amount.");
-                                        return;
-                                    }
-                                    try {
-                                        const { error: updErr } = await localSupabase
-                                            .from("users")
-                                            .update({ balance: currentBal + amount })
-                                            .eq("id", userId);
-                                        if (updErr) throw updErr;
-                                        loadMembersInto(membersViewList, { loadingText: "Loading members...", openDropdown: false });
-                                    } catch (err) {
-                                        alert("Failed to give money: " + (err.message || err));
-                                    }
                                 }
                             });
                             membersViewList.addEventListener("change", async (e) => {
