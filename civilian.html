@@ -3005,7 +3005,7 @@ function selectCivilianCard(civilian, cardElement) {
                     if (bankingGiveMoneySuccess) { bankingGiveMoneySuccess.textContent = "Money given successfully."; bankingGiveMoneySuccess.style.display = "block"; }
                     setTimeout(() => { bankingGiveMoneyModal.classList.remove("open"); }, 800);
                 } catch (err) {
-                    if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Failed to give money."; bankingGiveMoneyError.style.display = "block"; }
+                    if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Failed to give money: " + (err.message || err); bankingGiveMoneyError.style.display = "block"; }
                     console.error("Banking give money failed:", err);
                 }
             });
