@@ -3011,7 +3011,14 @@ if (supervisorInput) {
                                 if (memberError) throw memberError;
 
                                 const rows = Array.isArray(memberRows) ? memberRows : [];
-                                const ids = rows.map((r) => r.user_id).filter(Boolean);
+                                // Deduplicate by user_id so a person with multiple membership rows only shows once
+                                const seenIds = new Set();
+                                const uniqueRows = rows.filter((r) => {
+                                    if (!r.user_id || seenIds.has(r.user_id)) return false;
+                                    seenIds.add(r.user_id);
+                                    return true;
+                                });
+                                const ids = uniqueRows.map((r) => r.user_id).filter(Boolean);
                                 let emailById = {};
                                 let deptById = {};
                                 let discordDataById = {};
@@ -3035,7 +3042,7 @@ if (supervisorInput) {
                                 // Fallback: look up discord_users table for avatar/discord data not in users table
                                 try {
                                     const discordEmails = Object.values(emailById).filter(Boolean);
-                                    const discordIds = rows
+                                    const discordIds = uniqueRows
                                         .map((r) => {
                                             const uid = r.user_id || "";
                                             if (uid.startsWith("discord-")) return uid.slice("discord-".length);
@@ -3128,11 +3135,11 @@ if (supervisorInput) {
                                 const deptTrimmed = (currentUserDepartment || "").trim();
                                 const isSupport = deptTrimmed === "Support Team";
                                 const isGod = currentEmail === "oceanviewrp1@gmail.com";
-                                if (rows.length === 0) {
+                                if (uniqueRows.length === 0) {
                                     if (!html) html = '<div class="empty">No members yet.</div>';
                                 } else {
-                                    html += rows.map((r) => {
-                                        if (creatorUserId && r.user_id === currentUserId) {
+                                    html += uniqueRows.map((r) => {
+                                        if (creatorUserId && r.user_id === creatorUserId) {
                                             return "";
                                         }
                                         const email = esc(emailById[r.user_id] || r.user_id);
