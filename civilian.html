@@ -245,16 +245,65 @@
             line-height: 1.5;
         }
 
-        .banking-section .send-money-btn {
-            margin-top: 14px;
-            padding: 8px 12px;
-            border-radius: 8px;
-            background: #f1f5f9;
-            color: #0f172a;
+        .banking-tickets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        .banking-section .send-money-btn:hover {
-            background: #e2e8f0;
+        .banking-ticket-item {
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .banking-ticket-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .banking-ticket-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .banking-ticket-type {
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .banking-ticket-status {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .banking-ticket-preview {
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .banking-ticket-date {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .banking-ticket-empty {
+            color: #64748b;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
         }
 
         .banking-section .form-error {
@@ -1165,7 +1214,7 @@
                     <div class="page-title">Personal</div>
                     <div class="banking-id-box">
                         <label for="bankingId">Banking ID</label>
-                        <input type="text" id="bankingId" placeholder="LC-00000" readonly />
+                        <input type="text" id="bankingId" placeholder="LC-00000" readonly disabled />
                     </div>
                 </div>
                 <div class="banking-account-grid">
@@ -1180,7 +1229,6 @@
                         <div class="banking-account-id" id="savingsBankingId">LC-00000</div>
                     </div>
                 </div>
-                <button type="button" class="send-money-btn" id="saveBankingBtn">Save Banking</button>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
                 <div class="form-success" id="bankingSuccess" style="display:none;"></div>
                 <h2 class="banking-subheading">Shared</h2>
@@ -1196,6 +1244,10 @@
                     <div class="banking-activity-icon" aria-hidden="true">▤</div>
                     <div class="banking-activity-title">No activity to show</div>
                     <div class="banking-activity-copy">Transaction history is not available yet.</div>
+                </div>
+                <h2 class="banking-subheading">My Tickets</h2>
+                <div class="banking-tickets-list" id="bankingTicketsList">
+                    <div class="banking-ticket-empty">Loading tickets...</div>
                 </div>
             </section>
 
@@ -2811,9 +2863,6 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingIdInput = document.getElementById("bankingId");
         const checkingBalanceInput = document.getElementById("checkingBalance");
         const savingsBalanceInput = document.getElementById("savingsBalance");
-        const saveBankingBtn = document.getElementById("saveBankingBtn");
-        const bankingErrorEl = document.getElementById("bankingError");
-        const bankingSuccessEl = document.getElementById("bankingSuccess");
 
         function syncBankingIdDisplays() {
             const bankingId = bankingIdInput ? bankingIdInput.value.trim() : "LC-00000";
@@ -2867,57 +2916,47 @@ function selectCivilianCard(civilian, cardElement) {
             }
         }
 
-        async function saveBankingAccounts() {
-            if (!localSupabase) {
-                if (bankingErrorEl) { bankingErrorEl.textContent = "Database unavailable."; bankingErrorEl.style.display = "block"; }
-                return;
-            }
-            const bankingId = bankingIdInput ? bankingIdInput.value.trim() : "";
-            if (!bankingId || bankingId === "LC-00000") {
-                if (bankingErrorEl) { bankingErrorEl.textContent = "Generate a Banking ID first."; bankingErrorEl.style.display = "block"; }
-                return;
-            }
-            const checking = parseMoneyInput(checkingBalanceInput ? checkingBalanceInput.value : "");
-            const savings = parseMoneyInput(savingsBalanceInput ? savingsBalanceInput.value : "");
-
-            if (bankingErrorEl) { bankingErrorEl.textContent = ""; bankingErrorEl.style.display = "none"; }
-            if (bankingSuccessEl) { bankingSuccessEl.style.display = "none"; }
-
+        async function loadBankingTickets() {
+            const list = document.getElementById("bankingTicketsList");
+            if (!list || !localSupabase) return;
+            list.innerHTML = `<div class="banking-ticket-empty">Loading tickets...</div>`;
             try {
-                const { data: existing, error: lookupError } = await localSupabase
-                    .from("banking_accounts")
-                    .select("id")
-                    .eq("banking_id", bankingId)
-                    .limit(1);
-
-                if (lookupError) throw lookupError;
-
-                let error = null;
-                if (Array.isArray(existing) && existing.length > 0) {
-                    const { error: updErr } = await localSupabase
-                        .from("banking_accounts")
-                        .update({ checking_balance: checking, savings_balance: savings, updated_at: new Date().toISOString() })
-                        .eq("id", existing[0].id);
-                    error = updErr;
-                } else {
-                    const { error: insErr } = await localSupabase
-                        .from("banking_accounts")
-                        .insert([{ banking_id: bankingId, civilian_id: currentCivilianId || null, checking_balance: checking, savings_balance: savings }]);
-                    error = insErr;
-                }
-
-                if (error) {
-                    if (bankingErrorEl) { bankingErrorEl.textContent = error.message || "Failed to save banking."; bankingErrorEl.style.display = "block"; }
+                const { data: { user } } = await localSupabase.auth.getUser();
+                if (!user) {
+                    list.innerHTML = `<div class="banking-ticket-empty">Log in to view your tickets.</div>`;
                     return;
                 }
-
-                if (bankingSuccessEl) {
-                    bankingSuccessEl.textContent = "Banking saved successfully.";
-                    bankingSuccessEl.style.display = "block";
+                const { data, error } = await localSupabase
+                    .from("support_tickets")
+                    .select("*")
+                    .or(`user_id.eq.${user.id},email.eq.${user.email}`)
+                    .order("created_at", { ascending: false });
+                if (error) {
+                    list.innerHTML = `<div class="banking-ticket-empty">Failed to load tickets.</div>`;
+                    console.error("Load banking tickets failed:", error);
+                    return;
                 }
+                if (!Array.isArray(data) || data.length === 0) {
+                    list.innerHTML = `<div class="banking-ticket-empty">You have not opened any tickets yet.</div>`;
+                    return;
+                }
+                list.innerHTML = data.map((t) => {
+                    const status = t.status || "open";
+                    const created = t.created_at ? new Date(t.created_at).toLocaleDateString() : "";
+                    return `
+                        <div class="banking-ticket-item" data-id="${t.id}">
+                            <div class="banking-ticket-top">
+                                <span class="banking-ticket-type">${t.report_type || "Regular Support"}</span>
+                                <span class="banking-ticket-status">${status}</span>
+                            </div>
+                            <div class="banking-ticket-preview">${(t.description || "").slice(0, 70)}</div>
+                            <div class="banking-ticket-date">${created}</div>
+                        </div>
+                    `;
+                }).join("");
             } catch (err) {
-                if (bankingErrorEl) { bankingErrorEl.textContent = "Failed to save banking."; bankingErrorEl.style.display = "block"; }
-                console.error("Failed to save banking:", err);
+                list.innerHTML = `<div class="banking-ticket-empty">Failed to load tickets.</div>`;
+                console.error("Failed to load banking tickets:", err);
             }
         }
 
@@ -2932,11 +2971,8 @@ function selectCivilianCard(civilian, cardElement) {
                 if (myCiviliansSection) myCiviliansSection.style.display = "none";
                 bankingSection.style.display = "block";
                 await loadBankingAccounts();
+                await loadBankingTickets();
             });
-        }
-
-        if (saveBankingBtn) {
-            saveBankingBtn.addEventListener("click", saveBankingAccounts);
         }
 
         if (checkingBalanceInput) {
