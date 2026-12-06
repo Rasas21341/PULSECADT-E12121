@@ -3258,7 +3258,7 @@ if (supervisorInput) {
                                             }
                                             return `<div class="member-item">${memberAvatarHtml}<span class="member-email">${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</span><div class="member-actions"><button type="button" class="kick-btn" data-user-id="${esc(r.user_id)}">Kick</button><button type="button" class="ban-btn" data-user-id="${esc(r.user_id)}">Ban</button><button type="button" class="give-money-btn" onclick="window.handleGiveMoneyClick(this)">Give Money</button>${supBtn}${roleSelectHtml}</div></div>`;
                                         }
-                                        return `<div class="member-row" style="display:flex;align-items:center;gap:8px;"><button type="button" class="member-btn" style="flex:1;">${memberAvatarHtml}${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</button><button type="button" class="give-money-btn" onclick="window.handleGiveMoneyClick(this, '${String(r.user_id || '')}')">Give</button></div>`;
+                                        return `<div class="member-row" style="display:flex;align-items:center;gap:8px;"><button type="button" class="member-btn" style="flex:1;">${memberAvatarHtml}${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</button><button type="button" class="give-money-btn" onclick="window.handleGiveMoneyClick(this)">Give</button></div>`;
                                     }).join('');
                                 }
                                 targetEl.emailById = emailById;
