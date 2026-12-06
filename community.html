@@ -3166,7 +3166,7 @@ if (supervisorInput) {
                                     } catch (e) {}
                                     const ownerBal = balanceById[creatorUserId] || 0;
                                     const ownerBalHtml = ownerBal > 0 ? ` <span class="member-balance">$${ownerBal.toFixed(2)}</span>` : ` <span class="member-balance">$0.00</span>`;
-                                    html += `<button type="button" class="member-btn">${ownerAvatar}${esc(ownerDisplay)} (Owner)${ownerBalHtml}</button>`;
+                                    html += `<div class="member-row" style="display:flex;align-items:center;gap:8px;"><button type="button" class="member-btn" style="flex:1;">${ownerAvatar}${esc(ownerDisplay)} (Owner)${ownerBalHtml}</button><button type="button" class="give-money-btn" data-user-id="${esc(creatorUserId)}">Give</button></div>`;
                                 }
                                 const isMembersView = targetEl === membersViewList;
                                 const isDropdown = targetEl === memberList;
@@ -3220,7 +3220,7 @@ if (supervisorInput) {
                                             }
                                             return `<div class="member-item">${memberAvatarHtml}<span class="member-email">${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</span><div class="member-actions"><button type="button" class="kick-btn" data-user-id="${esc(r.user_id)}">Kick</button><button type="button" class="ban-btn" data-user-id="${esc(r.user_id)}">Ban</button><button type="button" class="give-money-btn" data-user-id="${esc(r.user_id)}">Give Money</button>${supBtn}${roleSelectHtml}</div></div>`;
                                         }
-                                        return `<button type="button" class="member-btn">${memberAvatarHtml}${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}<button type="button" class="give-money-btn" data-user-id="${esc(r.user_id)}" style="margin-left:8px;padding:2px 6px;font-size:11px;">Give</button></button>`;
+                                        return `<div class="member-row" style="display:flex;align-items:center;gap:8px;"><button type="button" class="member-btn" style="flex:1;">${memberAvatarHtml}${memberDisplayName}${supBadge}${mgmtBadge}${supportBadge}${balanceHtml}</button><button type="button" class="give-money-btn" data-user-id="${esc(r.user_id)}">Give</button></div>`;
                                     }).join('');
                                 }
                                 targetEl.innerHTML = html;
