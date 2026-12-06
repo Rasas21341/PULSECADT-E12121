@@ -3003,6 +3003,7 @@ function selectCivilianCard(civilian, cardElement) {
                     if (updErr) throw updErr;
 
                     if (bankingGiveMoneySuccess) { bankingGiveMoneySuccess.textContent = "Money given successfully."; bankingGiveMoneySuccess.style.display = "block"; }
+                    try { await loadBankingAccounts(); } catch (e) {}
                     setTimeout(() => { bankingGiveMoneyModal.classList.remove("open"); }, 800);
                 } catch (err) {
                     if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Failed to give money: " + (err.message || err); bankingGiveMoneyError.style.display = "block"; }
