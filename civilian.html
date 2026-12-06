@@ -2583,7 +2583,11 @@ function selectCivilianCard(civilian, cardElement) {
                         created_at: new Date().toISOString()
                     };
                     if (user) {
-                        payload.user_id = user.id;
+                        if (user.discord) {
+                            payload.discord_id = user.discordId;
+                        } else if (user.id) {
+                            payload.user_id = user.id;
+                        }
                     }
                     if (currentCommunityId) {
                         payload.community_id = currentCommunityId;
