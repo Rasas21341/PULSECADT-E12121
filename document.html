@@ -874,12 +874,32 @@ const themeBg = document.getElementById("themeBg");
                 } else {
                     const btn = document.createElement("button");
                     btn.type = "button";
+                    btn.draggable = true;
                     btn.className = "doc-nav-page" + (entry.id === selectedId ? " active" : "");
                     btn.innerHTML = `<span class="doc-nav-page-label">${escapeHtml(entry.title || "Untitled")}</span>` +
                         (true ? `<span class="doc-nav-del" title="Delete page" data-del="${escapeHtml(entry.id)}">×</span>` : "");
                     btn.addEventListener("click", (e) => {
                         if (e.target.closest("[data-del]")) return;
                         selectPage(entry.id);
+                    });
+                    btn.addEventListener("dragstart", (e) => {
+                        e.dataTransfer.setData("text/plain", entry.id);
+                    });
+                    btn.addEventListener("dragover", (e) => e.preventDefault());
+                    btn.addEventListener("drop", async (e) => {
+                        e.preventDefault();
+                        const fromId = e.dataTransfer.getData("text/plain");
+                        const toIdx = pages.findIndex((p) => p.id === entry.id);
+                        const fromIdx = pages.findIndex((p) => p.id === fromId);
+                        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+                        const [moved] = pages.splice(fromIdx, 1);
+                        pages.splice(toIdx, 0, moved);
+                        const ok = await persistPages();
+                        if (!ok) {
+                            pages.splice(toIdx, 1);
+                            pages.splice(fromIdx, 0, moved);
+                        }
+                        renderSidebar();
                     });
                     btn.addEventListener("contextmenu", (e) => {
                         if (!isOwner) return;
