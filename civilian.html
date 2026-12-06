@@ -104,6 +104,22 @@
             outline: none;
         }
 
+        .copy-banking-id-btn {
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        .copy-banking-id-btn:hover {
+            background: #e2e8f0;
+        }
+
         .banking-account-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1215,6 +1231,7 @@
                     <div class="banking-id-box">
                         <label for="bankingId">Banking ID</label>
                         <input type="text" id="bankingId" placeholder="LC-00000" readonly disabled />
+                        <button type="button" class="copy-banking-id-btn" id="copyBankingIdBtn">Copy</button>
                     </div>
                 </div>
                 <div class="banking-account-grid">
@@ -2863,6 +2880,22 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingIdInput = document.getElementById("bankingId");
         const checkingBalanceInput = document.getElementById("checkingBalance");
         const savingsBalanceInput = document.getElementById("savingsBalance");
+        const copyBankingIdBtn = document.getElementById("copyBankingIdBtn");
+
+        if (copyBankingIdBtn && bankingIdInput) {
+            copyBankingIdBtn.addEventListener("click", async () => {
+                const id = bankingIdInput.value.trim();
+                if (!id || id === "LC-00000") return;
+                try {
+                    await navigator.clipboard.writeText(id);
+                    const original = copyBankingIdBtn.textContent;
+                    copyBankingIdBtn.textContent = "Copied!";
+                    setTimeout(() => { copyBankingIdBtn.textContent = original; }, 1200);
+                } catch (err) {
+                    console.warn("Copy failed:", err);
+                }
+            });
+        }
 
         function syncBankingIdDisplays() {
             const bankingId = bankingIdInput ? bankingIdInput.value.trim() : "LC-00000";
