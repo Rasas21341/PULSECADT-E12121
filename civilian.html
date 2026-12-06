@@ -283,6 +283,31 @@
             gap: 10px;
         }
 
+        .banking-activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .banking-activity-item {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .banking-activity-type {
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .banking-activity-date {
+            color: #64748b;
+            font-size: 11px;
+        }
+
         .banking-ticket-item {
             padding: 12px 14px;
             border: 1px solid #e2e8f0;
@@ -3120,7 +3145,7 @@ function selectCivilianCard(civilian, cardElement) {
                     const date = c.created_at ? new Date(c.created_at).toLocaleDateString() : "";
                     const citationNo = c.citation_number ? "#" + c.citation_number : "";
                     const fine = c.fine != null && c.fine !== "" ? " ($" + Number(c.fine).toFixed(2) + ")" : "";
-                    const isPaid = c.status === "paid";
+                    const isPaid = c.status === "paid" || c.paid === true;
                     const payBtn = isPaid ? '<span class="banking-ticket-badge paid">Paid</span>' : '<button type="button" class="banking-pay-btn" data-citation-id="' + escapeHtml(String(c.id)) + '" data-fine="' + escapeHtml(String(c.fine || "0")) + '">Pay $' + Number(c.fine || 0).toFixed(2) + '</button>';
                     return `
                         <div class="banking-ticket-item" data-citation-id="${escapeHtml(String(c.id))}">
