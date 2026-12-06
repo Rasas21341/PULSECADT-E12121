@@ -5864,7 +5864,7 @@ let displayName = "Officer";
                             departmentList.innerHTML = '<div class="empty">No departments have been set up yet.</div>';
                         } else {
                             departmentList.innerHTML = departmentRows.map((dept) => `
-                                 <button type="button" class="mdt-department" data-department-id="${dept.id}" disabled>
+                                 <button type="button" class="mdt-department" data-department-id="${dept.id}">
                                     <span class="mdt-department-name">${(dept.name || "Department").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
                                     <span class="mdt-department-meta">${(dept.type || "Department").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
                                 </button>
@@ -5910,8 +5910,9 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
                            }
                            if (departmentList) { departmentList.style.display = "block"; departmentList.style.visibility = "visible"; }
                            departmentList?.scrollIntoView({ behavior: "smooth", block: "center" });
-                           alert("Joined department");
-                       });
+                            alert("Joined department");
+                            openPoliceForDepartment(matched);
+                        });
                      if (departmentList) departmentList.style.display = "none";
                       if (savedDept && departmentList) departmentList.style.display = "block";
                      document.getElementById("mdtCivilianBtn")?.addEventListener("click", () => {
