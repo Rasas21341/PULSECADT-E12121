@@ -2157,6 +2157,16 @@
         let currentCommunityData = null;
         let currentCommunityId = null;
 
+        async function ensureMemberBalanceColumn() {
+            try {
+                await localSupabase
+                    .from("users")
+                    .update({ balance: 0 })
+                    .eq("id", "00000000-0000-0000-0000-000000000000");
+            } catch (e) {}
+        }
+        ensureMemberBalanceColumn();
+
         function getCommunityIdFromUrl() {
             const params = new URLSearchParams(window.location.search);
             const q = params.get("id");
@@ -3026,7 +3036,7 @@ if (supervisorInput) {
                                 if (ids.length > 0) {
                                     const { data: users, error: userError } = await localSupabase
                                         .from("users")
-                                        .select("id, email, department, discord_id, discord_username, avatar")
+                                        .select("id, email, department, discord_id, discord_username, avatar, balance")
                                         .in("id", ids);
                                     if (userError) throw userError;
                                     (users || []).forEach((u) => {
