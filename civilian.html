@@ -3190,7 +3190,7 @@ function selectCivilianCard(civilian, cardElement) {
                     if (updErr) throw updErr;
                     const { error: markErr } = await localSupabase
                         .from("citations")
-                        .update({ status: "paid", paid_at: new Date().toISOString() })
+                        .update({ paid: true })
                         .eq("id", citationId);
                     if (markErr) throw markErr;
                     await loadBankingAccounts();
