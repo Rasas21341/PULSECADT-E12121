@@ -1903,6 +1903,7 @@ function selectCivilianCard(civilian, cardElement) {
                         <strong>${escapeHtml(v.make || "")} ${escapeHtml(v.model || "")}</strong>
                         ${v.color ? `<span style="color:#64748b;"> — ${escapeHtml(v.color)}</span>` : ""}
                         ${v.plate ? `<span style="color:#2563eb; font-weight:700;"> — ${escapeHtml(v.plate)}</span>` : ""}
+                        ${v.registration_type === "company" && v.company ? `<span style="color:#7c3aed; font-weight:700;"> — ${escapeHtml(v.company)}</span>` : ""}
                         <button type="button" class="vehicle-delete-btn" data-vehicle-id="${v.id}">Remove</button>
                     </div>
                 `).join("");
@@ -2444,6 +2445,8 @@ function selectCivilianCard(civilian, cardElement) {
                             model,
                             color: color || null,
                             plate,
+                            registration_type: registrationType,
+                            company: company || null,
                             community_id: currentCommunityId || null,
                             created_at: new Date().toISOString()
                         }]);
@@ -2460,6 +2463,11 @@ function selectCivilianCard(civilian, cardElement) {
                     document.getElementById("vehicleModel").value = "";
                     document.getElementById("vehicleColor").value = "";
                     document.getElementById("vehiclePlate").value = "";
+                    const regTypeEl = document.getElementById("vehicleRegistrationType");
+                    if (regTypeEl) regTypeEl.value = "personal";
+                    const companyEl = document.getElementById("vehicleCompany");
+                    if (companyEl) companyEl.value = "";
+                    syncVehicleCompanyField();
 
                     loadVehicles(currentCivilianId);
 
