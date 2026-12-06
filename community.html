@@ -674,6 +674,57 @@
             background: #f8fafc;
         }
 
+        .shared-account-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .shared-account-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .shared-account-copy {
+            font-size: 12px;
+            color: #64748b;
+            margin: 4px 0 0 0;
+        }
+
+        .shared-account-balance {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .shared-accounts-body {
+            padding: 16px;
+        }
+
+        #sharedAccountsView,
+        #sharedAccountsView.open {
+            position: fixed;
+            top: 0;
+            left: 280px;
+            right: 0;
+            bottom: 0;
+            background: #ffffff;
+            z-index: 550;
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        #sharedAccountsView.open {
+            display: flex;
+        }
+
         .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view {
             position: fixed;
             top: 0;
@@ -748,6 +799,32 @@
         }
 
         .members-btn:active {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: #2563eb;
+        }
+
+        .shared-accounts-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shared-accounts-btn:hover {
+            background: rgba(15, 23, 42, 0.04);
+            border-color: #cbd5e1;
+        }
+
+        .shared-accounts-btn:active {
             background: rgba(37, 99, 235, 0.08);
             border-color: #2563eb;
         }
@@ -2380,6 +2457,10 @@
                                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                             Members
                                         </button>
+                                        <button type="button" class="shared-accounts-btn" id="sharedAccountsBtn">
+                                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
+                                            Shared Accounts
+                                        </button>
                                         <div class="member-list" id="memberList"></div>
                                     </div>
 <div class="btn-dropdown-wrap">
@@ -2499,6 +2580,45 @@
                                     <div class="members-view-list" id="membersViewList"></div>
                                 </div>
 
+                                <div class="members-view" id="sharedAccountsView">
+                                    <div class="members-view-header">
+                                        <div class="members-view-title">Shared Accounts</div>
+                                        <button type="button" class="members-view-close" id="sharedAccountsViewClose" aria-label="Close"></button>
+                                    </div>
+                                    <div class="shared-accounts-body">
+                                        <div class="shared-account-card">
+                                            <div class="shared-account-info">
+                                                <div class="shared-account-title">Company Shared Funds</div>
+                                                <div class="shared-account-copy">Company-wide account for shared expenses and funds.</div>
+                                            </div>
+                                            <div class="shared-account-balance" id="sharedAccountBalance">$0.00</div>
+                                        </div>
+                                        <div class="shared-account-actions" style="margin-top:16px;">
+                                            <button type="button" class="submit-btn" id="addSharedFundsBtn" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">Add Funds to Shared Account</button>
+                                        </div>
+                                        <div id="sharedAccountsError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-top:12px;"></div>
+                                        <div id="sharedAccountsSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-top:12px;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="modal-overlay" id="addSharedFundsModal">
+                                    <div class="modal">
+                                        <div class="modal-header">
+                                            <div class="modal-title">Add Shared Funds</div>
+                                            <button type="button" class="modal-close" id="addSharedFundsClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#ffffff;font-size:18px;color:#64748b;cursor:pointer;line-height:1;">×</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Amount ($)</label>
+                                                <input type="text" id="sharedFundsAmount" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div id="sharedFundsError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <div id="sharedFundsSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <button type="button" id="sharedFundsSubmit" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">Add Funds</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="modal-overlay" id="moneyGiveModal">
                                     <div class="modal">
                                         <div class="modal-header">
@@ -2511,16 +2631,23 @@
                                                 <div style="font-weight:700;color:#0f172a;" id="moneyGiveMemberName"></div>
                                             </div>
                                             <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Account Type</label>
+                                                <div style="display:flex;gap:12px;">
+                                                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#0f172a;cursor:pointer;">
+                                                        <input type="radio" name="moneyGiveAccount" value="checking" style="margin:0;" checked /> Checking
+                                                    </label>
+                                                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#0f172a;cursor:pointer;">
+                                                        <input type="radio" name="moneyGiveAccount" value="savings" style="margin:0;" /> Savings
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="field" style="margin-bottom:10px;">
                                                 <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Current Balance</label>
                                                 <div style="color:#64748b;" id="moneyGiveCurrentBal">$0.00</div>
                                             </div>
-                                            <div class="field" style="margin-bottom:10px;">
+                                            <div class="field" style="margin-bottom:16px;">
                                                 <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Amount ($)</label>
                                                 <input type="text" id="moneyGiveAmount" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
-                                            </div>
-                                            <div class="field" style="margin-bottom:16px;">
-                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Banking ID</label>
-                                                <input type="text" id="moneyGiveBankId" placeholder="LC-00000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
                                             </div>
                                             <div id="moneyGiveError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
                                             <div id="moneyGiveSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
@@ -2638,6 +2765,7 @@
                           const serverNameInput = document.getElementById("serverNameInput");
                          const approvalBtns = document.getElementById("settingsView").querySelectorAll(".approval-btn");
                          const membersBtn = document.getElementById("membersBtn");
+                         const sharedAccountsBtn = document.getElementById("sharedAccountsBtn");
                          const memberList = document.getElementById("memberList");
                          const vehiclesBtn = document.getElementById("vehiclesBtn");
                          const vehiclesView = document.getElementById("vehiclesView");
@@ -2733,9 +2861,9 @@ if (applicationsBtn && applicationsView) {
                             }
 
 function closeAllPages() {
-                               const allViews = contentEl.querySelectorAll('.members-view, .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view, .licences-view, .vehicles-view, .applications-view, .penal-codes-view, .moderation-view, .training-view');
-                               allViews.forEach((v) => { v.classList.remove("open"); });
-                           }
+                                const allViews = contentEl.querySelectorAll('.members-view, .shared-accounts-view, .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view, .licences-view, .vehicles-view, .applications-view, .penal-codes-view, .moderation-view, .training-view');
+                                allViews.forEach((v) => { v.classList.remove("open"); });
+                            }
 
                          if (membersBtn && membersView && membersViewList) {
                              membersBtn.addEventListener("click", (e) => {
@@ -2758,6 +2886,126 @@ function closeAllPages() {
 if (membersViewClose && membersView) {
                             membersViewClose.addEventListener("click", () => {
                                 membersView.classList.remove("open");
+                            });
+                        }
+
+                        if (sharedAccountsBtn && sharedAccountsView) {
+                            sharedAccountsBtn.addEventListener("click", (e) => {
+                                e.stopPropagation();
+                                closeAllPages();
+                                sharedAccountsView.classList.add("open");
+                                loadSharedAccountBalance();
+                            });
+                        }
+                        if (sharedAccountsView) {
+                            sharedAccountsView.addEventListener("click", (e) => {
+                                if (e.target === sharedAccountsView) {
+                                    sharedAccountsView.classList.remove("open");
+                                }
+                            });
+                        }
+                        if (sharedAccountsViewClose && sharedAccountsView) {
+                            sharedAccountsViewClose.addEventListener("click", () => {
+                                sharedAccountsView.classList.remove("open");
+                            });
+                        }
+
+                        async function loadSharedAccountBalance() {
+                            const balEl = document.getElementById("sharedAccountBalance");
+                            if (!balEl || !localSupabase || !currentCommunityId) return;
+                            try {
+                                const { data, error } = await localSupabase
+                                    .from("shared_accounts")
+                                    .select("balance")
+                                    .eq("community_id", currentCommunityId)
+                                    .maybeSingle();
+                                if (error) throw error;
+                                if (data) {
+                                    balEl.textContent = "$" + Number(data.balance || 0).toFixed(2);
+                                } else {
+                                    balEl.textContent = "$0.00";
+                                }
+                            } catch (e) {
+                                balEl.textContent = "$0.00";
+                            }
+                        }
+
+                        const addSharedFundsBtn = document.getElementById("addSharedFundsBtn");
+                        const addSharedFundsModal = document.getElementById("addSharedFundsModal");
+                        const addSharedFundsClose = document.getElementById("addSharedFundsClose");
+                        const sharedFundsAmount = document.getElementById("sharedFundsAmount");
+                        const sharedFundsSubmit = document.getElementById("sharedFundsSubmit");
+                        const sharedFundsError = document.getElementById("sharedFundsError");
+                        const sharedFundsSuccess = document.getElementById("sharedFundsSuccess");
+
+                        if (addSharedFundsBtn && addSharedFundsModal) {
+                            addSharedFundsBtn.addEventListener("click", () => {
+                                sharedFundsAmount.value = "";
+                                sharedFundsError.style.display = "none";
+                                sharedFundsSuccess.style.display = "none";
+                                addSharedFundsModal.classList.add("open");
+                            });
+                        }
+
+                        if (addSharedFundsClose) {
+                            addSharedFundsClose.addEventListener("click", () => {
+                                addSharedFundsModal.classList.remove("open");
+                            });
+                        }
+
+                        if (addSharedFundsModal) {
+                            addSharedFundsModal.addEventListener("click", (e) => {
+                                if (e.target === addSharedFundsModal) addSharedFundsModal.classList.remove("open");
+                            });
+                        }
+
+                        if (sharedFundsSubmit && localSupabase) {
+                            sharedFundsSubmit.addEventListener("click", async () => {
+                                const amountStr = sharedFundsAmount ? sharedFundsAmount.value.trim() : "";
+                                const amount = Number(amountStr);
+                                if (!amount || amount <= 0) {
+                                    if (sharedFundsError) { sharedFundsError.textContent = "Please enter a valid amount."; sharedFundsError.style.display = "block"; }
+                                    return;
+                                }
+                                try {
+                                    const { data: existing, error: lookupErr } = await localSupabase
+                                        .from("shared_accounts")
+                                        .select("id, balance")
+                                        .eq("community_id", currentCommunityId)
+                                        .maybeSingle();
+                                    if (lookupErr) throw lookupErr;
+
+                                    let acctId = null;
+                                    let currentBal = 0;
+                                    if (existing) {
+                                        acctId = existing.id;
+                                        currentBal = Number(existing.balance || 0);
+                                    } else {
+                                        const { data: newAcct, error: insErr } = await localSupabase
+                                            .from("shared_accounts")
+                                            .insert([{ community_id: currentCommunityId, balance: 0 }])
+                                            .select("id, balance")
+                                            .maybeSingle();
+                                        if (insErr) throw insErr;
+                                        acctId = newAcct.id;
+                                    }
+
+                                    const newBal = currentBal + amount;
+                                    const { error: updErr } = await localSupabase
+                                        .from("shared_accounts")
+                                        .update({ balance: newBal, updated_at: new Date().toISOString() })
+                                        .eq("id", acctId);
+                                    if (updErr) throw updErr;
+
+                                    if (sharedFundsSuccess) { sharedFundsSuccess.textContent = "Funds added successfully."; sharedFundsSuccess.style.display = "block"; }
+                                    setTimeout(() => {
+                                        addSharedFundsModal.classList.remove("open");
+                                        loadSharedAccountBalance();
+                                    }, 800);
+                                } catch (err) {
+                                    if (sharedFundsError) { sharedFundsError.textContent = "Failed to add funds: " + (err.message || err); sharedFundsError.style.display = "block"; }
+                                    console.error("Add shared funds failed:", err);
+                                }
                             });
                         }
 
@@ -3289,7 +3537,6 @@ if (supervisorInput) {
                                     const moneyMemberName = document.getElementById("moneyGiveMemberName");
                                     const moneyCurrentBal = document.getElementById("moneyGiveCurrentBal");
                                     const moneyAmountInput = document.getElementById("moneyGiveAmount");
-                                    const moneyBankIdInput = document.getElementById("moneyGiveBankId");
                                     const moneySubmitBtn = document.getElementById("moneyGiveSubmit");
                                     const moneyCloseBtn = document.getElementById("moneyGiveClose");
                                     const moneyError = document.getElementById("moneyGiveError");
@@ -3297,12 +3544,14 @@ if (supervisorInput) {
 
                                     if (!moneyModal) return;
 
-                                    // Look up the member's checking balance from banking_accounts
+                                    const accountTypeRadios = moneyModal.querySelectorAll('input[name="moneyGiveAccount"]');
+
+                                    // Default to checking balance
                                     let currentAcctBal = 0;
                                     try {
                                         const { data: acct } = await localSupabase
                                             .from("banking_accounts")
-                                            .select("checking_balance")
+                                            .select("checking_balance, savings_balance")
                                             .eq("civilian_id", userId)
                                             .maybeSingle();
                                         if (acct) currentAcctBal = Number(acct.checking_balance || 0);
@@ -3311,52 +3560,69 @@ if (supervisorInput) {
                                     moneyMemberName.textContent = email;
                                     moneyCurrentBal.textContent = currentAcctBal.toFixed(2);
                                     moneyAmountInput.value = "";
-                                    moneyBankIdInput.value = "";
                                     moneyError.style.display = "none";
                                     moneySuccess.style.display = "none";
 
+                                    // Update balance display when radio changes
+                                    accountTypeRadios.forEach((radio) => {
+                                        radio.onchange = async () => {
+                                            const type = radio.value;
+                                            try {
+                                                const { data: acct } = await localSupabase
+                                                    .from("banking_accounts")
+                                                    .select(type === "savings" ? "savings_balance" : "checking_balance")
+                                                    .eq("civilian_id", userId)
+                                                    .maybeSingle();
+                                                if (acct) {
+                                                    const val = type === "savings" ? Number(acct.savings_balance || 0) : Number(acct.checking_balance || 0);
+                                                    moneyCurrentBal.textContent = val.toFixed(2);
+                                                }
+                                            } catch (e) {}
+                                        };
+                                    });
+
                                     moneyModal.dataset.userId = userId;
-                                    moneyModal.dataset.currentBal = String(currentBal);
                                     moneyModal.classList.add("open");
 
                                     const closeModal = () => { moneyModal.classList.remove("open"); };
 
                                     const onSubmit = async () => {
                                         const amountStr = moneyAmountInput ? moneyAmountInput.value.trim() : "";
-                                        const bankId = moneyBankIdInput ? moneyBankIdInput.value.trim() : "";
                                         const amount = Number(amountStr);
                                         if (!amount || amount <= 0) {
                                             if (moneyError) { moneyError.textContent = "Please enter a valid amount."; moneyError.style.display = "block"; }
                                             return;
                                         }
+
+                                        const selectedType = Array.from(accountTypeRadios).find((r) => r.checked)?.value || "checking";
+                                        const balanceColumn = selectedType === "savings" ? "savings_balance" : "checking_balance";
+
                                         try {
                                             const { data: acct, error: acctErr } = await localSupabase
                                                 .from("banking_accounts")
-                                                .select("id, checking_balance")
+                                                .select("id, checking_balance, savings_balance")
                                                 .eq("civilian_id", userId)
                                                 .maybeSingle();
 
                                             let acctId = null;
-                                            let currentAcctBal = 0;
 
                                             if (acctErr || !acct) {
                                                 const { data: newAcct, error: insErr } = await localSupabase
                                                     .from("banking_accounts")
                                                     .insert([{ civilian_id: userId, checking_balance: 0, savings_balance: 0 }])
-                                                    .select("id, checking_balance")
+                                                    .select("id, checking_balance, savings_balance")
                                                     .maybeSingle();
                                                 if (insErr) throw insErr;
                                                 acctId = newAcct.id;
-                                                currentAcctBal = Number(newAcct.checking_balance || 0);
                                             } else {
                                                 acctId = acct.id;
-                                                currentAcctBal = Number(acct.checking_balance || 0);
                                             }
 
-                                            const newBal = currentAcctBal + amount;
+                                            const currentVal = Number(acct ? (acct[balanceColumn] || 0) : 0);
+                                            const newBal = currentVal + amount;
                                             const { error: updErr } = await localSupabase
                                                 .from("banking_accounts")
-                                                .update({ checking_balance: newBal, updated_at: new Date().toISOString() })
+                                                .update({ [balanceColumn]: newBal, updated_at: new Date().toISOString() })
                                                 .eq("id", acctId);
                                             if (updErr) throw updErr;
 
