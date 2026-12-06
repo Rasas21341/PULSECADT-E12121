@@ -3032,6 +3032,7 @@ if (supervisorInput) {
                                 const ids = uniqueRows.map((r) => r.user_id).filter(Boolean);
                                 let emailById = {};
                                 let deptById = {};
+                                let balanceById = {};
                                 let discordDataById = {};
                                 if (ids.length > 0) {
                                     const { data: users, error: userError } = await localSupabase
@@ -3042,6 +3043,7 @@ if (supervisorInput) {
                                     (users || []).forEach((u) => {
                                         emailById[u.id] = u.email;
                                         deptById[u.id] = u.department;
+                                        balanceById[u.id] = u.balance != null ? Number(u.balance) : 0;
                                         discordDataById[u.id] = {
                                             discord_id: u.discord_id || null,
                                             discord_username: u.discord_username || null,
