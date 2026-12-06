@@ -876,7 +876,7 @@ const themeBg = document.getElementById("themeBg");
                     btn.type = "button";
                     btn.className = "doc-nav-page" + (entry.id === selectedId ? " active" : "");
                     btn.innerHTML = `<span class="doc-nav-page-label">${escapeHtml(entry.title || "Untitled")}</span>` +
-                        (isOwner ? `<span class="doc-nav-move" style="color:#475569;" title="Move up" data-up="${escapeHtml(entry.id)}">▲</span><span class="doc-nav-move" style="color:#475569;" title="Move down" data-down="${escapeHtml(entry.id)}">▼</span><span class="doc-nav-del" title="Delete page" data-del="${escapeHtml(entry.id)}">×</span>` : "");
+                        (true ? `<span class="doc-nav-move" style="color:#475569;" title="Move up" data-up="${escapeHtml(entry.id)}">▲</span><span class="doc-nav-move" style="color:#475569;" title="Move down" data-down="${escapeHtml(entry.id)}">▼</span><span class="doc-nav-del" title="Delete page" data-del="${escapeHtml(entry.id)}">×</span>` : "");
                     btn.addEventListener("click", (e) => {
                         if (e.target.closest("[data-del]")) return;
                         selectPage(entry.id);
@@ -910,7 +910,7 @@ const themeBg = document.getElementById("themeBg");
                 }
             });
 
-            if (isOwner) {
+            if (true) {
                 docNav.querySelectorAll("[data-del]").forEach((el) => {
                     el.addEventListener("click", (e) => {
                         e.stopPropagation();
