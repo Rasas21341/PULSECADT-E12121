@@ -120,6 +120,22 @@
             background: #e2e8f0;
         }
 
+        .banking-id-box .give-money-btn {
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #2563eb;
+            background: #ffffff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        .banking-id-box .give-money-btn:hover {
+            background: #eff6ff;
+        }
+
         .banking-account-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2915,6 +2931,82 @@ function selectCivilianCard(civilian, cardElement) {
                     setTimeout(() => { copyBankingIdBtn.textContent = original; }, 1200);
                 } catch (err) {
                     console.warn("Copy failed:", err);
+                }
+            });
+        }
+
+        const bankingGiveMoneyBtn = document.getElementById("bankingGiveMoneyBtn");
+        const bankingGiveMoneyModal = document.getElementById("bankingGiveMoneyModal");
+        const bankingGiveMoneyClose = document.getElementById("bankingGiveMoneyClose");
+        const bankingGiveMoneyRecipient = document.getElementById("bankingGiveMoneyRecipient");
+        const bankingGiveMoneyAmount = document.getElementById("bankingGiveMoneyAmount");
+        const bankingGiveMoneySubmit = document.getElementById("bankingGiveMoneySubmit");
+        const bankingGiveMoneyError = document.getElementById("bankingGiveMoneyError");
+        const bankingGiveMoneySuccess = document.getElementById("bankingGiveMoneySuccess");
+
+        if (bankingGiveMoneyBtn && bankingGiveMoneyModal) {
+            bankingGiveMoneyBtn.addEventListener("click", () => {
+                bankingGiveMoneyRecipient.value = "";
+                bankingGiveMoneyAmount.value = "";
+                bankingGiveMoneyError.style.display = "none";
+                bankingGiveMoneySuccess.style.display = "none";
+                bankingGiveMoneyModal.classList.add("open");
+            });
+        }
+
+        if (bankingGiveMoneyClose) {
+            bankingGiveMoneyClose.addEventListener("click", () => {
+                bankingGiveMoneyModal.classList.remove("open");
+            });
+        }
+
+        if (bankingGiveMoneyModal) {
+            bankingGiveMoneyModal.addEventListener("click", (e) => {
+                if (e.target === bankingGiveMoneyModal) bankingGiveMoneyModal.classList.remove("open");
+            });
+        }
+
+        if (bankingGiveMoneySubmit && localSupabase) {
+            bankingGiveMoneySubmit.addEventListener("click", async () => {
+                const recipientId = bankingGiveMoneyRecipient ? bankingGiveMoneyRecipient.value.trim() : "";
+                const amountStr = bankingGiveMoneyAmount ? bankingGiveMoneyAmount.value.trim() : "";
+                const amount = Number(amountStr);
+
+                if (!recipientId) {
+                    if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Enter a recipient Banking ID."; bankingGiveMoneyError.style.display = "block"; }
+                    return;
+                }
+                if (!amount || amount <= 0) {
+                    if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Enter a valid amount."; bankingGiveMoneyError.style.display = "block"; }
+                    return;
+                }
+
+                try {
+                    const { data: recipient, error: lookupErr } = await localSupabase
+                        .from("users")
+                        .select("id, balance")
+                        .ilike("banking_id", recipientId)
+                        .maybeSingle();
+
+                    if (lookupErr) throw lookupErr;
+                    if (!recipient) {
+                        if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "No user found with that Banking ID."; bankingGiveMoneyError.style.display = "block"; }
+                        return;
+                    }
+
+                    const newBal = (Number(recipient.balance) || 0) + amount;
+                    const { error: updErr } = await localSupabase
+                        .from("users")
+                        .update({ balance: newBal })
+                        .eq("id", recipient.id);
+
+                    if (updErr) throw updErr;
+
+                    if (bankingGiveMoneySuccess) { bankingGiveMoneySuccess.textContent = "Money given successfully."; bankingGiveMoneySuccess.style.display = "block"; }
+                    setTimeout(() => { bankingGiveMoneyModal.classList.remove("open"); }, 800);
+                } catch (err) {
+                    if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "Failed to give money."; bankingGiveMoneyError.style.display = "block"; }
+                    console.error("Banking give money failed:", err);
                 }
             });
         }
