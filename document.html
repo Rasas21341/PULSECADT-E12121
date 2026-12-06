@@ -876,7 +876,7 @@ const themeBg = document.getElementById("themeBg");
                     btn.type = "button";
                     btn.className = "doc-nav-page" + (entry.id === selectedId ? " active" : "");
                     btn.innerHTML = `<span class="doc-nav-page-label">${escapeHtml(entry.title || "Untitled")}</span>` +
-                        (isOwner ? `<span class="doc-nav-del" title="Delete page" data-del="${escapeHtml(entry.id)}">×</span>` : "");
+                        (isOwner ? `<span class="doc-nav-move" title="Move up" data-up="${escapeHtml(entry.id)}">▲</span><span class="doc-nav-move" title="Move down" data-down="${escapeHtml(entry.id)}">▼</span><span class="doc-nav-del" title="Delete page" data-del="${escapeHtml(entry.id)}">×</span>` : "");
                     btn.addEventListener("click", (e) => {
                         if (e.target.closest("[data-del]")) return;
                         selectPage(entry.id);
@@ -915,6 +915,18 @@ const themeBg = document.getElementById("themeBg");
                     el.addEventListener("click", (e) => {
                         e.stopPropagation();
                         deleteEntry(el.getAttribute("data-del"));
+                    });
+                });
+                docNav.querySelectorAll("[data-up]").forEach((el) => {
+                    el.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        movePage(el.getAttribute("data-up"), -1);
+                    });
+                });
+                docNav.querySelectorAll("[data-down]").forEach((el) => {
+                    el.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        movePage(el.getAttribute("data-down"), 1);
                     });
                 });
             }
@@ -1063,7 +1075,21 @@ const themeBg = document.getElementById("themeBg");
             }
         }
 
-        async function addPage() {
+        async function movePage(id, dir) {
+    const idx = pages.findIndex((e) => e.id === id);
+    if (idx < 0) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= pages.length) return;
+    const [moved] = pages.splice(idx, 1);
+    pages.splice(newIdx, 0, moved);
+    const ok = await persistPages();
+    if (!ok) {
+        pages.splice(newIdx, 1);
+        pages.splice(idx, 0, moved);
+        return;
+    }
+    renderSidebar();
+}
             const name = prompt("Page name:");
             if (!name || !name.trim()) return;
             const entry = { id: genId(), type: "page", title: name.trim(), content: "" };
