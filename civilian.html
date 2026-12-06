@@ -3140,6 +3140,46 @@ function selectCivilianCard(civilian, cardElement) {
             }
         }
 
+        async function loadBankingActivity() {
+            const list = document.getElementById("bankingActivityList");
+            if (!list || !localSupabase) return;
+            const civilianId = selectedCivilianId || currentCivilianId || null;
+            if (!civilianId) {
+                list.innerHTML = '<div class="banking-activity-empty">No civilian selected.</div>';
+                return;
+            }
+            try {
+                const { data, error } = await localSupabase
+                    .from("citations")
+                    .select("*")
+                    .eq("civilian_id", civilianId)
+                    .eq("status", "paid")
+                    .order("created_at", { ascending: false });
+                if (error) {
+                    list.innerHTML = '<div class="banking-activity-empty">Failed to load activity.</div>';
+                    return;
+                }
+                if (!Array.isArray(data) || data.length === 0) {
+                    list.innerHTML = '<div class="banking-activity-empty">No recent activity.</div>';
+                    return;
+                }
+                list.innerHTML = data.map((c) => {
+                    const date = c.created_at ? new Date(c.created_at).toLocaleDateString() : "";
+                    const citationNo = c.citation_number ? "#" + c.citation_number : "";
+                    const fine = c.fine != null && c.fine !== "" ? " ($" + Number(c.fine).toFixed(2) + ")" : "";
+                    return `
+                        <div class="banking-activity-item">
+                            <div class="banking-activity-type">Citation ${escapeHtml(citationNo)}${escapeHtml(fine)} paid</div>
+                            <div class="banking-activity-date">${escapeHtml(date)}</div>
+                        </div>
+                    `;
+                }).join("");
+            } catch (err) {
+                list.innerHTML = '<div class="banking-activity-empty">Failed to load activity.</div>';
+                console.error("Failed to load banking activity:", err);
+            }
+        }
+
         if (bankingBtn && bankingSection && createCivilianForm) {
             bankingBtn.addEventListener("click", async () => {
                 if (!selectedCivilianId) {
