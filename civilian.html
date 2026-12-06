@@ -2982,23 +2982,23 @@ function selectCivilianCard(civilian, cardElement) {
                 }
 
                 try {
-                    const { data: recipient, error: lookupErr } = await localSupabase
-                        .from("users")
-                        .select("id, balance")
+                    const { data: acct, error: lookupErr } = await localSupabase
+                        .from("banking_accounts")
+                        .select("id, banking_id, checking_balance, savings_balance, civilian_id")
                         .ilike("banking_id", recipientId)
                         .maybeSingle();
 
                     if (lookupErr) throw lookupErr;
-                    if (!recipient) {
-                        if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "No user found with that Banking ID."; bankingGiveMoneyError.style.display = "block"; }
+                    if (!acct) {
+                        if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "No account found with that Banking ID."; bankingGiveMoneyError.style.display = "block"; }
                         return;
                     }
 
-                    const newBal = (Number(recipient.balance) || 0) + amount;
+                    const newBal = (Number(acct.checking_balance) || 0) + amount;
                     const { error: updErr } = await localSupabase
-                        .from("users")
-                        .update({ balance: newBal })
-                        .eq("id", recipient.id);
+                        .from("banking_accounts")
+                        .update({ checking_balance: newBal, updated_at: new Date().toISOString() })
+                        .eq("id", acct.id);
 
                     if (updErr) throw updErr;
 
