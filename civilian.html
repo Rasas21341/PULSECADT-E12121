@@ -1241,6 +1241,17 @@
                   <label for="vehiclePlate">Plate</label>
                   <input type="text" id="vehiclePlate" placeholder="e.g. ABC 123" required />
               </div>
+              <div class="form-field">
+                  <label for="vehicleRegistrationType">Registered To</label>
+                  <select id="vehicleRegistrationType">
+                      <option value="personal">Personal</option>
+                      <option value="company">Company</option>
+                  </select>
+              </div>
+              <div class="form-field" id="vehicleCompanyField" style="display:none;">
+                  <label for="vehicleCompany">Company Name</label>
+                  <input type="text" id="vehicleCompany" placeholder="e.g. Acme Logistics" />
+              </div>
                <button type="button" class="submit-btn" id="vehicleSubmitBtn">Add Vehicle</button>
                <div class="form-error" id="vehicleError"></div>
                <div class="form-success" id="vehicleSuccess"></div>
@@ -2373,6 +2384,18 @@ function selectCivilianCard(civilian, cardElement) {
             vehicleModal.classList.add("open");
         }
 
+        const vehicleRegistrationType = document.getElementById("vehicleRegistrationType");
+        const vehicleCompanyField = document.getElementById("vehicleCompanyField");
+        function syncVehicleCompanyField() {
+            if (!vehicleRegistrationType || !vehicleCompanyField) return;
+            const isCompany = vehicleRegistrationType.value === "company";
+            vehicleCompanyField.style.display = isCompany ? "block" : "none";
+        }
+        if (vehicleRegistrationType) {
+            vehicleRegistrationType.addEventListener("change", syncVehicleCompanyField);
+        }
+        syncVehicleCompanyField();
+
         if (vehicleSubmitBtn) {
             vehicleSubmitBtn.addEventListener("click", async () => {
                 if (!currentCivilianId) {
@@ -2390,9 +2413,16 @@ function selectCivilianCard(civilian, cardElement) {
                 const model = document.getElementById("vehicleModel")?.value.trim() || "";
                 const color = document.getElementById("vehicleColor")?.value.trim() || "";
                 const plate = document.getElementById("vehiclePlate")?.value.trim() || "";
+                const registrationType = document.getElementById("vehicleRegistrationType")?.value === "company" ? "company" : "personal";
+                const company = registrationType === "company" ? (document.getElementById("vehicleCompany")?.value.trim() || "") : "";
 
                 if (!make || !model || !plate) {
                     if (vehicleError) { vehicleError.textContent = "Make, Model, and Plate are required."; vehicleError.style.display = "block"; }
+                    return;
+                }
+
+                if (registrationType === "company" && !company) {
+                    if (vehicleError) { vehicleError.textContent = "Company name is required when registering to a company."; vehicleError.style.display = "block"; }
                     return;
                 }
 
