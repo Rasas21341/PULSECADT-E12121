@@ -58,143 +58,246 @@
 
         .banking-section {
             display: none;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 22px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            background: #09090b;
+            color: #f4f4f5;
+            border: 1px solid #27272a;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 18px 48px rgba(0,0,0,0.18);
         }
 
-        .banking-section .form-field {
-            margin-bottom: 16px;
-        }
-
-        .banking-section label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-
-        .banking-section input[type="text"] {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: 1px solid #cbd5e1;
-            font-size: 15px;
-            color: #0f172a;
-            outline: none;
-            font-family: inherit;
-        }
-
-        .banking-section .checkbox-field {
+        .banking-header {
             display: flex;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 16px;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
         }
 
-        .banking-section .checkbox-field input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-
-        .banking-section .checkbox-field label {
-            margin-bottom: 0;
-            cursor: pointer;
-        }
-
-        .banking-account-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 18px;
-            margin-bottom: 14px;
-        }
-
-        .banking-account-box label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-
-        .banking-account-box input[type="text"] {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: 1px solid #cbd5e1;
-            font-size: 15px;
-            color: #0f172a;
-            outline: none;
-            font-family: inherit;
-        }
-
-        .banking-account-box.savings {
-            max-width: 220px;
-        }
-
-        .banking-account-box.savings input[type="text"] {
-            background: #f8fafc;
-            color: #64748b;
-            cursor: not-allowed;
-        }
-
-        .banking-account-box.checking {
-            max-width: 220px;
-        }
-
-        .banking-account-box.checking input[type="text"] {
-            background: #f8fafc;
-            color: #64748b;
-            cursor: not-allowed;
+        .banking-section .page-title {
+            color: #f4f4f5;
+            font-size: 20px;
+            margin: 0;
         }
 
         .banking-id-box {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 14px;
         }
 
         .banking-id-box label {
-            font-size: 14px;
+            color: #a1a1aa;
+            font-size: 12px;
             font-weight: 600;
-            color: #334155;
-            white-space: nowrap;
         }
 
         .banking-id-box input[type="text"] {
-            width: 140px;
-            padding: 8px 10px;
+            width: 104px;
+            padding: 7px 9px;
+            border: 1px solid #3f3f46;
             border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 14px;
-            color: #0f172a;
-            outline: none;
+            background: #18181b;
+            color: #d4d4d8;
             font-family: inherit;
-            background: #f8fafc;
-            color: #64748b;
-            cursor: not-allowed;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .banking-account-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .banking-account-box {
+            position: relative;
+            min-width: 0;
+            min-height: 122px;
+            overflow: hidden;
+            background: linear-gradient(115deg, #151922 0%, #111318 100%);
+            border: 1px solid #252833;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .banking-account-box::after {
+            content: "◈";
+            position: absolute;
+            top: 14px;
+            right: 15px;
+            color: rgba(212, 175, 55, 0.28);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .banking-account-box.savings {
+            background: linear-gradient(115deg, #1a1520 0%, #121116 100%);
+            border-color: #2b2532;
+        }
+
+        .banking-account-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #d4d4d8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .banking-account-icon {
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+
+        .banking-account-box input[type="text"] {
+            display: block;
+            width: 100%;
+            margin-top: 16px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #f4f4f5;
+            font: inherit;
+            font-size: 23px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .banking-account-box input[type="text"]:focus {
+            box-shadow: 0 2px 0 #71717a;
+        }
+
+        .banking-account-id {
+            margin-top: 5px;
+            color: #8b8b98;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 10px;
+            letter-spacing: 0.07em;
+        }
+
+        .banking-subheading {
+            margin: 24px 0 10px;
+            color: #e4e4e7;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .shared-account-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border: 1px dashed #27272a;
+            border-radius: 12px;
+            background: #101012;
         }
 
         .generate-id-btn {
-            padding: 6px 12px;
+            padding: 7px 10px;
             border-radius: 8px;
-            border: none;
-            background: #22c55e;
+            border: 1px solid #3f3f46;
+            background: #27272a;
             color: #ffffff;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             transition: background .15s ease;
         }
 
         .generate-id-btn:hover {
-            background: #16a34a;
+            background: #3f3f46;
+        }
+
+        .shared-account-icon {
+            flex: 0 0 auto;
+            color: #a1a1aa;
+            font-size: 19px;
+        }
+
+        .shared-account-title {
+            color: #e4e4e7;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .shared-account-copy {
+            margin-top: 4px;
+            color: #8b8b98;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .banking-activity-empty {
+            display: flex;
+            min-height: 116px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            border: 1px solid #222226;
+            border-radius: 13px;
+            background: #111113;
+            text-align: center;
+        }
+
+        .banking-activity-icon {
+            margin-bottom: 8px;
+            color: #71717a;
+            font-size: 20px;
+        }
+
+        .banking-activity-title {
+            color: #e4e4e7;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .banking-activity-copy {
+            max-width: 340px;
+            margin-top: 5px;
+            color: #8b8b98;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .banking-section .send-money-btn {
+            margin-top: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #27272a;
+            color: #f4f4f5;
+        }
+
+        .banking-section .send-money-btn:hover {
+            background: #3f3f46;
+        }
+
+        .banking-section .form-error {
+            background: #2a1518;
+            color: #fecaca;
+            border-color: #57242b;
+        }
+
+        .banking-section .form-success {
+            background: #13251b;
+            color: #bbf7d0;
+            border-color: #245c39;
+        }
+
+        @media (max-width: 520px) {
+            .banking-section {
+                padding: 18px;
+            }
+
+            .banking-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .banking-account-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .page-title {
@@ -1073,25 +1176,45 @@
              <div class="form-success" id="formSuccess"></div>
           </form>
 
-            <div class="banking-section" id="bankingSection">
-                <div class="page-title">Personal</div>
-                <div class="banking-id-box">
-                    <label for="bankingId">Banking ID</label>
-                    <input type="text" id="bankingId" placeholder="LC-00000" readonly />
-                    <button type="button" class="generate-id-btn" id="generateBankingIdBtn">Generate</button>
+            <section class="banking-section" id="bankingSection" aria-label="Civilian banking">
+                <div class="banking-header">
+                    <div class="page-title">Personal</div>
+                    <div class="banking-id-box">
+                        <label for="bankingId">Banking ID</label>
+                        <input type="text" id="bankingId" placeholder="LC-00000" readonly />
+                        <button type="button" class="generate-id-btn" id="generateBankingIdBtn">Generate</button>
+                    </div>
                 </div>
-<div class="banking-account-box checking">
-                   <label for="checkingBalance">Checking</label>
-                   <input type="text" id="checkingBalance" placeholder="$0.00" />
-               </div>
-                <div class="banking-account-box savings">
-                    <label for="savingsBalance">Savings</label>
-                    <input type="text" id="savingsBalance" placeholder="$0.00" />
+                <div class="banking-account-grid">
+                    <div class="banking-account-box checking">
+                        <label class="banking-account-label" for="checkingBalance"><span class="banking-account-icon" aria-hidden="true">▰</span>Checking</label>
+                        <input type="text" id="checkingBalance" aria-label="Checking balance" placeholder="$0.00" />
+                        <div class="banking-account-id" id="checkingBankingId">LC-00000</div>
+                    </div>
+                    <div class="banking-account-box savings">
+                        <label class="banking-account-label" for="savingsBalance"><span class="banking-account-icon" aria-hidden="true">◆</span>Savings</label>
+                        <input type="text" id="savingsBalance" aria-label="Savings balance" placeholder="$0.00" />
+                        <div class="banking-account-id" id="savingsBankingId">LC-00000</div>
+                    </div>
                 </div>
                 <button type="button" class="send-money-btn" id="saveBankingBtn">Save Banking</button>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
                 <div class="form-success" id="bankingSuccess" style="display:none;"></div>
-            </div>
+                <h2 class="banking-subheading">Shared</h2>
+                <div class="shared-account-card">
+                    <div class="shared-account-icon" aria-hidden="true">♟♟</div>
+                    <div>
+                        <div class="shared-account-title">Shared accounts</div>
+                        <div class="shared-account-copy">A separate pot you and someone else can both use. Your own accounts stay private.</div>
+                    </div>
+                </div>
+                <h2 class="banking-subheading">Recent activity</h2>
+                <div class="banking-activity-empty">
+                    <div class="banking-activity-icon" aria-hidden="true">▤</div>
+                    <div class="banking-activity-title">No activity to show</div>
+                    <div class="banking-activity-copy">Transaction history is not available yet.</div>
+                </div>
+            </section>
 
              <div class="my-civilians-section" id="myCiviliansSection">
                 <div class="my-civilians-header">
@@ -2692,19 +2815,6 @@ function selectCivilianCard(civilian, cardElement) {
         const pageTitle = document.querySelector(".page-title");
         const myCiviliansSection = document.getElementById("myCiviliansSection");
 
-        if (bankingBtn && bankingSection && createCivilianForm) {
-            bankingBtn.addEventListener("click", () => {
-                if (!selectedCivilianId) {
-                    alert("You need a character on this server to access banking.");
-                    return;
-                }
-                createCivilianForm.style.display = "none";
-                if (pageTitle) pageTitle.style.display = "none";
-                if (myCiviliansSection) myCiviliansSection.style.display = "none";
-                bankingSection.style.display = "block";
-            });
-        }
-
         const backBtn = document.getElementById("backBtn");
         if (backBtn && bankingSection && createCivilianForm) {
             backBtn.addEventListener("click", () => {
@@ -2723,6 +2833,14 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingErrorEl = document.getElementById("bankingError");
         const bankingSuccessEl = document.getElementById("bankingSuccess");
 
+        function syncBankingIdDisplays() {
+            const bankingId = bankingIdInput ? bankingIdInput.value.trim() : "LC-00000";
+            const checkingBankingId = document.getElementById("checkingBankingId");
+            const savingsBankingId = document.getElementById("savingsBankingId");
+            if (checkingBankingId) checkingBankingId.textContent = bankingId || "LC-00000";
+            if (savingsBankingId) savingsBankingId.textContent = bankingId || "LC-00000";
+        }
+
         function parseMoneyInput(value) {
             if (value === null || value === undefined) return 0;
             const cleaned = String(value).replace(/[^0-9.\-]/g, "");
@@ -2736,6 +2854,7 @@ function selectCivilianCard(civilian, cardElement) {
         }
 
         async function loadBankingAccounts() {
+            syncBankingIdDisplays();
             if (!localSupabase) return;
             const bankingId = bankingIdInput ? bankingIdInput.value.trim() : "";
             if (!bankingId || bankingId === "LC-00000") {
@@ -2859,6 +2978,7 @@ function selectCivilianCard(civilian, cardElement) {
         if (bankingIdInput && pendingBankingId) {
             bankingIdInput.value = pendingBankingId;
         }
+        syncBankingIdDisplays();
         if (generateBankingIdBtn && bankingIdInput) {
             generateBankingIdBtn.addEventListener("click", async () => {
                 let newId = null;
@@ -2883,6 +3003,7 @@ function selectCivilianCard(civilian, cardElement) {
                     newId = "LC-" + Date.now().toString().slice(-5);
                 }
                 bankingIdInput.value = newId;
+                syncBankingIdDisplays();
                 if (currentCivilianId && localSupabase) {
                     try {
                         await localSupabase
