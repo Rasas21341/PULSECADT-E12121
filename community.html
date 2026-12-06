@@ -2222,6 +2222,7 @@
                 const isPartner = !!data.partner;
 
                 const communityPasscode = data?.passcode || "";
+                const communityJoinCode = data?.join_code || "";
 
                 if (dashboard === "1") {
                     try {
@@ -5744,14 +5745,14 @@ let html = '<div class="members-view-list">';
                 return;
                 }
 
-                if (communityPasscode) {
+                if (communityPasscode || communityJoinCode) {
                     const sessionPasscode = sessionStorage.getItem("community_passcode_" + id);
-                    if (sessionPasscode !== communityPasscode) {
+                    if (sessionPasscode !== communityPasscode && sessionPasscode !== communityJoinCode) {
                         contentEl.innerHTML = `
                             <div class="community-name">${name}</div>
                             <div class="community-meta">This community is passcode protected.</div>
                             <div class="field" style="max-width: 320px; margin-top: 16px;">
-                                <input type="text" id="communityPasscodeEntry" placeholder="Enter passcode" />
+                                <input type="text" id="communityPasscodeEntry" placeholder="Enter passcode or join code" />
                             </div>
                             <button type="button" class="submit-btn" id="communityPasscodeSubmit" style="max-width: 320px; margin-top: 8px;">Enter</button>
                             <div class="modal-error" id="communityPasscodeError"></div>
@@ -5762,11 +5763,11 @@ let html = '<div class="members-view-list">';
                         if (communityPasscodeSubmit) {
                             communityPasscodeSubmit.addEventListener("click", () => {
                                 const entered = communityPasscodeEntry ? communityPasscodeEntry.value.trim() : "";
-                                if (entered === communityPasscode) {
+                                if (entered === communityPasscode || entered === communityJoinCode) {
                                     sessionStorage.setItem("community_passcode_" + id, entered);
                                     loadCommunity();
                                 } else {
-                                    if (communityPasscodeError) { communityPasscodeError.textContent = "Incorrect passcode."; communityPasscodeError.style.display = "block"; }
+                                    if (communityPasscodeError) { communityPasscodeError.textContent = "Incorrect passcode or join code."; communityPasscodeError.style.display = "block"; }
                                 }
                             });
                         }
@@ -5774,11 +5775,11 @@ let html = '<div class="members-view-list">';
                             communityPasscodeEntry.addEventListener("keydown", (e) => {
                                 if (e.key === "Enter") {
                                     const entered = communityPasscodeEntry.value.trim();
-                                    if (entered === communityPasscode) {
+                                    if (entered === communityPasscode || entered === communityJoinCode) {
                                         sessionStorage.setItem("community_passcode_" + id, entered);
                                         loadCommunity();
                                     } else {
-                                        if (communityPasscodeError) { communityPasscodeError.textContent = "Incorrect passcode."; communityPasscodeError.style.display = "block"; }
+                                        if (communityPasscodeError) { communityPasscodeError.textContent = "Incorrect passcode or join code."; communityPasscodeError.style.display = "block"; }
                                     }
                                 }
                             });
