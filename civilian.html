@@ -3222,6 +3222,101 @@ function selectCivilianCard(civilian, cardElement) {
             });
         }
 
+        if (depositSharedBtn && bankingDepositSharedModal) {
+            depositSharedBtn.addEventListener("click", () => {
+                if (depositSharedFromSelect) depositSharedFromSelect.value = "checking";
+                depositSharedAmountInput.value = "";
+                bankingDepositSharedError.style.display = "none";
+                bankingDepositSharedSuccess.style.display = "none";
+                bankingDepositSharedModal.classList.add("open");
+            });
+        }
+
+        if (bankingDepositSharedClose) {
+            bankingDepositSharedClose.addEventListener("click", () => {
+                bankingDepositSharedModal.classList.remove("open");
+            });
+        }
+
+        if (bankingDepositSharedModal) {
+            bankingDepositSharedModal.addEventListener("click", (e) => {
+                if (e.target === bankingDepositSharedModal) bankingDepositSharedModal.classList.remove("open");
+            });
+        }
+
+        if (bankingDepositSharedSubmit && localSupabase) {
+            bankingDepositSharedSubmit.addEventListener("click", async () => {
+                const fromType = depositSharedFromSelect ? depositSharedFromSelect.value : "checking";
+                const amountStr = depositSharedAmountInput ? depositSharedAmountInput.value.trim() : "";
+                const amount = Number(amountStr);
+
+                if (!amount || amount <= 0) {
+                    if (bankingDepositSharedError) { bankingDepositSharedError.textContent = "Enter a valid amount."; bankingDepositSharedError.style.display = "block"; }
+                    return;
+                }
+
+                try {
+                    const { data: acct, error: acctErr } = await localSupabase
+                        .from("banking_accounts")
+                        .select("id, checking_balance, savings_balance")
+                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
+                        .maybeSingle();
+
+                    if (acctErr) throw acctErr;
+                    if (!acct) {
+                        if (bankingDepositSharedError) { bankingDepositSharedError.textContent = "No banking account found."; bankingDepositSharedError.style.display = "block"; }
+                        return;
+                    }
+
+                    const fromBalance = fromType === "checking" ? Number(acct.checking_balance || 0) : Number(acct.savings_balance || 0);
+                    if (fromBalance < amount) {
+                        if (bankingDepositSharedError) { bankingDepositSharedError.textContent = "Insufficient funds in " + fromType + "."; bankingDepositSharedError.style.display = "block"; }
+                        return;
+                    }
+
+                    // Deduct from checking/savings
+                    const updates = { updated_at: new Date().toISOString() };
+                    updates[fromType === "checking" ? "checking_balance" : "savings_balance"] = fromBalance - amount;
+
+                    const { error: updErr } = await localSupabase
+                        .from("banking_accounts")
+                        .update(updates)
+                        .eq("id", acct.id);
+
+                    if (updErr) throw updErr;
+
+                    // Create or add to shared account linked to this civilian's Discord
+                    const { data: sharedAcct, error: sharedErr } = await localSupabase
+                        .from("shared_accounts")
+                        .select("id, balance")
+                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
+                        .maybeSingle();
+
+                    if (sharedErr) throw sharedErr;
+
+                    if (sharedAcct) {
+                        const { error: updErr } = await localSupabase
+                            .from("shared_accounts")
+                            .update({ balance: Number(sharedAcct.balance || 0) + amount, updated_at: new Date().toISOString() })
+                            .eq("id", sharedAcct.id);
+                        if (updErr) throw updErr;
+                    } else {
+                        const { error: insErr } = await localSupabase
+                            .from("shared_accounts")
+                            .insert([{ civilian_id: selectedCivilianId || currentCivilianId || null, balance: amount, updated_at: new Date().toISOString() }]);
+                        if (insErr) throw insErr;
+                    }
+
+                    if (bankingDepositSharedSuccess) { bankingDepositSharedSuccess.textContent = "Deposit complete."; bankingDepositSharedSuccess.style.display = "block"; }
+                    try { await loadBankingAccounts(); } catch (e) {}
+                    setTimeout(() => { bankingDepositSharedModal.classList.remove("open"); }, 800);
+                } catch (err) {
+                    if (bankingDepositSharedError) { bankingDepositSharedError.textContent = "Deposit failed: " + (err.message || err); bankingDepositSharedError.style.display = "block"; }
+                    console.error("Deposit failed:", err);
+                }
+            });
+        }
+
         const createSharedAccountBtn = document.getElementById("createSharedAccountBtn");
         const civilianSharedAccountModal = document.getElementById("civilianSharedAccountModal");
         const civilianSharedAccountClose = document.getElementById("civilianSharedAccountClose");
