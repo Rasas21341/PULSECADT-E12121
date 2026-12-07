@@ -2627,6 +2627,32 @@
                                     </div>
                                 </div>
 
+                                <div class="modal-overlay" id="createSharedAccountModal">
+                                    <div class="modal">
+                                        <div class="modal-header">
+                                            <div class="modal-title">Create Shared Account</div>
+                                            <button type="button" class="modal-close" id="createSharedAccountClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#ffffff;font-size:18px;color:#64748b;cursor:pointer;line-height:1;">×</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Account Name</label>
+                                                <input type="text" id="createSharedAccountName" placeholder="e.g. Company Funds" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div class="field" style="margin-bottom:10px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Description</label>
+                                                <input type="text" id="createSharedAccountDesc" placeholder="Purpose of this account" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div class="field" style="margin-bottom:16px;">
+                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Initial Deposit ($)</label>
+                                                <input type="text" id="createSharedAccountDeposit" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
+                                            </div>
+                                            <div id="createSharedAccountError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <div id="createSharedAccountSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
+                                            <button type="button" id="createSharedAccountSubmit" style="width:100%;padding:10px;border-radius:6px;border:none;background:#166534;color:#ffffff;font-weight:600;cursor:pointer;">Create Account</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="modal-overlay" id="moneyGiveModal">
                                     <div class="modal">
                                         <div class="modal-header">
@@ -2920,18 +2946,26 @@ if (membersViewClose && membersView) {
 
                         async function loadSharedAccountBalance() {
                             const balEl = document.getElementById("sharedAccountBalance");
+                            const titleEl = document.querySelector(".shared-account-title");
+                            const copyEl = document.querySelector(".shared-account-copy");
                             if (!balEl || !localSupabase || !currentCommunityId) return;
                             try {
                                 const { data, error } = await localSupabase
                                     .from("shared_accounts")
-                                    .select("balance")
+                                    .select("account_name, description, balance")
                                     .eq("community_id", currentCommunityId)
+                                    .order("created_at", { ascending: false })
+                                    .limit(1)
                                     .maybeSingle();
                                 if (error) throw error;
                                 if (data) {
                                     balEl.textContent = "$" + Number(data.balance || 0).toFixed(2);
+                                    if (titleEl) titleEl.textContent = data.account_name || "Company Shared Funds";
+                                    if (copyEl) copyEl.textContent = data.description || "Company-wide account for shared expenses and funds.";
                                 } else {
                                     balEl.textContent = "$0.00";
+                                    if (titleEl) titleEl.textContent = "Company Shared Funds";
+                                    if (copyEl) copyEl.textContent = "Company-wide account for shared expenses and funds.";
                                 }
                             } catch (e) {
                                 balEl.textContent = "$0.00";
@@ -3017,7 +3051,85 @@ if (membersViewClose && membersView) {
                             });
                         }
 
-                        if (departmentsBtn && departmentsView) {
+                        // Create Shared Account
+                        const createSharedAccountBtn = document.getElementById("createSharedAccountBtn");
+                        const createSharedAccountModal = document.getElementById("createSharedAccountModal");
+                        const createSharedAccountClose = document.getElementById("createSharedAccountClose");
+                        const createSharedAccountName = document.getElementById("createSharedAccountName");
+                        const createSharedAccountDesc = document.getElementById("createSharedAccountDesc");
+                        const createSharedAccountDeposit = document.getElementById("createSharedAccountDeposit");
+                        const createSharedAccountSubmit = document.getElementById("createSharedAccountSubmit");
+                        const createSharedAccountError = document.getElementById("createSharedAccountError");
+                        const createSharedAccountSuccess = document.getElementById("createSharedAccountSuccess");
+
+                        if (createSharedAccountBtn && createSharedAccountModal) {
+                            createSharedAccountBtn.addEventListener("click", () => {
+                                createSharedAccountName.value = "";
+                                createSharedAccountDesc.value = "";
+                                createSharedAccountDeposit.value = "";
+                                createSharedAccountError.style.display = "none";
+                                createSharedAccountSuccess.style.display = "none";
+                                createSharedAccountModal.classList.add("open");
+                            });
+                        }
+
+                        if (createSharedAccountClose) {
+                            createSharedAccountClose.addEventListener("click", () => {
+                                createSharedAccountModal.classList.remove("open");
+                            });
+                        }
+
+                        if (createSharedAccountModal) {
+                            createSharedAccountModal.addEventListener("click", (e) => {
+                                if (e.target === createSharedAccountModal) createSharedAccountModal.classList.remove("open");
+                            });
+                        }
+
+                        if (createSharedAccountSubmit && localSupabase) {
+                            createSharedAccountSubmit.addEventListener("click", async () => {
+                                const name = createSharedAccountName ? createSharedAccountName.value.trim() : "";
+                                const desc = createSharedAccountDesc ? createSharedAccountDesc.value.trim() : "";
+                                const depositStr = createSharedAccountDeposit ? createSharedAccountDeposit.value.trim() : "";
+                                const deposit = Number(depositStr);
+
+                                if (!name) {
+                                    if (createSharedAccountError) { createSharedAccountError.textContent = "Enter an account name."; createSharedAccountError.style.display = "block"; }
+                                    return;
+                                }
+                                if (deposit < 0) {
+                                    if (createSharedAccountError) { createSharedAccountError.textContent = "Deposit must be 0 or more."; createSharedAccountError.style.display = "block"; }
+                                    return;
+                                }
+
+                                try {
+                                    const { data: newAcct, error: insErr } = await localSupabase
+                                        .from("shared_accounts")
+                                        .insert([{
+                                            community_id: currentCommunityId,
+                                            account_name: name,
+                                            description: desc || null,
+                                            balance: deposit || 0,
+                                            created_by: null,
+                                            updated_at: new Date().toISOString(),
+                                        }])
+                                        .select("id, account_name, balance")
+                                        .maybeSingle();
+                                    if (insErr) throw insErr;
+
+                                    if (createSharedAccountSuccess) {
+                                        createSharedAccountSuccess.textContent = "Shared account created successfully.";
+                                        createSharedAccountSuccess.style.display = "block";
+                                    }
+                                    setTimeout(() => {
+                                        createSharedAccountModal.classList.remove("open");
+                                        loadSharedAccountBalance();
+                                    }, 800);
+                                } catch (err) {
+                                    if (createSharedAccountError) { createSharedAccountError.textContent = "Failed to create account: " + (err.message || err); createSharedAccountError.style.display = "block"; }
+                                    console.error("Create shared account failed:", err);
+                                }
+                            });
+                        }
                             departmentsBtn.addEventListener("click", (e) => {
                                 e.stopPropagation();
                                 closeAllPages();
