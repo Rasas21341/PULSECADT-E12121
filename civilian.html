@@ -261,6 +261,34 @@
             font-weight: 700;
         }
 
+        .shared-accounts-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .create-shared-account-btn {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #166534;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .create-shared-account-btn:hover {
+            background: #14532d;
+        }
+
+        .create-shared-account-btn:focus-visible {
+            outline: 2px solid #166534;
+            outline-offset: 2px;
+        }
+
         .shared-account-card {
             display: flex;
             align-items: center;
@@ -1376,11 +1404,13 @@
                 </div>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
                 <div class="form-success" id="bankingSuccess" style="display:none;"></div>
-                <h2 class="banking-subheading">Shared Accounts</h2>
+                <div class="banking-subheading shared-accounts-heading">
+                    <h2 style="margin:0;font:inherit;">Shared Accounts</h2>
+                    <button type="button" class="create-shared-account-btn" id="createSharedAccountBtn">Create Shared Account</button>
+                </div>
                 <div class="shared-accounts-list" id="sharedAccountsList">
                     <div class="banking-activity-empty">No shared accounts yet.</div>
                 </div>
-                <button type="button" id="createSharedAccountBtn" style="width:100%;padding:12px;border-radius:8px;border:none;background:#166534;color:#ffffff;font-weight:600;cursor:pointer;font-size:15px;margin-top:12px;">Create Shared Account</button>
                 <h2 class="banking-subheading">Recent activity</h2>
                 <div class="banking-activity-list" id="bankingActivityList"></div>
                 <h2 class="banking-subheading">My Tickets</h2>
