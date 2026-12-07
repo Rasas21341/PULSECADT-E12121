@@ -1,3 +1,6 @@
+-- Enable pgcrypto for gen_random_uuid()
+create extension if not exists pgcrypto;
+
 -- Shared accounts table (civilian shared banking accounts)
 CREATE TABLE IF NOT EXISTS shared_accounts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
