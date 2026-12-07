@@ -209,6 +209,11 @@
             border-color: #e2e8f0;
         }
 
+        .banking-account-box.shared {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+        }
+
         .banking-account-label {
             display: flex;
             align-items: center;
@@ -1362,18 +1367,15 @@
                         <div class="banking-account-id" id="savingsBankingId">LC-00000</div>
                         <button type="button" class="transfer-btn" id="transferToCheckingBtn">Transfer to Checking</button>
                     </div>
+                    <div class="banking-account-box shared">
+                        <label class="banking-account-label" for="sharedBalance"><span class="banking-account-icon" aria-hidden="true">♟</span>Shared</label>
+                        <input type="text" id="sharedBalance" aria-label="Shared balance" placeholder="$0.00" readonly />
+                        <div class="banking-account-id" id="sharedBankingId">Discord Linked</div>
+                        <button type="button" class="transfer-btn" id="depositSharedBtn">Deposit to Shared</button>
+                    </div>
                 </div>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
                 <div class="form-success" id="bankingSuccess" style="display:none;"></div>
-                <h2 class="banking-subheading">Shared</h2>
-                <div class="shared-account-card" id="sharedAccountCard">
-                    <div class="shared-account-icon" aria-hidden="true">♟♟</div>
-                    <div>
-                        <div class="shared-account-title">Shared accounts</div>
-                        <div class="shared-account-copy">A separate pot you and someone else can both use. Your own accounts stay private.</div>
-                    </div>
-                    <button type="button" class="create-shared-account-btn" id="createSharedAccountBtn">Create Shared Account</button>
-                </div>
                 <h2 class="banking-subheading">Recent activity</h2>
                 <div class="banking-activity-list" id="bankingActivityList"></div>
                 <h2 class="banking-subheading">My Tickets</h2>
@@ -3073,9 +3075,11 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingIdInput = document.getElementById("bankingId");
         const checkingBalanceInput = document.getElementById("checkingBalance");
         const savingsBalanceInput = document.getElementById("savingsBalance");
+        const sharedBalanceInput = document.getElementById("sharedBalance");
         const copyBankingIdBtn = document.getElementById("copyBankingIdBtn");
         const transferToSavingsBtn = document.getElementById("transferToSavingsBtn");
         const transferToCheckingBtn = document.getElementById("transferToCheckingBtn");
+        const depositSharedBtn = document.getElementById("depositSharedBtn");
         const bankingTransferModal = document.getElementById("bankingTransferModal");
         const bankingTransferClose = document.getElementById("bankingTransferClose");
         const transferFromSelect = document.getElementById("transferFromSelect");
