@@ -3564,7 +3564,7 @@ function selectCivilianCard(civilian, cardElement) {
                     .eq("civilian_id", civilianId)
                     .order("created_at", { ascending: false });
                 if (error) {
-                    list.innerHTML = '<div class="banking-activity-empty">Failed to load shared accounts.</div>';
+                    list.innerHTML = '<div class="banking-activity-empty">No shared accounts yet.</div>';
                     return;
                 }
                 if (!Array.isArray(data) || data.length === 0) {
@@ -3581,7 +3581,7 @@ function selectCivilianCard(civilian, cardElement) {
                     `;
                 }).join("");
             } catch (err) {
-                list.innerHTML = '<div class="banking-activity-empty">Failed to load shared accounts.</div>';
+                list.innerHTML = '<div class="banking-activity-empty">No shared accounts yet.</div>';
                 console.error("Failed to load shared accounts:", err);
             }
         }
