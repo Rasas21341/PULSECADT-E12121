@@ -1,9 +1,7 @@
--- Enable pgcrypto for gen_random_uuid()
-create extension if not exists pgcrypto;
-
 -- Shared accounts table (civilian shared banking accounts)
+-- Uses text id so no pgcrypto extension required
 CREATE TABLE IF NOT EXISTS shared_accounts (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id TEXT PRIMARY KEY DEFAULT (substr(md5(random()::text || clock_timestamp()::text), 1, 16)),
     community_id TEXT,
     account_name TEXT NOT NULL DEFAULT 'My Shared Account',
     description TEXT,
@@ -22,7 +20,7 @@ ALTER TABLE citations ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'open';
 ALTER TABLE citations ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
 ALTER TABLE citations ADD COLUMN IF NOT EXISTS civilian_id TEXT;
 
--- RLS: allow all on shared_accounts (matches project's permissive approach)
+-- RLS: allow all on shared_accounts
 ALTER TABLE shared_accounts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "shared_accounts_all" ON shared_accounts;
 CREATE POLICY "shared_accounts_all" ON shared_accounts
@@ -30,7 +28,7 @@ CREATE POLICY "shared_accounts_all" ON shared_accounts
     USING (true)
     WITH CHECK (true);
 
--- RSL on banking_accounts (ensure updates allowed)
+-- RLS on banking_accounts
 ALTER TABLE banking_accounts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "banking_accounts_all" ON banking_accounts;
 CREATE POLICY "banking_accounts_all" ON banking_accounts
