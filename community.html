@@ -3197,11 +3197,7 @@ if (erlcApiKeyInput) {
                                       testErlcApiKeyBtn.textContent = "Testing...";
                                       erlcApiKeyStatus.textContent = "";
                                       try {
-                                          const resp = await fetch("https://api.erlc.gg/api/server/status", {
-                                              method: "POST",
-                                              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + val },
-                                              body: JSON.stringify({}),
-                                          });
+                                          const resp = await fetch("https://api.erlc.gg/api/server/status?key=" + encodeURIComponent(val));
                                           if (resp.ok) {
                                               const data = await resp.json().catch(() => ({}));
                                               const name = data.community_name || data.name || data.server_name || "ERLC Server";
@@ -3212,7 +3208,7 @@ if (erlcApiKeyInput) {
                                               erlcApiKeyStatus.style.color = "#991b1b";
                                           }
                                       } catch (err) {
-                                          erlcApiKeyStatus.textContent = "Test error: " + (err.message || err);
+                                          erlcApiKeyStatus.textContent = "Test error: CORS blocked. The ERLC API must allow cross-origin requests from your domain, or use a backend proxy.";
                                           erlcApiKeyStatus.style.color = "#991b1b";
                                       }
                                       testErlcApiKeyBtn.textContent = "Test";
