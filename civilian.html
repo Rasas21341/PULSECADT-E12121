@@ -3297,8 +3297,39 @@ function selectCivilianCard(civilian, cardElement) {
 
                     if (sharedErr) throw sharedErr;
 
+                    // Upsert into shared_accounts table so it shows in the shared accounts list
+                    const { data: existingShared, error: sharedLookupErr } = await localSupabase
+                        .from("shared_accounts")
+                        .select("id, balance")
+                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
+                        .eq("account_name", "My Shared Account")
+                        .maybeSingle();
+
+                    if (sharedLookupErr) throw sharedLookupErr;
+
+                    if (existingShared) {
+                        const { error: sharedUpdErr } = await localSupabase
+                            .from("shared_accounts")
+                            .update({ balance: Number(existingShared.balance || 0) + amount, updated_at: new Date().toISOString() })
+                            .eq("id", existingShared.id);
+                        if (sharedUpdErr) throw sharedUpdErr;
+                    } else {
+                        const { error: sharedInsErr } = await localSupabase
+                            .from("shared_accounts")
+                            .insert([{
+                                civilian_id: selectedCivilianId || currentCivilianId || null,
+                                account_name: "My Shared Account",
+                                description: "Personal shared account",
+                                balance: amount,
+                                created_by: selectedCivilianId || currentCivilianId || null,
+                                updated_at: new Date().toISOString(),
+                            }]);
+                        if (sharedInsErr) throw sharedInsErr;
+                    }
+
                     if (bankingDepositSharedSuccess) { bankingDepositSharedSuccess.textContent = "Deposit complete."; bankingDepositSharedSuccess.style.display = "block"; }
                     try { await loadBankingAccounts(); } catch (e) {}
+                    try { await loadSharedAccounts(); } catch (e) {}
                     setTimeout(() => { bankingDepositSharedModal.classList.remove("open"); }, 800);
                 } catch (err) {
                     if (bankingDepositSharedError) { bankingDepositSharedError.textContent = "Deposit failed: " + (err.message || err); bankingDepositSharedError.style.display = "block"; }
@@ -3375,6 +3406,7 @@ function selectCivilianCard(civilian, cardElement) {
                         civilianSharedAccountSuccess.textContent = "Shared account created successfully.";
                         civilianSharedAccountSuccess.style.display = "block";
                     }
+                    try { await loadSharedAccounts(); } catch (e) {}
                     setTimeout(() => {
                         civilianSharedAccountModal.classList.remove("open");
                     }, 800);
