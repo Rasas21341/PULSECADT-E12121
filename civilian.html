@@ -3285,27 +3285,13 @@ function selectCivilianCard(civilian, cardElement) {
 
                     if (updErr) throw updErr;
 
-                    // Create or add to shared account linked to this civilian's Discord
-                    const { data: sharedAcct, error: sharedErr } = await localSupabase
-                        .from("shared_accounts")
-                        .select("id, balance")
-                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
-                        .maybeSingle();
+                    // Deposit into shared balance linked to this civilian (Discord account) in banking_accounts
+                    const { error: sharedErr } = await localSupabase
+                        .from("banking_accounts")
+                        .update({ shared_balance: Number(acct.shared_balance || 0) + amount, updated_at: new Date().toISOString() })
+                        .eq("id", acct.id);
 
                     if (sharedErr) throw sharedErr;
-
-                    if (sharedAcct) {
-                        const { error: updErr } = await localSupabase
-                            .from("shared_accounts")
-                            .update({ balance: Number(sharedAcct.balance || 0) + amount, updated_at: new Date().toISOString() })
-                            .eq("id", sharedAcct.id);
-                        if (updErr) throw updErr;
-                    } else {
-                        const { error: insErr } = await localSupabase
-                            .from("shared_accounts")
-                            .insert([{ civilian_id: selectedCivilianId || currentCivilianId || null, balance: amount, updated_at: new Date().toISOString() }]);
-                        if (insErr) throw insErr;
-                    }
 
                     if (bankingDepositSharedSuccess) { bankingDepositSharedSuccess.textContent = "Deposit complete."; bankingDepositSharedSuccess.style.display = "block"; }
                     try { await loadBankingAccounts(); } catch (e) {}
@@ -3515,9 +3501,11 @@ function selectCivilianCard(civilian, cardElement) {
                 if (row) {
                     if (checkingBalanceInput) checkingBalanceInput.value = "$" + formatMoneyInput(row.checking_balance);
                     if (savingsBalanceInput) savingsBalanceInput.value = "$" + formatMoneyInput(row.savings_balance);
+                    if (sharedBalanceInput) sharedBalanceInput.value = "$" + formatMoneyInput(row.shared_balance);
                 } else {
                     if (checkingBalanceInput) checkingBalanceInput.value = "$0.00";
                     if (savingsBalanceInput) savingsBalanceInput.value = "$0.00";
+                    if (sharedBalanceInput) sharedBalanceInput.value = "$0.00";
                 }
             } catch (err) {
                 console.error("Failed to load banking accounts:", err);
