@@ -3514,6 +3514,44 @@ function selectCivilianCard(civilian, cardElement) {
             } catch (err) {
                 console.error("Failed to load banking accounts:", err);
             }
+            try { await loadSharedAccounts(); } catch (e) {}
+        }
+
+        async function loadSharedAccounts() {
+            const list = document.getElementById("sharedAccountsList");
+            if (!list || !localSupabase) return;
+            const civilianId = selectedCivilianId || currentCivilianId || null;
+            if (!civilianId) {
+                list.innerHTML = '<div class="banking-activity-empty">No civilian selected.</div>';
+                return;
+            }
+            try {
+                const { data, error } = await localSupabase
+                    .from("shared_accounts")
+                    .select("*")
+                    .eq("civilian_id", civilianId)
+                    .order("created_at", { ascending: false });
+                if (error) {
+                    list.innerHTML = '<div class="banking-activity-empty">Failed to load shared accounts.</div>';
+                    return;
+                }
+                if (!Array.isArray(data) || data.length === 0) {
+                    list.innerHTML = '<div class="banking-activity-empty">No shared accounts yet.</div>';
+                    return;
+                }
+                list.innerHTML = data.map((a) => {
+                    const date = a.created_at ? new Date(a.created_at).toLocaleDateString() : "";
+                    return `
+                        <div class="banking-activity-item">
+                            <div class="banking-activity-type">${escapeHtml(a.account_name || "Shared Account")}</div>
+                            <div class="banking-activity-date">${escapeHtml(a.description || "")} • $${Number(a.balance || 0).toFixed(2)} • ${escapeHtml(date)}</div>
+                        </div>
+                    `;
+                }).join("");
+            } catch (err) {
+                list.innerHTML = '<div class="banking-activity-empty">Failed to load shared accounts.</div>';
+                console.error("Failed to load shared accounts:", err);
+            }
         }
 
         async function loadBankingTickets() {
