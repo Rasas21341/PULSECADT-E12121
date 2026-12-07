@@ -1380,6 +1380,7 @@
                 <div class="shared-accounts-list" id="sharedAccountsList">
                     <div class="banking-activity-empty">Loading shared accounts...</div>
                 </div>
+                <button type="button" id="createSharedAccountBtn" style="width:100%;padding:10px;border-radius:6px;border:none;background:#166534;color:#ffffff;font-weight:600;cursor:pointer;margin-top:10px;">Create Shared Account</button>
                 <h2 class="banking-subheading">Recent activity</h2>
                 <div class="banking-activity-list" id="bankingActivityList"></div>
                 <h2 class="banking-subheading">My Tickets</h2>
@@ -3395,6 +3396,7 @@ function selectCivilianCard(civilian, cardElement) {
                             account_name: name,
                             description: desc || null,
                             balance: deposit || 0,
+                            civilian_id: currentCivilianId || null,
                             created_by: currentCivilianId || null,
                             updated_at: new Date().toISOString(),
                         }])
