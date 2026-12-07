@@ -3521,30 +3521,30 @@ function selectCivilianCard(civilian, cardElement) {
             if (!bankingId || bankingId === "LC-00000") {
                 if (checkingBalanceInput) checkingBalanceInput.value = "$0.00";
                 if (savingsBalanceInput) savingsBalanceInput.value = "$0.00";
-                return;
-            }
-            try {
-                const { data, error } = await localSupabase
-                    .from("banking_accounts")
-                    .select("*")
-                    .eq("banking_id", bankingId)
-                    .limit(1);
-                if (error) {
-                    console.warn("Failed to load banking accounts:", error);
-                    return;
+                if (sharedBalanceInput) sharedBalanceInput.value = "$0.00";
+            } else {
+                try {
+                    const { data, error } = await localSupabase
+                        .from("banking_accounts")
+                        .select("*")
+                        .eq("banking_id", bankingId)
+                        .limit(1);
+                    if (error) {
+                        console.warn("Failed to load banking accounts:", error);
+                    }
+                    const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+                    if (row) {
+                        if (checkingBalanceInput) checkingBalanceInput.value = "$" + formatMoneyInput(row.checking_balance);
+                        if (savingsBalanceInput) savingsBalanceInput.value = "$" + formatMoneyInput(row.savings_balance);
+                        if (sharedBalanceInput) sharedBalanceInput.value = "$" + formatMoneyInput(row.shared_balance);
+                    } else {
+                        if (checkingBalanceInput) checkingBalanceInput.value = "$0.00";
+                        if (savingsBalanceInput) savingsBalanceInput.value = "$0.00";
+                        if (sharedBalanceInput) sharedBalanceInput.value = "$0.00";
+                    }
+                } catch (err) {
+                    console.error("Failed to load banking accounts:", err);
                 }
-                const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
-                if (row) {
-                    if (checkingBalanceInput) checkingBalanceInput.value = "$" + formatMoneyInput(row.checking_balance);
-                    if (savingsBalanceInput) savingsBalanceInput.value = "$" + formatMoneyInput(row.savings_balance);
-                    if (sharedBalanceInput) sharedBalanceInput.value = "$" + formatMoneyInput(row.shared_balance);
-                } else {
-                    if (checkingBalanceInput) checkingBalanceInput.value = "$0.00";
-                    if (savingsBalanceInput) savingsBalanceInput.value = "$0.00";
-                    if (sharedBalanceInput) sharedBalanceInput.value = "$0.00";
-                }
-            } catch (err) {
-                console.error("Failed to load banking accounts:", err);
             }
             try { await loadSharedAccounts(); } catch (e) {}
         }
