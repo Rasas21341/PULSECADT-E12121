@@ -3113,6 +3113,13 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingTransferSubmit = document.getElementById("bankingTransferSubmit");
         const bankingTransferError = document.getElementById("bankingTransferError");
         const bankingTransferSuccess = document.getElementById("bankingTransferSuccess");
+        const bankingDepositSharedModal = document.getElementById("bankingDepositSharedModal");
+        const bankingDepositSharedClose = document.getElementById("bankingDepositSharedClose");
+        const depositSharedFromSelect = document.getElementById("depositSharedFromSelect");
+        const depositSharedAmountInput = document.getElementById("depositSharedAmountInput");
+        const bankingDepositSharedSubmit = document.getElementById("bankingDepositSharedSubmit");
+        const bankingDepositSharedError = document.getElementById("bankingDepositSharedError");
+        const bankingDepositSharedSuccess = document.getElementById("bankingDepositSharedSuccess");
 
         if (copyBankingIdBtn && bankingIdInput) {
             copyBankingIdBtn.addEventListener("click", async () => {
