@@ -3133,10 +3133,12 @@ function selectCivilianCard(civilian, cardElement) {
         const bankingDepositSharedModal = document.getElementById("bankingDepositSharedModal");
         const bankingDepositSharedClose = document.getElementById("bankingDepositSharedClose");
         const depositSharedFromSelect = document.getElementById("depositSharedFromSelect");
+        const depositSharedToSelect = document.getElementById("depositSharedToSelect");
         const depositSharedAmountInput = document.getElementById("depositSharedAmountInput");
         const bankingDepositSharedSubmit = document.getElementById("bankingDepositSharedSubmit");
         const bankingDepositSharedError = document.getElementById("bankingDepositSharedError");
         const bankingDepositSharedSuccess = document.getElementById("bankingDepositSharedSuccess");
+        let sharedAccountsCache = [];
 
         if (copyBankingIdBtn && bankingIdInput) {
             copyBankingIdBtn.addEventListener("click", async () => {
@@ -3245,6 +3247,10 @@ function selectCivilianCard(civilian, cardElement) {
                 depositSharedAmountInput.value = "";
                 bankingDepositSharedError.style.display = "none";
                 bankingDepositSharedSuccess.style.display = "none";
+                if (depositSharedToSelect) {
+                    depositSharedToSelect.innerHTML = '<option value="">Loading shared accounts...</option>';
+                    try { populateSharedAccountSelector(); } catch (e) {}
+                }
                 bankingDepositSharedModal.classList.add("open");
             });
         }
