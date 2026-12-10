@@ -3506,15 +3506,54 @@ function selectCivilianCard(civilian, cardElement) {
                 }
 
                 try {
-                    const { data: acct, error: lookupErr } = await localSupabase
+                    let acct = null;
+                    let acctTable = "";
+
+                    // Try banking_accounts first
+                    const { data: bankAcct, error: lookupErr } = await localSupabase
                         .from("banking_accounts")
                         .select("id, banking_id, checking_balance, savings_balance, civilian_id")
                         .ilike("banking_id", recipientId)
                         .maybeSingle();
 
                     if (lookupErr) throw lookupErr;
+                    if (bankAcct) {
+                        acct = bankAcct;
+                        acctTable = "banking";
+                    }
+
+                    // If not found, try shared_accounts
+                    if (!acct) {
+                        const { data: sharedAcct, error: sharedLookupErr } = await localSupabase
+                            .from("shared_accounts")
+                            .select("id, banking_id, balance, civilian_id")
+                            .ilike("banking_id", recipientId)
+                            .maybeSingle();
+
+                        if (sharedLookupErr) throw sharedLookupErr;
+                        if (sharedAcct) {
+                            acct = sharedAcct;
+                            acctTable = "shared";
+                        }
+                    }
+
                     if (!acct) {
                         if (bankingGiveMoneyError) { bankingGiveMoneyError.textContent = "No account found with that Banking ID."; bankingGiveMoneyError.style.display = "block"; }
+                        return;
+                    }
+
+                    if (acctTable === "shared") {
+                        const newBal = (Number(acct.balance) || 0) + amount;
+                        const { error: updErr } = await localSupabase
+                            .from("shared_accounts")
+                            .update({ balance: newBal, updated_at: new Date().toISOString() })
+                            .eq("id", acct.id);
+
+                        if (updErr) throw updErr;
+
+                        if (bankingGiveMoneySuccess) { bankingGiveMoneySuccess.textContent = "Money given successfully."; bankingGiveMoneySuccess.style.display = "block"; }
+                        try { await loadSharedAccounts(); } catch (e) {}
+                        setTimeout(() => { bankingGiveMoneyModal.classList.remove("open"); }, 800);
                         return;
                     }
 
