@@ -5387,29 +5387,36 @@ if (joinCommunityCenteredBtn) {
         }
 
         const topbarAdventBtn = document.getElementById("topbarAdventBtn");
-        const adventPopup = document.getElementById("adventPopup");
         const adventOpenBtn = document.getElementById("adventOpenBtn");
-        if (topbarAdventBtn && adventPopup) {
-            topbarAdventBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                if (tosDropdown) tosDropdown.classList.remove("open");
-                if (typeof window.renderAdventDoors === "function") window.renderAdventDoors();
-                adventPopup.classList.toggle("open");
-            });
-            document.addEventListener("click", (e) => {
-                if (adventPopup && !adventPopup.contains(e.target) && e.target !== topbarAdventBtn && e.target !== adventOpenBtn) {
-                    adventPopup.classList.remove("open");
-                }
-            });
-            adventPopup.addEventListener("click", (e) => {
-                e.stopPropagation();
-            });
+        function attachAdventHandlers() {
+            const adventPopup = document.getElementById("adventPopup");
+            if (topbarAdventBtn && adventPopup) {
+                topbarAdventBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (tosDropdown) tosDropdown.classList.remove("open");
+                    if (typeof window.renderAdventDoors === "function") window.renderAdventDoors();
+                    adventPopup.classList.toggle("open");
+                });
+                document.addEventListener("click", (e) => {
+                    if (adventPopup && !adventPopup.contains(e.target) && e.target !== topbarAdventBtn && e.target !== adventOpenBtn) {
+                        adventPopup.classList.remove("open");
+                    }
+                });
+                adventPopup.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                });
+            }
+            if (adventOpenBtn && adventPopup) {
+                adventOpenBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    adventPopup.classList.add("open");
+                });
+            }
         }
-        if (adventOpenBtn && adventPopup) {
-            adventOpenBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                adventPopup.classList.add("open");
-            });
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", attachAdventHandlers, { once: true });
+        } else {
+            attachAdventHandlers();
         }
 
         function setTosDropdownVisible(visible) {
