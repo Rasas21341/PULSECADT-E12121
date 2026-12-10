@@ -159,27 +159,9 @@
             cursor: not-allowed;
         }
 
-        .shared-account-card .create-shared-account-btn {
-            margin-top: 10px;
-            padding: 7px 10px;
-            border-radius: 8px;
-            border: 1px solid #166534;
-            background: #ffffff;
-            color: #166534;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .15s ease;
-            width: 100%;
-        }
-
-        .shared-account-card .create-shared-account-btn:hover {
-            background: #f0fdf4;
-        }
-
         .banking-account-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
 
@@ -207,11 +189,6 @@
         .banking-account-box.savings {
             background: #fafafa;
             border-color: #e2e8f0;
-        }
-
-        .banking-account-box.shared {
-            background: #f0f9ff;
-            border-color: #bae6fd;
         }
 
         .banking-account-label {
@@ -1395,22 +1372,9 @@
                         <div class="banking-account-id" id="savingsBankingId">LC-00000</div>
                         <button type="button" class="transfer-btn" id="transferToCheckingBtn">Transfer to Checking</button>
                     </div>
-                    <div class="banking-account-box shared">
-                        <label class="banking-account-label" for="sharedBalance"><span class="banking-account-icon" aria-hidden="true">♟</span>Shared</label>
-                        <input type="text" id="sharedBalance" aria-label="Shared balance" placeholder="$0.00" readonly />
-                        <div class="banking-account-id" id="sharedBankingId"></div>
-                        <button type="button" class="transfer-btn" id="depositSharedBtn">Deposit to Shared</button>
-                    </div>
                 </div>
                 <div class="form-error" id="bankingError" style="display:none;"></div>
                 <div class="form-success" id="bankingSuccess" style="display:none;"></div>
-                <div class="banking-subheading shared-accounts-heading">
-                    <h2 style="margin:0;font:inherit;">Shared Accounts</h2>
-                    <button type="button" class="create-shared-account-btn" id="createSharedAccountBtn">Create Shared Account</button>
-                </div>
-                <div class="shared-accounts-list" id="sharedAccountsList">
-                    <div class="banking-activity-empty">No shared accounts yet.</div>
-                </div>
                 <h2 class="banking-subheading">Recent activity</h2>
                 <div class="banking-activity-list" id="bankingActivityList"></div>
                 <h2 class="banking-subheading">My Tickets</h2>
