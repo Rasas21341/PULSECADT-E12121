@@ -1014,19 +1014,34 @@
             position: fixed;
             top: 24px;
             left: 24px;
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            object-fit: cover;
             z-index: 800;
-            display: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
             -webkit-user-drag: none;
             pointer-events: auto;
         }
 
         .top-left-logo.visible {
-            display: block;
+            display: flex;
+        }
+
+        .top-left-logo img {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+        }
+
+        .top-left-logo-text {
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
         }
 
         .create-community-centered-btn {
@@ -2175,7 +2190,10 @@ enable-ga="false"
 <body>
     <canvas id="snowCanvas"></canvas>
     </div>
-    <img class="top-left-logo" id="topLeftLogo" src="https://cdn.discordapp.com/icons/1498000979101093999/c96c547fbd94e68254d8335dadb2e437.webp?size=1024" alt="Logo" draggable="false" />
+    <div class="top-left-logo" id="topLeftLogo" aria-label="PulseCAD">
+        <img src="assets/pulsecad-icon.png" alt="" draggable="false" />
+        <span class="top-left-logo-text">PulseCAD</span>
+    </div>
     <div class="topbar" id="topbar" style="display:none;">
         <span class="pill">
             <a href="/changelogs" class="changelogs-btn" id="changelogsLink">Changelogs</a>
