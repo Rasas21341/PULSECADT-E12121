@@ -22,6 +22,9 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='shared_accounts' AND column_name='civilian_id') THEN
         ALTER TABLE shared_accounts ADD COLUMN civilian_id TEXT;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='shared_accounts' AND column_name='banking_id') THEN
+        ALTER TABLE shared_accounts ADD COLUMN banking_id TEXT;
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='shared_accounts' AND column_name='created_by') THEN
         ALTER TABLE shared_accounts ADD COLUMN created_by TEXT;
     END IF;

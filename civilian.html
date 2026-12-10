@@ -3425,6 +3425,7 @@ function selectCivilianCard(civilian, cardElement) {
                 }
 
                 try {
+                    const generatedBankingId = "LC-" + Math.floor(10000 + Math.random() * 90000);
                     const { data: newAcct, error: insErr } = await localSupabase
                         .from("shared_accounts")
                         .insert([{
@@ -3433,10 +3434,11 @@ function selectCivilianCard(civilian, cardElement) {
                             description: desc || null,
                             balance: deposit || 0,
                             civilian_id: currentCivilianId || null,
+                            banking_id: generatedBankingId,
                             created_by: currentCivilianId || null,
                             updated_at: new Date().toISOString(),
                         }])
-                        .select("id, account_name, balance")
+                        .select("id, account_name, balance, banking_id")
                         .maybeSingle();
                     if (insErr) throw insErr;
 
@@ -3616,7 +3618,7 @@ function selectCivilianCard(civilian, cardElement) {
                     return `
                         <div class="banking-activity-item">
                             <div class="banking-activity-type">${escapeHtml(a.account_name || "Shared Account")}</div>
-                            <div class="banking-activity-date">${escapeHtml(a.description || "")} • $${Number(a.balance || 0).toFixed(2)} • ${escapeHtml(date)}</div>
+                            <div class="banking-activity-date">${escapeHtml(a.banking_id || "No ID")} • ${escapeHtml(a.description || "")} • $${Number(a.balance || 0).toFixed(2)} • ${escapeHtml(date)}</div>
                         </div>
                     `;
                 }).join("");
