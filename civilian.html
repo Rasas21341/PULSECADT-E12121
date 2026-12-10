@@ -3308,42 +3308,54 @@ function selectCivilianCard(civilian, cardElement) {
 
                     if (updErr) throw updErr;
 
-                    // Deposit into shared balance linked to this civilian (Discord account) in banking_accounts
-                    const { error: sharedErr } = await localSupabase
-                        .from("banking_accounts")
-                        .update({ shared_balance: Number(acct.shared_balance || 0) + amount, updated_at: new Date().toISOString() })
-                        .eq("id", acct.id);
+                    const selectedSharedId = depositSharedToSelect ? depositSharedToSelect.value : "";
+                    const civilianId = selectedCivilianId || currentCivilianId || null;
 
-                    if (sharedErr) throw sharedErr;
-
-                    // Upsert into shared_accounts table so it shows in the shared accounts list
-                    const { data: existingShared, error: sharedLookupErr } = await localSupabase
-                        .from("shared_accounts")
-                        .select("id, balance")
-                        .eq("civilian_id", selectedCivilianId || currentCivilianId || null)
-                        .eq("account_name", "My Shared Account")
-                        .maybeSingle();
-
-                    if (sharedLookupErr) throw sharedLookupErr;
-
-                    if (existingShared) {
+                    if (selectedSharedId) {
+                        // Deposit into the selected shared account
                         const { error: sharedUpdErr } = await localSupabase
                             .from("shared_accounts")
-                            .update({ balance: Number(existingShared.balance || 0) + amount, updated_at: new Date().toISOString() })
-                            .eq("id", existingShared.id);
+                            .update({ balance: Number(0) + amount, updated_at: new Date().toISOString() })
+                            .eq("id", selectedSharedId);
                         if (sharedUpdErr) throw sharedUpdErr;
                     } else {
-                        const { error: sharedInsErr } = await localSupabase
+                        // Deposit into shared balance linked to this civilian (Discord account) in banking_accounts
+                        const { error: sharedErr } = await localSupabase
+                            .from("banking_accounts")
+                            .update({ shared_balance: Number(acct.shared_balance || 0) + amount, updated_at: new Date().toISOString() })
+                            .eq("id", acct.id);
+
+                        if (sharedErr) throw sharedErr;
+
+                        // Upsert into shared_accounts table so it shows in the shared accounts list
+                        const { data: existingShared, error: sharedLookupErr } = await localSupabase
                             .from("shared_accounts")
-                            .insert([{
-                                civilian_id: selectedCivilianId || currentCivilianId || null,
-                                account_name: "My Shared Account",
-                                description: "Personal shared account",
-                                balance: amount,
-                                created_by: selectedCivilianId || currentCivilianId || null,
-                                updated_at: new Date().toISOString(),
-                            }]);
-                        if (sharedInsErr) throw sharedInsErr;
+                            .select("id, balance")
+                            .eq("civilian_id", civilianId)
+                            .eq("account_name", "My Shared Account")
+                            .maybeSingle();
+
+                        if (sharedLookupErr) throw sharedLookupErr;
+
+                        if (existingShared) {
+                            const { error: sharedUpdErr2 } = await localSupabase
+                                .from("shared_accounts")
+                                .update({ balance: Number(existingShared.balance || 0) + amount, updated_at: new Date().toISOString() })
+                                .eq("id", existingShared.id);
+                            if (sharedUpdErr2) throw sharedUpdErr2;
+                        } else {
+                            const { error: sharedInsErr } = await localSupabase
+                                .from("shared_accounts")
+                                .insert([{
+                                    civilian_id: civilianId,
+                                    account_name: "My Shared Account",
+                                    description: "Personal shared account",
+                                    balance: amount,
+                                    created_by: civilianId,
+                                    updated_at: new Date().toISOString(),
+                                }]);
+                            if (sharedInsErr) throw sharedInsErr;
+                        }
                     }
 
                     if (bankingDepositSharedSuccess) { bankingDepositSharedSuccess.textContent = "Deposit complete."; bankingDepositSharedSuccess.style.display = "block"; }
