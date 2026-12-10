@@ -3313,9 +3313,15 @@ function selectCivilianCard(civilian, cardElement) {
 
                     if (selectedSharedId) {
                         // Deposit into the selected shared account
+                        const { data: sharedAcct, error: sharedLookupErr } = await localSupabase
+                            .from("shared_accounts")
+                            .select("balance")
+                            .eq("id", selectedSharedId)
+                            .maybeSingle();
+                        if (sharedLookupErr) throw sharedLookupErr;
                         const { error: sharedUpdErr } = await localSupabase
                             .from("shared_accounts")
-                            .update({ balance: Number(0) + amount, updated_at: new Date().toISOString() })
+                            .update({ balance: Number(sharedAcct?.balance || 0) + amount, updated_at: new Date().toISOString() })
                             .eq("id", selectedSharedId);
                         if (sharedUpdErr) throw sharedUpdErr;
                     } else {
