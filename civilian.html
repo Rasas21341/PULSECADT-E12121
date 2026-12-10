@@ -1359,7 +1359,7 @@
                     <div class="page-title">Personal</div>
                     <div class="banking-id-box">
                         <label for="bankingId">Banking ID</label>
-                        <input type="text" id="bankingId" placeholder="LC-00000" readonly disabled />
+                        <input type="text" id="bankingId" placeholder="LC-00000" />
                         <button type="button" class="copy-banking-id-btn" id="copyBankingIdBtn">Copy</button>
                         <button type="button" class="give-money-btn" id="bankingGiveMoneyBtn">Give Money</button>
                     </div>
@@ -3350,7 +3350,7 @@ function selectCivilianCard(civilian, cardElement) {
                                 .eq("id", existingShared.id);
                             if (sharedUpdErr2) throw sharedUpdErr2;
                         } else {
-                            const generatedBankingId = "LC-" + Math.floor(10000 + Math.random() * 90000);
+const generatedBankingId = (bankingIdInput ? bankingIdInput.value.trim() : "") || ("LC-" + Math.floor(10000 + Math.random() * 90000));
                             const { error: sharedInsErr } = await localSupabase
                                 .from("shared_accounts")
                                 .insert([{
