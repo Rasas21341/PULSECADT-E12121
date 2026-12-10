@@ -3589,8 +3589,10 @@ function selectCivilianCard(civilian, cardElement) {
                 }
                 if (!Array.isArray(data) || data.length === 0) {
                     list.innerHTML = '<div class="banking-activity-empty">No shared accounts yet.</div>';
+                    sharedAccountsCache = [];
                     return;
                 }
+                sharedAccountsCache = data || [];
                 list.innerHTML = data.map((a) => {
                     const date = a.created_at ? new Date(a.created_at).toLocaleDateString() : "";
                     return `
@@ -3604,6 +3606,19 @@ function selectCivilianCard(civilian, cardElement) {
                 list.innerHTML = '<div class="banking-activity-empty">No shared accounts yet.</div>';
                 console.error("Failed to load shared accounts:", err);
             }
+        }
+
+        function populateSharedAccountSelector() {
+            if (!depositSharedToSelect) return;
+            if (sharedAccountsCache.length === 0) {
+                depositSharedToSelect.innerHTML = '<option value="">No shared accounts found</option>';
+                return;
+            }
+            let html = '';
+            sharedAccountsCache.forEach((a) => {
+                html += `<option value="${escapeHtml(a.id)}">${escapeHtml(a.account_name || 'Shared Account')} — $${Number(a.balance || 0).toFixed(2)}</option>`;
+            });
+            depositSharedToSelect.innerHTML = html;
         }
 
         async function loadBankingTickets() {
