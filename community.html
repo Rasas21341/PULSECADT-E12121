@@ -2771,58 +2771,9 @@ if (membersViewClose && membersView) {
                             membersViewClose.addEventListener("click", () => {
                                 membersView.classList.remove("open");
                             });
-                        }
+                         }
 
-                        if (sharedAccountsBtn && sharedAccountsView) {
-                            sharedAccountsBtn.addEventListener("click", (e) => {
-                                e.stopPropagation();
-                                closeAllPages();
-                                sharedAccountsView.classList.add("open");
-                                loadSharedAccountBalance();
-                            });
-                        }
-                        if (sharedAccountsView) {
-                            sharedAccountsView.addEventListener("click", (e) => {
-                                if (e.target === sharedAccountsView) {
-                                    sharedAccountsView.classList.remove("open");
-                                }
-                            });
-                        }
-                        if (sharedAccountsViewClose && sharedAccountsView) {
-                            sharedAccountsViewClose.addEventListener("click", () => {
-                                sharedAccountsView.classList.remove("open");
-                            });
-                        }
-
-                        async function loadSharedAccountBalance() {
-                            const balEl = document.getElementById("sharedAccountBalance");
-                            const titleEl = document.querySelector(".shared-account-title");
-                            const copyEl = document.querySelector(".shared-account-copy");
-                            if (!balEl || !localSupabase || !currentCommunityId) return;
-                            try {
-                                const { data, error } = await localSupabase
-                                    .from("shared_accounts")
-                                    .select("account_name, description, balance")
-                                    .eq("community_id", currentCommunityId)
-                                    .order("created_at", { ascending: false })
-                                    .limit(1)
-                                    .maybeSingle();
-                                if (error) throw error;
-                                if (data) {
-                                    balEl.textContent = "$" + Number(data.balance || 0).toFixed(2);
-                                    if (titleEl) titleEl.textContent = data.account_name || "Company Shared Funds";
-                                    if (copyEl) copyEl.textContent = data.description || "Company-wide account for shared expenses and funds.";
-                                } else {
-                                    balEl.textContent = "$0.00";
-                                    if (titleEl) titleEl.textContent = "Company Shared Funds";
-                                    if (copyEl) copyEl.textContent = "Company-wide account for shared expenses and funds.";
-                                }
-                            } catch (e) {
-                                balEl.textContent = "$0.00";
-                            }
-                        }
-
-                        const addSharedFundsBtn = document.getElementById("addSharedFundsBtn");
+                         const addSharedFundsBtn = document.getElementById("addSharedFundsBtn");
                         const addSharedFundsModal = document.getElementById("addSharedFundsModal");
                         const addSharedFundsClose = document.getElementById("addSharedFundsClose");
                         const sharedFundsAmount = document.getElementById("sharedFundsAmount");
