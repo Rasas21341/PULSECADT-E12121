@@ -674,57 +674,6 @@
             background: #f8fafc;
         }
 
-        .shared-account-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            background: #ffffff;
-        }
-
-        .shared-account-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
-            margin: 0;
-        }
-
-        .shared-account-copy {
-            font-size: 12px;
-            color: #64748b;
-            margin: 4px 0 0 0;
-        }
-
-        .shared-account-balance {
-            font-size: 20px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .shared-accounts-body {
-            padding: 16px;
-        }
-
-        #sharedAccountsView,
-        #sharedAccountsView.open {
-            position: fixed;
-            top: 0;
-            left: 280px;
-            right: 0;
-            bottom: 0;
-            background: #ffffff;
-            z-index: 550;
-            display: none;
-            flex-direction: column;
-            padding: 24px;
-        }
-
-        #sharedAccountsView.open {
-            display: flex;
-        }
-
         .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view {
             position: fixed;
             top: 0;
@@ -799,32 +748,6 @@
         }
 
         .members-btn:active {
-            background: rgba(37, 99, 235, 0.08);
-            border-color: #2563eb;
-        }
-
-        .shared-accounts-btn {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: #0f172a;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            text-align: left;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .shared-accounts-btn:hover {
-            background: rgba(15, 23, 42, 0.04);
-            border-color: #cbd5e1;
-        }
-
-        .shared-accounts-btn:active {
             background: rgba(37, 99, 235, 0.08);
             border-color: #2563eb;
         }
@@ -2457,10 +2380,6 @@
                                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                             Members
                                         </button>
-                                        <button type="button" class="shared-accounts-btn" id="sharedAccountsBtn">
-                                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
-                                            Shared Accounts
-                                        </button>
                                         <div class="member-list" id="memberList"></div>
                                     </div>
 <div class="btn-dropdown-wrap">
@@ -2583,74 +2502,6 @@
                                         <button type="button" class="members-view-close" id="membersViewClose" aria-label="Close"></button>
                                     </div>
                                     <div class="members-view-list" id="membersViewList"></div>
-                                </div>
-
-                                <div class="members-view" id="sharedAccountsView">
-                                    <div class="members-view-header">
-                                        <div class="members-view-title">Shared Accounts</div>
-                                        <button type="button" class="members-view-close" id="sharedAccountsViewClose" aria-label="Close"></button>
-                                    </div>
-                                    <div class="shared-accounts-body">
-                                        <div class="shared-account-card">
-                                            <div class="shared-account-info">
-                                                <div class="shared-account-title">Company Shared Funds</div>
-                                                <div class="shared-account-copy">Company-wide account for shared expenses and funds.</div>
-                                            </div>
-                                            <div class="shared-account-balance" id="sharedAccountBalance">$0.00</div>
-                                        </div>
-                                <div class="shared-account-actions" style="margin-top:16px;">
-                                                <button type="button" class="submit-btn" id="addSharedFundsBtn" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">Add Funds to Shared Account</button>
-                                            </div>
-                                            <div style="margin-top:12px;">
-                                                <button type="button" class="submit-btn" id="createSharedAccountBtn" style="width:100%;padding:10px;border-radius:6px;border:none;background:#166534;color:#ffffff;font-weight:600;cursor:pointer;">Create New Shared Account</button>
-                                            </div>
-                                            <div id="sharedAccountsError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-top:12px;"></div>
-                                            <div id="sharedAccountsSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-top:12px;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="modal-overlay" id="addSharedFundsModal">
-                                    <div class="modal">
-                                        <div class="modal-header">
-                                            <div class="modal-title">Add Shared Funds</div>
-                                            <button type="button" class="modal-close" id="addSharedFundsClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#ffffff;font-size:18px;color:#64748b;cursor:pointer;line-height:1;">×</button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="field" style="margin-bottom:10px;">
-                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Amount ($)</label>
-                                                <input type="text" id="sharedFundsAmount" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
-                                            </div>
-                                            <div id="sharedFundsError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
-                                            <div id="sharedFundsSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
-                                            <button type="button" id="sharedFundsSubmit" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">Add Funds</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="modal-overlay" id="createSharedAccountModal">
-                                    <div class="modal">
-                                        <div class="modal-header">
-                                            <div class="modal-title">Create Shared Account</div>
-                                            <button type="button" class="modal-close" id="createSharedAccountClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#ffffff;font-size:18px;color:#64748b;cursor:pointer;line-height:1;">×</button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="field" style="margin-bottom:10px;">
-                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Account Name</label>
-                                                <input type="text" id="createSharedAccountName" placeholder="e.g. Company Funds" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
-                                            </div>
-                                            <div class="field" style="margin-bottom:10px;">
-                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Description</label>
-                                                <input type="text" id="createSharedAccountDesc" placeholder="Purpose of this account" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
-                                            </div>
-                                            <div class="field" style="margin-bottom:16px;">
-                                                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px;">Initial Deposit ($)</label>
-                                                <input type="text" id="createSharedAccountDeposit" placeholder="0.00" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-size:14px;" />
-                                            </div>
-                                            <div id="createSharedAccountError" style="display:none;background:#fef2f2;color:#b91c1c;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
-                                            <div id="createSharedAccountSuccess" style="display:none;background:#f0fdf4;color:#15803d;padding:8px;border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
-                                            <button type="button" id="createSharedAccountSubmit" style="width:100%;padding:10px;border-radius:6px;border:none;background:#166534;color:#ffffff;font-weight:600;cursor:pointer;">Create Account</button>
-                                        </div>
-                                    </div>
                                 </div>
 
                                 <div class="modal-overlay" id="moneyGiveModal">
