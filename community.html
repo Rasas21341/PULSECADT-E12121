@@ -116,6 +116,46 @@
             border-color: #2563eb;
         }
 
+        .server-icon-wrap {
+            margin-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 14px;
+        }
+
+        .server-icon-upload-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .server-icon-upload-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #64748b;
+            cursor: pointer;
+            background: #f8fafc;
+        }
+
+        .server-icon-upload-input:hover {
+            border-color: #2563eb;
+        }
+
+        .server-icon-preview {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            margin-top: 8px;
+            background: #f1f5f9;
+            display: none;
+        }
+
         .community-screen {
             margin-top: 24px;
             min-height: 280px;
@@ -2373,6 +2413,7 @@
                         contentEl.innerHTML = `
                             <div class="dashboard">
                                 ${communityData.banner ? `<img src="${communityData.banner}" class="community-banner" alt="${serverName} banner" style="max-height:120px; margin-bottom:12px;" />` : ""}
+                                ${communityData.server_icon ? `<img src="${communityData.server_icon}" alt="${serverName} icon" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid #e2e8f0;margin-bottom:12px;background:#f1f5f9;" />` : ""}
                                 <div class="dashboard-top-right">
                                     <div class="dashboard-top-right-badge">People & Property</div>
                                     <div class="btn-dropdown-wrap">
@@ -2430,6 +2471,12 @@
                                         <div class="field">
                                             <label>Server Name</label>
                                             <input type="text" id="serverNameInput" value="${serverName}" />
+                                        </div>
+                                        <div class="server-icon-wrap">
+                                            <label class="server-icon-upload-label">Server Icon</label>
+                                            <input type="file" id="serverIconInput" accept="image/*" class="server-icon-upload-input" />
+                                            <img id="serverIconPreview" class="server-icon-preview" />
+                                            <button type="button" class="submit-btn" id="saveServerIconBtn" style="margin-top:12px; padding:8px 12px; font-size:13px;">Save Icon</button>
                                         </div>
                                         <div class="field">
                                             <label>Join Approval</label>
@@ -2648,6 +2695,9 @@
                           }
 
                           const serverNameInput = document.getElementById("serverNameInput");
+                          const serverIconInput = document.getElementById("serverIconInput");
+                          const serverIconPreview = document.getElementById("serverIconPreview");
+                          const saveServerIconBtn = document.getElementById("saveServerIconBtn");
                          const approvalBtns = document.getElementById("settingsView").querySelectorAll(".approval-btn");
                          const membersBtn = document.getElementById("membersBtn");
                          const memberList = document.getElementById("memberList");
@@ -3023,6 +3073,11 @@ if (supervisorInput) {
                               communityBannerPreview.style.display = "block";
                           }
 
+                          if (serverIconPreview && communityData.server_icon) {
+                              serverIconPreview.src = communityData.server_icon;
+                              serverIconPreview.style.display = "block";
+                          }
+
                           if (communityBannerInput) {
                               communityBannerInput.addEventListener("change", (e) => {
                                   const file = e.target.files[0];
@@ -3055,6 +3110,42 @@ if (supervisorInput) {
                                       window.location.reload();
                                   } catch (err) {
                                       alert("Failed to save banner: " + (err.message || err));
+                                  }
+                              });
+                          }
+
+                          if (serverIconInput) {
+                              serverIconInput.addEventListener("change", (e) => {
+                                  const file = e.target.files[0];
+                                  if (!file) return;
+                                  if (!file.type.startsWith("image/")) {
+                                      alert("Please select an image file.");
+                                      return;
+                                  }
+                                  const reader = new FileReader();
+                                  reader.onload = (ev) => {
+                                      if (serverIconPreview) {
+                                          serverIconPreview.src = ev.target.result;
+                                          serverIconPreview.style.display = "block";
+                                      }
+                                  };
+                                  reader.readAsDataURL(file);
+                              });
+                          }
+
+                          if (saveServerIconBtn) {
+                              saveServerIconBtn.addEventListener("click", async () => {
+                                  const iconUrl = serverIconPreview && serverIconPreview.style.display !== "none" ? serverIconPreview.src : null;
+                                  try {
+                                      const { error } = await localSupabase
+                                          .from("communities")
+                                          .update({ server_icon: iconUrl })
+                                          .eq("id", id);
+                                      if (error) throw error;
+                                      alert("Server icon saved.");
+                                      window.location.reload();
+                                  } catch (err) {
+                                      alert("Failed to save server icon: " + (err.message || err));
                                   }
                               });
                           }
