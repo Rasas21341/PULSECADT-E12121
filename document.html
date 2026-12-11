@@ -691,6 +691,27 @@
 
         .doc-note-move:hover { background: #f1f5f9; }
 
+        .doc-note-drag-handle {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            padding: 2px 4px;
+            align-self: flex-start;
+        }
+
+        .doc-note-drag-handle:active { cursor: grabbing; }
+
+        .doc-note-dragging { opacity: 0.45; }
+
+        .doc-nav-page.doc-nav-drop-target {
+            background: #dbeafe;
+            outline: 2px dashed #2563eb;
+            outline-offset: -2px;
+        }
+
         .doc-note-composer {
             margin-top: 12px;
             padding: 12px;
@@ -1201,6 +1222,9 @@ const themeBg = document.getElementById("themeBg");
          let selectedId = null;
          let isOwner = false;
          let editing = false;
+         let pendingNotes = [];
+         let draggedNoteItem = null;
+         let draggedNoteSource = null;
          let currentCommunityName = "";
          let currentTheme = { bg: "", text: "", accent: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
          let searchTerm = "";
@@ -1643,12 +1667,14 @@ const themeBg = document.getElementById("themeBg");
                     viewContent.classList.add("doc-empty-body");
                 }
                 const pageNotes = getPageNotes(page);
-                if (pageNotes.length) {
+                let anchorNode = viewContent;
+                pageNotes.forEach((note) => {
                     const caution = document.createElement("div");
                     caution.className = "doc-caution";
-                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(pageNotes.join("\n"))}`;
-                    viewContent.parentNode.insertBefore(caution, viewContent.nextSibling);
-                }
+                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(note)}`;
+                    viewContent.parentNode.insertBefore(caution, anchorNode.nextSibling);
+                    anchorNode = caution;
+                });
             }
             if (editBtn) editBtn.style.display = "inline-block";
             applyProtection();
@@ -1663,22 +1689,95 @@ const themeBg = document.getElementById("themeBg");
             return page.notes && String(page.notes).trim() ? [String(page.notes)] : [];
         }
 
+        function attachNoteDragHandle(handle, item, source) {
+            handle.draggable = true;
+            handle.addEventListener("dragstart", (e) => {
+                draggedNoteItem = item;
+                draggedNoteSource = source;
+                item.classList.add("doc-note-dragging");
+                if (e.dataTransfer) {
+                    e.dataTransfer.setData("application/x-pulsecad-note", "1");
+                    e.dataTransfer.setData("text/plain", "note");
+                    e.dataTransfer.effectAllowed = "move";
+                }
+            });
+            handle.addEventListener("dragend", () => {
+                item.classList.remove("doc-note-dragging");
+                if (source === "pending") syncPendingOrderFromDom();
+                draggedNoteItem = null;
+                draggedNoteSource = null;
+            });
+        }
+
+        function syncPendingOrderFromDom() {
+            if (!pendingNotesList) return;
+            const ordered = Array.from(pendingNotesList.querySelectorAll(".doc-note-item"))
+                .map((el) => pendingNotes[Number(el.dataset.pendingIndex)])
+                .filter(Boolean);
+            if (ordered.length === pendingNotes.length) pendingNotes = ordered;
+        }
+
+        function getDragAfterElement(container, y) {
+            const els = Array.from(container.querySelectorAll(".doc-note-item:not(.doc-note-dragging)"));
+            return els.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) return { offset, element: child };
+                return closest;
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function attachNoteListSorting(listEl) {
+            if (!listEl) return;
+            listEl.addEventListener("dragover", (e) => {
+                if (!draggedNoteItem || draggedNoteItem.parentElement !== listEl) return;
+                e.preventDefault();
+                const after = getDragAfterElement(listEl, e.clientY);
+                if (after == null) listEl.appendChild(draggedNoteItem);
+                else listEl.insertBefore(draggedNoteItem, after);
+            });
+        }
+
         function createNoteItem(text) {
             const item = document.createElement("div");
             item.className = "doc-note-item";
+            const handle = document.createElement("span");
+            handle.className = "doc-note-drag-handle";
+            handle.textContent = "⠿ Drag to move";
+            handle.title = "Drag to reposition this note, or drop it on a page in the sidebar to move it to that page";
             const textarea = document.createElement("textarea");
             textarea.className = "doc-note-textarea";
             textarea.placeholder = "Write a note...";
             textarea.value = text || "";
             const actions = document.createElement("div");
             actions.className = "doc-note-actions";
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "doc-note-move";
+            upBtn.textContent = "↑";
+            upBtn.title = "Move note up";
+            upBtn.addEventListener("click", () => {
+                if (item.previousElementSibling) item.parentNode.insertBefore(item, item.previousElementSibling);
+                textarea.focus();
+            });
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "doc-note-move";
+            downBtn.textContent = "↓";
+            downBtn.title = "Move note down";
+            downBtn.addEventListener("click", () => {
+                const next = item.nextElementSibling;
+                if (next) item.parentNode.insertBefore(item, next.nextSibling);
+                textarea.focus();
+            });
             const delBtn = document.createElement("button");
             delBtn.type = "button";
             delBtn.className = "doc-note-delete";
             delBtn.textContent = "Delete";
             delBtn.addEventListener("click", () => item.remove());
-            actions.appendChild(delBtn);
-            item.append(textarea, actions);
+            actions.append(upBtn, downBtn, delBtn);
+            attachNoteDragHandle(handle, item, "edit");
+            item.append(handle, textarea, actions);
             return item;
         }
 
@@ -1689,12 +1788,220 @@ const themeBg = document.getElementById("themeBg");
             list.forEach((note) => editNotesList.appendChild(createNoteItem(note)));
         }
 
-        function addEditNote() {
-            if (!editNotesList) return;
-            const item = createNoteItem("");
-            editNotesList.appendChild(item);
-            const textarea = item.querySelector(".doc-note-textarea");
-            if (textarea) textarea.focus();
+        function getPageEntries() {
+            return pages.filter((e) => e.type !== "section");
+        }
+
+        function insertPendingNote(list, pending, offsets) {
+            const key = [pending.pageId, pending.positionType, pending.positionType === "after" ? pending.afterIndex : ""].join("|");
+            const already = offsets[key] || 0;
+            let idx;
+            if (pending.positionType === "top") idx = already;
+            else if (pending.positionType === "after") idx = (pending.afterIndex || 0) + 1 + already;
+            else idx = list.length;
+            idx = Math.max(0, Math.min(idx, list.length));
+            list.splice(idx, 0, pending.text);
+            offsets[key] = already + 1;
+        }
+
+        function effectiveNotesForPage(entry) {
+            let base = entry.id === selectedId ? collectEditNotes() : getPageNotes(entry).slice();
+            const offsets = {};
+            pendingNotes.filter((p) => p.pageId === entry.id).forEach((p) => insertPendingNote(base, p, offsets));
+            return base;
+        }
+
+        function buildNotePositionOptions() {
+            if (!noteTargetPosition || !noteTargetPage) return;
+            const entry = pages.find((p) => p.id === noteTargetPage.value);
+            noteTargetPosition.innerHTML = "";
+            const addOpt = (value, label) => {
+                const opt = document.createElement("option");
+                opt.value = value;
+                opt.textContent = label;
+                noteTargetPosition.appendChild(opt);
+            };
+            addOpt("top", "At top");
+            if (entry) {
+                effectiveNotesForPage(entry).forEach((note, i) => {
+                    addOpt("after:" + i, "After note " + (i + 1) + ": " + (note.length > 28 ? note.slice(0, 28) + "…" : note));
+                });
+            }
+            addOpt("bottom", "At bottom");
+            noteTargetPosition.value = "bottom";
+        }
+
+        function buildNoteTargetOptions() {
+            if (!noteTargetPage) return;
+            const currentValue = noteTargetPage.value;
+            noteTargetPage.innerHTML = "";
+            getPageEntries().forEach((entry) => {
+                const opt = document.createElement("option");
+                opt.value = entry.id;
+                opt.textContent = entry.title || "Untitled";
+                noteTargetPage.appendChild(opt);
+            });
+            if (currentValue && getPageEntries().some((e) => e.id === currentValue)) noteTargetPage.value = currentValue;
+            else if (selectedId) noteTargetPage.value = selectedId;
+            buildNotePositionOptions();
+        }
+
+        function pendingPositionLabel(p) {
+            if (p.positionType === "top") return "At top";
+            if (p.positionType === "after") return "After note " + ((p.afterIndex || 0) + 1);
+            return "At bottom";
+        }
+
+        function renderPendingNotes() {
+            if (!pendingNotesList) return;
+            pendingNotesList.innerHTML = "";
+            pendingNotes.forEach((p, idx) => {
+                const entry = pages.find((x) => x.id === p.pageId);
+                const item = document.createElement("div");
+                item.className = "doc-note-item";
+                item.dataset.pendingIndex = idx;
+                const handle = document.createElement("span");
+                handle.className = "doc-note-drag-handle";
+                handle.textContent = "⠿ Drag to move";
+                handle.title = "Drag to reorder, or drop it on a page in the sidebar to move it to that page";
+                const meta = document.createElement("div");
+                meta.className = "doc-note-pending-meta";
+                meta.textContent = (entry ? (entry.title || "Untitled") : "Unknown page") + " · " + pendingPositionLabel(p);
+                const textEl = document.createElement("div");
+                textEl.className = "doc-note-pending-text";
+                textEl.textContent = p.text;
+                const actions = document.createElement("div");
+                actions.className = "doc-note-actions";
+                const upBtn = document.createElement("button");
+                upBtn.type = "button";
+                upBtn.className = "doc-note-move";
+                upBtn.textContent = "↑";
+                upBtn.title = "Move note up";
+                upBtn.addEventListener("click", () => {
+                    if (item.previousElementSibling) item.parentNode.insertBefore(item, item.previousElementSibling);
+                    syncPendingOrderFromDom();
+                });
+                const downBtn = document.createElement("button");
+                downBtn.type = "button";
+                downBtn.className = "doc-note-move";
+                downBtn.textContent = "↓";
+                downBtn.title = "Move note down";
+                downBtn.addEventListener("click", () => {
+                    const next = item.nextElementSibling;
+                    if (next) item.parentNode.insertBefore(item, next.nextSibling);
+                    syncPendingOrderFromDom();
+                });
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "doc-note-delete";
+                removeBtn.textContent = "Remove";
+                removeBtn.addEventListener("click", () => {
+                    pendingNotes.splice(idx, 1);
+                    renderPendingNotes();
+                    buildNotePositionOptions();
+                });
+                actions.append(upBtn, downBtn, removeBtn);
+                attachNoteDragHandle(handle, item, "pending");
+                item.append(handle, meta, textEl, actions);
+                pendingNotesList.appendChild(item);
+            });
+        }
+
+        function queuePendingNote() {
+            const text = noteComposerText ? noteComposerText.value.trim() : "";
+            if (!text) {
+                showStatus("Write the note message first.", "error");
+                if (noteComposerText) noteComposerText.focus();
+                return;
+            }
+            if (!noteTargetPage || !noteTargetPage.value) {
+                showStatus("Pick a page for this note.", "error");
+                return;
+            }
+            const posVal = noteTargetPosition ? noteTargetPosition.value : "bottom";
+            let positionType = "bottom";
+            let afterIndex = null;
+            if (posVal === "top") positionType = "top";
+            else if (posVal.indexOf("after:") === 0) {
+                positionType = "after";
+                afterIndex = Number(posVal.slice(6));
+                if (Number.isNaN(afterIndex)) afterIndex = null;
+            }
+            pendingNotes.push({ pageId: noteTargetPage.value, positionType, afterIndex, text });
+            if (noteComposerText) {
+                noteComposerText.value = "";
+                noteComposerText.focus();
+            }
+            renderPendingNotes();
+            buildNotePositionOptions();
+            const entry = pages.find((p) => p.id === pendingNotes[pendingNotes.length - 1].pageId);
+            showStatus("Note queued for \"" + (entry ? (entry.title || "Untitled") : "page") + "\". Add another, drag notes to reposition them, or press Save.", "success");
+        }
+
+        function openNoteComposer() {
+            if (!noteComposer) return;
+            buildNoteTargetOptions();
+            noteComposer.style.display = "block";
+            if (noteComposerText) noteComposerText.focus();
+        }
+
+        function closeNoteComposer() {
+            if (noteComposer) noteComposer.style.display = "none";
+        }
+
+        function toggleNoteComposer() {
+            if (!noteComposer) return;
+            if (noteComposer.style.display === "none") openNoteComposer();
+            else closeNoteComposer();
+        }
+
+        function clearPendingNotes() {
+            pendingNotes = [];
+            renderPendingNotes();
+            closeNoteComposer();
+            if (noteComposerText) noteComposerText.value = "";
+        }
+
+        function applyPendingNotesToPages() {
+            if (!pendingNotes.length) return;
+            const offsets = {};
+            pendingNotes.forEach((p) => {
+                const entry = pages.find((x) => x.id === p.pageId);
+                if (!entry) return;
+                entry.notes = getPageNotes(entry);
+                insertPendingNote(entry.notes, p, offsets);
+            });
+        }
+
+        function moveDraggedNoteToPage(targetEntry) {
+            if (!draggedNoteItem || !targetEntry) return false;
+            if (draggedNoteSource === "edit") {
+                if (targetEntry.id === selectedId) {
+                    showStatus("That note is already on this page. Drag it within the notes list to reposition it.", "error");
+                    return true;
+                }
+                const ta = draggedNoteItem.querySelector(".doc-note-textarea");
+                const text = ta ? ta.value.trim() : "";
+                draggedNoteItem.remove();
+                if (!text) {
+                    showStatus("Empty note removed.", "error");
+                    return true;
+                }
+                pendingNotes.push({ pageId: targetEntry.id, positionType: "bottom", afterIndex: null, text });
+            } else if (draggedNoteSource === "pending") {
+                const idx = Number(draggedNoteItem.dataset.pendingIndex);
+                if (!pendingNotes[idx]) return false;
+                pendingNotes[idx].pageId = targetEntry.id;
+                pendingNotes[idx].positionType = "bottom";
+                pendingNotes[idx].afterIndex = null;
+            } else {
+                return false;
+            }
+            if (noteComposer) noteComposer.style.display = "block";
+            renderPendingNotes();
+            buildNotePositionOptions();
+            showStatus("Note moved to \"" + (targetEntry.title || "Untitled") + "\". Press Save to keep it.", "success");
+            return true;
         }
 
         function collectEditNotes() {
@@ -1711,7 +2018,9 @@ const themeBg = document.getElementById("themeBg");
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
             if (editContent) editContent.value = page.content || "";
+            clearPendingNotes();
             renderEditNotes(getPageNotes(page));
+            buildNoteTargetOptions();
             if (viewMode) viewMode.style.display = "none";
             if (editMode) editMode.style.display = "block";
             if (editBtn) editBtn.style.display = "none";
@@ -1723,6 +2032,7 @@ const themeBg = document.getElementById("themeBg");
 
         function exitEditMode() {
             editing = false;
+            clearPendingNotes();
             if (viewMode) viewMode.style.display = "block";
             if (editMode) editMode.style.display = "none";
             if (saveBtn) saveBtn.style.display = "none";
