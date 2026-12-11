@@ -1072,6 +1072,7 @@
                 <div id="editMode" style="display:none;">
                     <div class="doc-bullet-toolbar">
                         <button type="button" class="doc-bullet-btn" id="bulletsBtn" title="Toggle bullet points">• Bullets</button>
+                        <button type="button" class="doc-bullet-btn" id="dropdownBtn" title="Insert collapsible dropdown">▾ Dropdown</button>
                     </div>
                     <input type="text" class="doc-title-input" id="editTitle" placeholder="Page name..." />
                     <textarea class="doc-content-input" id="editContent" placeholder="Write the page content here..."></textarea>
@@ -1197,6 +1198,7 @@
         const noteComposerCancelBtn = document.getElementById("noteComposerCancelBtn");
         const pendingNotesList = document.getElementById("pendingNotesList");
         const bulletsBtn = document.getElementById("bulletsBtn");
+        const dropdownBtn = document.getElementById("dropdownBtn");
         const editBtn = document.getElementById("editBtn");
         const saveBtn = document.getElementById("saveBtn");
         const cancelBtn = document.getElementById("cancelBtn");
