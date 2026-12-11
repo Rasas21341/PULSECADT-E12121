@@ -533,6 +533,52 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+        .doc-notes {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e1;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .doc-notes-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .doc-notes-empty {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .doc-notes-input {
+            width: 100%;
+            min-height: 150px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            outline: none;
+            resize: vertical;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+
+        .doc-notes-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
         .doc-empty-state {
             font-size: 15px;
             color: #64748b;
@@ -883,9 +929,11 @@
         const editMode = document.getElementById("editMode");
         const viewTitle = document.getElementById("viewTitle");
         const viewContent = document.getElementById("viewContent");
+        const viewNotes = document.getElementById("viewNotes");
         const emptyState = document.getElementById("emptyState");
         const editTitle = document.getElementById("editTitle");
         const editContent = document.getElementById("editContent");
+        const editNotes = document.getElementById("editNotes");
         const editBtn = document.getElementById("editBtn");
         const saveBtn = document.getElementById("saveBtn");
         const cancelBtn = document.getElementById("cancelBtn");
