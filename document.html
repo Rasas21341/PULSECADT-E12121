@@ -1368,6 +1368,14 @@ const themeBg = document.getElementById("themeBg");
                     viewContent.classList.add("doc-empty-body");
                 }
             }
+            if (viewNotes) {
+                if (page.notes && page.notes.trim()) {
+                    viewNotes.innerHTML = `<span class="doc-notes-label">Notes</span>${escapeHtml(page.notes)}`;
+                    viewNotes.style.display = "block";
+                } else {
+                    viewNotes.style.display = "none";
+                }
+            }
             if (editBtn) editBtn.style.display = "inline-block";
             applyProtection();
             buildWatermark(getWatermarkText());
