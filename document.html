@@ -1060,6 +1060,22 @@
                             <button type="button" class="doc-note-add-btn" id="addNoteBtn">+ Add Note</button>
                         </div>
                         <div class="doc-notes-list" id="editNotesList"></div>
+                        <div class="doc-note-composer" id="noteComposer" style="display:none;">
+                            <div class="doc-note-composer-row">
+                                <label>Put note on page
+                                    <select id="noteTargetPage"></select>
+                                </label>
+                                <label>Position on that page
+                                    <select id="noteTargetPosition"></select>
+                                </label>
+                            </div>
+                            <textarea class="doc-note-textarea" id="noteComposerText" placeholder="Write a note message..."></textarea>
+                            <div class="doc-note-composer-actions">
+                                <button type="button" class="btn" id="noteComposerCancelBtn">Cancel</button>
+                                <button type="button" class="btn primary" id="noteComposerAddBtn">Add Note</button>
+                            </div>
+                            <div class="doc-notes-list" id="pendingNotesList"></div>
+                        </div>
                     </div>
                 </div>
             </div>
