@@ -2135,6 +2135,25 @@ const themeBg = document.getElementById("themeBg");
             ta.setSelectionRange(newStart, newStart + (toggled.join("\n").length - sel.length));
         }
 
+        function toggleDropdown() {
+            const ta = editContent;
+            if (!ta) return;
+            const val = ta.value;
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const before = val.slice(0, start);
+            const after = val.slice(end);
+            const sel = val.slice(start, end);
+
+            const dropdownTemplate = `\n<details>\n  <summary>Dropdown Title</summary>\n  ${sel || "Dropdown content goes here..."}\n</details>\n`;
+
+            const newVal = before + dropdownTemplate + after;
+            ta.value = newVal;
+            ta.focus();
+            const newStart = start + dropdownTemplate.length;
+            ta.setSelectionRange(newStart, newStart);
+        }
+
         async function movePage(id, dir) {
     const idx = pages.findIndex((e) => e.id === id);
     if (idx < 0) return;
