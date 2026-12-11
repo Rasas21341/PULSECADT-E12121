@@ -544,6 +544,27 @@
             line-height: 1.5;
         }
 
+        .doc-caution {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 16px;
+            white-space: pre-wrap;
+        }
+
+        .doc-caution-icon {
+            flex: 0 0 auto;
+            font-size: 18px;
+            line-height: 1;
+        }
+
         .doc-notes-label {
             font-size: 11px;
             font-weight: 700;
@@ -838,7 +859,6 @@
                 <div id="viewMode">
                     <div class="doc-page-title" id="viewTitle"></div>
                     <div class="doc-content" id="viewContent"></div>
-                    <div id="viewNotes" class="doc-notes"></div>
                     <div id="emptyState" class="doc-empty-state" style="display:none;">Select a page from the sidebar to view it.</div>
                 </div>
                 <div id="editMode" style="display:none;">
@@ -1360,6 +1380,7 @@ const themeBg = document.getElementById("themeBg");
             if (emptyState) emptyState.style.display = "none";
             if (viewTitle) viewTitle.textContent = page.title || "Untitled";
             if (viewContent) {
+                viewContent.parentNode.querySelectorAll(".doc-caution").forEach((el) => el.remove());
                 if (page.content && page.content.trim()) {
                     viewContent.textContent = page.content;
                     viewContent.classList.remove("doc-empty-body");
@@ -1367,13 +1388,11 @@ const themeBg = document.getElementById("themeBg");
                     viewContent.textContent = "This page has no content yet.";
                     viewContent.classList.add("doc-empty-body");
                 }
-            }
-            if (viewNotes) {
                 if (page.notes && page.notes.trim()) {
-                    viewNotes.innerHTML = `<span class="doc-notes-label">Notes</span>${escapeHtml(page.notes)}`;
-                    viewNotes.style.display = "block";
-                } else {
-                    viewNotes.style.display = "none";
+                    const caution = document.createElement("div");
+                    caution.className = "doc-caution";
+                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(page.notes)}`;
+                    viewContent.parentNode.insertBefore(caution, viewContent.nextSibling);
                 }
             }
             if (editBtn) editBtn.style.display = "inline-block";
