@@ -1461,7 +1461,7 @@ const themeBg = document.getElementById("themeBg");
         async function addPage() {
             const name = prompt("Page name:");
             if (!name || !name.trim()) return;
-            const entry = { id: genId(), type: "page", title: name.trim(), content: "" };
+            const entry = { id: genId(), type: "page", title: name.trim(), content: "", notes: "" };
             pages.push(entry);
             const ok = await persistPages();
             if (ok) {
