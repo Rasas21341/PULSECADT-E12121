@@ -1497,6 +1497,7 @@ const themeBg = document.getElementById("themeBg");
                     btn.addEventListener("dragover", (e) => e.preventDefault());
                     btn.addEventListener("drop", async (e) => {
                         e.preventDefault();
+                        if (Array.from(e.dataTransfer.types).includes("application/x-pulsecad-note")) return;
                         const fromId = e.dataTransfer.getData("text/plain");
                         const toIdx = pages.findIndex((p) => p.id === entry.id);
                         const fromIdx = pages.findIndex((p) => p.id === fromId);
@@ -1509,6 +1510,23 @@ const themeBg = document.getElementById("themeBg");
                             pages.splice(fromIdx, 0, moved);
                         }
                         renderSidebar();
+                    });
+                    btn.addEventListener("dragover", (e) => {
+                        if (!draggedNoteItem || !Array.from(e.dataTransfer.types).includes("application/x-pulsecad-note")) return;
+                        e.preventDefault();
+                        btn.classList.add("doc-nav-drop-target");
+                    });
+                    btn.addEventListener("dragleave", () => {
+                        btn.classList.remove("doc-nav-drop-target");
+                    });
+                    btn.addEventListener("drop", (e) => {
+                        if (!Array.from(e.dataTransfer.types).includes("application/x-pulsecad-note")) return;
+                        e.preventDefault();
+                        btn.classList.remove("doc-nav-drop-target");
+                        if (moveDraggedNoteToPage(entry)) {
+                            draggedNoteItem = null;
+                            draggedNoteSource = null;
+                        }
                     });
                     btn.addEventListener("contextmenu", (e) => {
                         if (!isOwner) return;
@@ -1714,7 +1732,12 @@ const themeBg = document.getElementById("themeBg");
             const ordered = Array.from(pendingNotesList.querySelectorAll(".doc-note-item"))
                 .map((el) => pendingNotes[Number(el.dataset.pendingIndex)])
                 .filter(Boolean);
-            if (ordered.length === pendingNotes.length) pendingNotes = ordered;
+            if (ordered.length === pendingNotes.length) {
+                pendingNotes = ordered;
+                Array.from(pendingNotesList.querySelectorAll(".doc-note-item")).forEach((el, i) => {
+                    el.dataset.pendingIndex = i;
+                });
+            }
         }
 
         function getDragAfterElement(container, y) {
@@ -1896,7 +1919,7 @@ const themeBg = document.getElementById("themeBg");
                 removeBtn.className = "doc-note-delete";
                 removeBtn.textContent = "Remove";
                 removeBtn.addEventListener("click", () => {
-                    pendingNotes.splice(idx, 1);
+                    pendingNotes.splice(Number(item.dataset.pendingIndex), 1);
                     renderPendingNotes();
                     buildNotePositionOptions();
                 });
@@ -2063,16 +2086,21 @@ const themeBg = document.getElementById("themeBg");
                 return;
             }
             if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
+            const backup = JSON.parse(JSON.stringify(pages));
             page.title = newTitle;
             page.content = newContent;
             page.notes = collectEditNotes();
+            applyPendingNotesToPages();
             const ok = await persistPages();
             if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save"; }
             if (ok) {
+                pendingNotes = [];
                 exitEditMode();
                 renderSidebar();
                 renderMainView();
                 showStatus("Saved.", "success");
+            } else {
+                pages = backup;
             }
         }
 
@@ -2402,7 +2430,12 @@ function readThemeInputs() {
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
-        if (addNoteBtn) addNoteBtn.addEventListener("click", addEditNote);
+        if (addNoteBtn) addNoteBtn.addEventListener("click", toggleNoteComposer);
+        if (noteComposerAddBtn) noteComposerAddBtn.addEventListener("click", queuePendingNote);
+        if (noteComposerCancelBtn) noteComposerCancelBtn.addEventListener("click", closeNoteComposer);
+        if (noteTargetPage) noteTargetPage.addEventListener("change", buildNotePositionOptions);
+        attachNoteListSorting(editNotesList);
+        attachNoteListSorting(pendingNotesList);
         if (addPageBtn) addPageBtn.addEventListener("click", addPage);
         if (addSectionBtn) addSectionBtn.addEventListener("click", addSection);
         if (copyLinkBtn) {
