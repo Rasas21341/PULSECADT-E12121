@@ -2432,6 +2432,7 @@ function readThemeInputs() {
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
+        if (dropdownBtn) dropdownBtn.addEventListener("click", toggleDropdown);
         if (addNoteBtn) addNoteBtn.addEventListener("click", toggleNoteComposer);
         if (noteComposerAddBtn) noteComposerAddBtn.addEventListener("click", queuePendingNote);
         if (noteComposerCancelBtn) noteComposerCancelBtn.addEventListener("click", closeNoteComposer);
