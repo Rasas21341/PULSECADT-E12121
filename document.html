@@ -1218,7 +1218,7 @@ const themeBg = document.getElementById("themeBg");
             }
             pages = p.map((entry) => ({
                 ...entry,
-                notes: Array.isArray(entry.notes) ? entry.notes : (entry.notes ? [String(entry.notes)] : [])
+                notes: getPageNotes(entry)
             }));
         }
 
@@ -1995,6 +1995,7 @@ function readThemeInputs() {
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
+        if (addNoteBtn) addNoteBtn.addEventListener("click", addEditNote);
         if (addPageBtn) addPageBtn.addEventListener("click", addPage);
         if (addSectionBtn) addSectionBtn.addEventListener("click", addSection);
         if (copyLinkBtn) {
