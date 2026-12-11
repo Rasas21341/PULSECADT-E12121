@@ -1035,10 +1035,14 @@ const themeBg = document.getElementById("themeBg");
                     id: genId(),
                     type: "page",
                     title: currentDoc.title || "Page 1",
-                    content: currentDoc.content || ""
+                    content: currentDoc.content || "",
+                    notes: ""
                 }];
             }
-            pages = p;
+            pages = p.map((entry) => ({
+                ...entry,
+                notes: entry.notes ?? ""
+            }));
         }
 
         function firstPageId() {
