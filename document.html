@@ -533,6 +533,41 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+        .doc-bullets {
+            margin: 8px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .doc-bullets li {
+            margin-bottom: 6px;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .doc-bullet-toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .doc-bullet-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .doc-bullet-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .doc-bullet-btn.active { background: #eff6ff; border-color: #2563eb; color: #2563eb; }
+
         .doc-notes {
             margin-top: 16px;
             padding: 12px 16px;
@@ -862,6 +897,9 @@
                     <div id="emptyState" class="doc-empty-state" style="display:none;">Select a page from the sidebar to view it.</div>
                 </div>
                 <div id="editMode" style="display:none;">
+                    <div class="doc-bullet-toolbar">
+                        <button type="button" class="doc-bullet-btn" id="bulletsBtn" title="Toggle bullet points">• Bullets</button>
+                    </div>
                     <input type="text" class="doc-title-input" id="editTitle" placeholder="Page name..." />
                     <textarea class="doc-content-input" id="editContent" placeholder="Write the page content here..."></textarea>
                     <textarea class="doc-notes-input" id="editNotes" placeholder="Add a note for this page..."></textarea>
@@ -951,11 +989,11 @@
         const editMode = document.getElementById("editMode");
         const viewTitle = document.getElementById("viewTitle");
         const viewContent = document.getElementById("viewContent");
-        const viewNotes = document.getElementById("viewNotes");
         const emptyState = document.getElementById("emptyState");
         const editTitle = document.getElementById("editTitle");
         const editContent = document.getElementById("editContent");
         const editNotes = document.getElementById("editNotes");
+        const bulletsBtn = document.getElementById("bulletsBtn");
         const editBtn = document.getElementById("editBtn");
         const saveBtn = document.getElementById("saveBtn");
         const cancelBtn = document.getElementById("cancelBtn");
@@ -1038,6 +1076,40 @@ const themeBg = document.getElementById("themeBg");
             const div = document.createElement("div");
             div.textContent = String(text);
             return div.innerHTML;
+        }
+
+        function renderPageContent(content) {
+            const lines = String(content).split("\n");
+            let html = "";
+            let inList = false;
+
+            function closeList() {
+                if (inList) {
+                    html += "</ul>";
+                    inList = false;
+                }
+            }
+
+            lines.forEach((line) => {
+                const trimmed = line.trim();
+                const isBullet = /^\s*•\s/.test(line) || /^\s*-\s/.test(line);
+                if (isBullet) {
+                    const itemText = trimmed.replace(/^[•-]\s*/, "");
+                    if (!inList) {
+                        html += "<ul class=\"doc-bullets\">";
+                        inList = true;
+                    }
+                    html += "<li>" + escapeHtml(itemText) + "</li>";
+                } else {
+                    closeList();
+                    if (html && !html.endsWith("<ul class=\"doc-bullets\">")) {
+                        html += "<br>";
+                    }
+                    html += escapeHtml(line);
+                }
+            });
+            closeList();
+            return html;
         }
 
         function genId() {
@@ -1382,8 +1454,8 @@ const themeBg = document.getElementById("themeBg");
             if (viewContent) {
                 viewContent.parentNode.querySelectorAll(".doc-caution").forEach((el) => el.remove());
                 if (page.content && page.content.trim()) {
-                    viewContent.textContent = page.content;
                     viewContent.classList.remove("doc-empty-body");
+                    viewContent.innerHTML = renderPageContent(page.content);
                 } else {
                     viewContent.textContent = "This page has no content yet.";
                     viewContent.classList.add("doc-empty-body");
@@ -1460,6 +1532,35 @@ const themeBg = document.getElementById("themeBg");
                 renderMainView();
                 showStatus("Saved.", "success");
             }
+        }
+
+        function toggleBullets() {
+            const ta = editContent;
+            if (!ta) return;
+            const val = ta.value;
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const before = val.slice(0, start);
+            const after = val.slice(end);
+            const sel = val.slice(start, end);
+
+            const lines = sel.split("\n");
+            const hasBullets = lines.every((l) => l.trim() === "" || /^\s*•\s/.test(l) || /^\s*-\s/.test(l));
+
+            const toggled = lines.map((l) => {
+                const trimmed = l.trim();
+                if (trimmed === "") return l;
+                if (hasBullets) {
+                    return l.replace(/^\s*(•|-)\s*/, "");
+                }
+                return "• " + l;
+            });
+
+            const newVal = before + toggled.join("\n") + after;
+            ta.value = newVal;
+            ta.focus();
+            const newStart = start + toggled[0].length - lines[0].length;
+            ta.setSelectionRange(newStart, newStart + (toggled.join("\n").length - sel.length));
         }
 
         async function movePage(id, dir) {
@@ -1758,6 +1859,7 @@ function readThemeInputs() {
         if (allPagesBtn) allPagesBtn.addEventListener("click", showAllPages);
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
+        if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
         if (addPageBtn) addPageBtn.addEventListener("click", addPage);
         if (addSectionBtn) addSectionBtn.addEventListener("click", addSection);
         if (copyLinkBtn) {
