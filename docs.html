@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseCAD Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .sidebar-search {
+            padding: 12px 24px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .sidebar-search input:focus {
+            border-color: #3b82f6;
+        }
+
+        .sidebar-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .topic-item:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .topic-item.active {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #60a5fa;
+        }
+
+        .topic-item .badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.1);
+            color: #94a3b8;
+            margin-left: auto;
+        }
+
+        .topic-item.active .badge {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f172a;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+        }
+
+        .chat-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .chat-header p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .back-btn {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: #3b82f6;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-bubble {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .message-content {
+            white-space: pre-wrap;
+        }
+
+        .message-meta {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #334155;
+            background: #1e293b;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            max-width: 700px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            resize: vertical;
+            min-height: 40px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .chat-send {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            background: #3b82f6;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chat-send:hover {
+            background: #2563eb;
+        }
+
+        .chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 300px;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(0) { animation-delay: 0s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 20;
+                transform: translateX(-100%);
+                transition: transform 0.2s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .back-btn {
+                display: flex;
+            }
+            .main {
+                position: relative;
+            }
+        }
+
+        .close-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #ef4444;
+            background: transparent;
+            color: #ef4444;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>PulseCAD Docs</h1>
+            <p>Learn about PulseCAD</p>
+        </div>
+        <div class="sidebar-search">
+            <input type="text" id="topicSearch" placeholder="Search topics..." />
+        </div>
+        <div class="sidebar-list" id="topicList">
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="chat-header">
+            <div>
+                <button type="button" class="back-btn" id="backBtn">← Back to Topics</button>
+                <h2 id="chatTitle">PulseCAD Assistant</h2>
+                <p id="chatSubtitle">Ask anything about PulseCAD</p>
+            </div>
+            <button type="button" class="close-btn" id="closeDocsBtn">Close</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    <div class="message-content">Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Select a topic on the left, or type your own question below.</div>
+                    <div class="message-meta">PulseCAD Docs</div>
+                </div>
+            </div>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <span>Typing...</span>
+        </div>
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <textarea id="chatInput" class="chat-input" placeholder="Ask a question about PulseCAD..."></textarea>
+                <button type="button" class="chat-send" id="chatSendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const topics = [
+            {
+                id: "about",
+                title: "What is PulseCAD?",
+                badge: "Overview",
+                answer: "PulseCAD is a community management and dispatch platform built for roleplay communities. It provides tools for managing communities, panels, support tickets, premium features, and more — all in one place."
+            },
+            {
+                id: "founder",
+                title: "Who founded PulseCAD?",
+                badge: "History",
+                answer: "PulseCAD was founded by the developer behind the oceanviewrp1@gmail.com account (PulseCAD Management). It started as a tool to help roleplay communities manage their operations more efficiently and has grown into a full-featured platform."
+            },
+            {
+                id: "features",
+                title: "Key Features",
+                badge: "Features",
+                answer: "PulseCAD includes: community creation and management, staff/moderation panels, support ticket system, premium key redemption, wallet system, Discord integration, changelogs, and terms of service. Some features require a premium key or staff access."
+            },
+            {
+                id: "getting-started",
+                title: "Getting Started",
+                badge: "Guide",
+                answer: "To get started with PulseCAD, create an account or log in with Discord. Once logged in, you can create or join communities using a join code, manage panels, and access staff tools if you have the appropriate permissions."
+            },
+            {
+                id: "premium",
+                title: "Premium & Keys",
+                badge: "Billing",
+                answer: "PulseCAD Pro unlocks premium features such as priority support, an exclusive badge, early access to features, and custom community branding. Premium keys can be redeemed in the app and are provided by staff members."
+            },
+            {
+                id: "support",
+                title: "Support & Contact",
+                badge: "Help",
+                answer: "If you need help, use the Support Ticket system in the app to submit a request. You can also view the Terms of Service from the More menu. For urgent matters, contact a staff member directly."
+            },
+            {
+                id: "discord",
+                title: "Discord Integration",
+                badge: "Integrations",
+                answer: "PulseCAD integrates with Discord for login and community management. You can log in with your Discord account, and communities can be linked to Discord servers. Bot invites are handled during community creation."
+            },
+            {
+                id: "faq",
+                title: "Frequently Asked Questions",
+                badge: "FAQ",
+                answer: "Common questions: Is PulseCAD free? Yes, core features are free. Do I need Discord? No, but Discord login is supported. Can I create multiple communities? Yes, if you have a redeemed premium key. Who can access staff tools? Only users with Management or Support Team department access."
+            }
+        ];
+
+        const topicList = document.getElementById("topicList");
+        const chatMessages = document.getElementById("chatMessages");
+        const chatTitle = document.getElementById("chatTitle");
+        const chatSubtitle = document.getElementById("chatSubtitle");
+        const chatInput = document.getElementById("chatInput");
+        const chatSendBtn = document.getElementById("chatSendBtn");
+        const backBtn = document.getElementById("backBtn");
+        const closeDocsBtn = document.getElementById("closeDocsBtn");
+        const typingIndicator = document.getElementById("typingIndicator");
+        const sidebar = document.getElementById("sidebar");
+
+        let activeTopicId = null;
+
+        function renderTopics(filter = "") {
+            const term = filter.toLowerCase();
+            topicList.innerHTML = "";
+            topics.forEach((topic) => {
+                if (term && !topic.title.toLowerCase().includes(term) && !topic.answer.toLowerCase().includes(term)) return;
+                const item = document.createElement("div");
+                item.className = "topic-item" + (activeTopicId === topic.id ? " active" : "");
+                item.innerHTML = `
+                    <div style="flex:1;">
+                        <div style="font-weight:700;">${escapeHtml(topic.title)}</div>
+                        <div style="font-size:11px; opacity:0.7; margin-top:2px;">${escapeHtml(topic.answer.slice(0, 80))}...</div>
+                    </div>
+                    <span class="badge">${escapeHtml(topic.badge)}</span>
+                `;
+                item.addEventListener("click", () => {
+                    openTopic(topic.id);
+                    if (window.innerWidth <= 768) sidebar.classList.remove("open");
+                });
+                topicList.appendChild(item);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function addMessage(text, type, meta) {
+            const msg = document.createElement("div");
+            msg.className = "message " + type;
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            const content = document.createElement("div");
+            content.className = "message-content";
+            content.textContent = text;
+            bubble.appendChild(content);
+            if (meta) {
+                const m = document.createElement("div");
+                m.className = "message-meta";
+                m.textContent = meta;
+                bubble.appendChild(m);
+            }
+            msg.appendChild(bubble);
+            chatMessages.appendChild(msg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msg;
+        }
+
+        function showTyping(show) {
+            if (show) typingIndicator.classList.add("show");
+            else typingIndicator.classList.remove("show");
+        }
+
+        async function sendUserMessage(text) {
+            addMessage(text, "user", "You");
+            chatInput.value = "";
+            chatInput.style.height = "auto";
+            showTyping(true);
+            chatSendBtn.disabled = true;
+            await new Promise((r) => setTimeout(r, 700));
+            showTyping(false);
+            chatSendBtn.disabled = false;
+        }
+
+        function openTopic(topicId) {
+            const topic = topics.find((t) => t.id === topicId);
+            if (!topic) return;
+            activeTopicId = topicId;
+            chatTitle.textContent = topic.title;
+            chatSubtitle.textContent = topic.badge;
+            renderTopics();
+            chatMessages.innerHTML = "";
+            addMessage(topic.answer, "bot", "PulseCAD Docs");
+            if (window.innerWidth <= 768) {
+                backBtn.style.display = "flex";
+            }
+        }
+
+        function handleUserQuestion(question) {
+            const q = question.toLowerCase().trim();
+            chatTitle.textContent = "Your Question";
+            chatSubtitle.textContent = "PulseCAD Docs";
+            renderTopics();
+            activeTopicId = null;
+
+            let answer = "";
+            if (q.includes("found") || q.includes("creator") || q.includes("who made") || q.includes("who started")) {
+                answer = "PulseCAD was founded by the developer behind oceanviewrp1@gmail.com (PulseCAD Management). It began as a tool for roleplay communities to manage dispatch and operations, and evolved into the full platform it is today.";
+            } else if (q.includes("what is") || q.includes("what's") || q.includes("overview")) {
+                answer = "PulseCAD is a community management and dispatch platform for roleplay communities. It includes tools for managing communities, panels, support tickets, premium features, wallets, and Discord integration.";
+            } else if (q.includes("premium") || q.includes("key") || q.includes("pro")) {
+                answer = "PulseCAD Pro unlocks premium features including priority support, an exclusive badge, early access, and custom community branding. Premium keys are redeemed in the app and provided by staff members.";
+            } else if (q.includes("support") || q.includes("help") || q.includes("contact")) {
+                answer = "Use the Support Ticket system in the app to submit a request. You can also view the Terms of Service from the More menu, or contact a staff member directly for urgent matters.";
+            } else if (q.includes("discord")) {
+                answer = "PulseCAD integrates with Discord for login and community management. You can log in with Discord, link communities to Discord servers, and invite bots during community creation.";
+            } else if (q.includes("join") || q.includes("community")) {
+                answer = "Create an account or log in with Discord, then create or join communities using a join code. Staff tools are available to users with Management or Support Team access.";
+            } else {
+                answer = "I'm not sure about that specific topic. Try asking about what PulseCAD is, who founded it, features, premium keys, support, Discord integration, or getting started. You can also select a topic from the list on the left.";
+            }
+
+            chatMessages.innerHTML = "";
+            addMessage(question, "user", "You");
+            showTyping(true);
+            chatSendBtn.disabled = true;
+            setTimeout(() => {
+                showTyping(false);
+                chatSendBtn.disabled = false;
+                addMessage(answer, "bot", "PulseCAD Docs");
+            }, 800);
+        }
+
+        renderTopics();
+
+        const topicSearch = document.getElementById("topicSearch");
+        topicSearch.addEventListener("input", (e) => {
+            renderTopics(e.target.value);
+        });
+
+        chatSendBtn.addEventListener("click", () => {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            handleUserQuestion(text);
+        });
+
+        chatInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+                handleUserQuestion(text);
+            }
+            chatInput.style.height = "auto";
+            chatInput.style.height = chatInput.scrollHeight + "px";
+        });
+
+        chatInput.addEventListener("input", () => {
+            chatInput.style.height = "auto";
+            chatInput.style.height = chatInput.scrollHeight + "px";
+        });
+
+        backBtn.addEventListener("click", () => {
+            chatTitle.textContent = "PulseCAD Assistant";
+            chatSubtitle.textContent = "Ask anything about PulseCAD";
+            activeTopicId = null;
+            renderTopics();
+            chatMessages.innerHTML = "";
+            addMessage("Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Select a topic on the left, or type your own question below.", "bot", "PulseCAD Docs");
+            backBtn.style.display = "none";
+        });
+
+        closeDocsBtn.addEventListener("click", () => {
+            window.close();
+        });
+    </script>
+</body>
+</html>
