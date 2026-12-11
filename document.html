@@ -1545,10 +1545,11 @@ const themeBg = document.getElementById("themeBg");
                     viewContent.textContent = "This page has no content yet.";
                     viewContent.classList.add("doc-empty-body");
                 }
-                if (page.notes && page.notes.trim()) {
+                const pageNotes = getPageNotes(page);
+                if (pageNotes.length) {
                     const caution = document.createElement("div");
                     caution.className = "doc-caution";
-                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(page.notes)}`;
+                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(pageNotes.join("\n"))}`;
                     viewContent.parentNode.insertBefore(caution, viewContent.nextSibling);
                 }
             }
@@ -1657,7 +1658,7 @@ const themeBg = document.getElementById("themeBg");
             if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
             page.title = newTitle;
             page.content = newContent;
-            page.notes = editNotes ? editNotes.value : "";
+            page.notes = collectEditNotes();
             const ok = await persistPages();
             if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save"; }
             if (ok) {
@@ -1715,7 +1716,7 @@ const themeBg = document.getElementById("themeBg");
         async function addPage() {
             const name = prompt("Page name:");
             if (!name || !name.trim()) return;
-            const entry = { id: genId(), type: "page", title: name.trim(), content: "", notes: "" };
+            const entry = { id: genId(), type: "page", title: name.trim(), content: "", notes: [] };
             pages.push(entry);
             const ok = await persistPages();
             if (ok) {
