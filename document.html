@@ -1388,6 +1388,7 @@ const themeBg = document.getElementById("themeBg");
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
             if (editContent) editContent.value = page.content || "";
+            if (editNotes) editNotes.value = page.notes || "";
             if (viewMode) viewMode.style.display = "none";
             if (editMode) editMode.style.display = "block";
             if (editBtn) editBtn.style.display = "none";
@@ -1431,6 +1432,7 @@ const themeBg = document.getElementById("themeBg");
             if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
             page.title = newTitle;
             page.content = newContent;
+            page.notes = editNotes ? editNotes.value : "";
             const ok = await persistPages();
             if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save"; }
             if (ok) {
