@@ -600,6 +600,84 @@
             line-height: 1;
         }
 
+        .doc-notes-section {
+            margin-top: 16px;
+        }
+
+        .doc-notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .doc-notes-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .doc-note-add-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .doc-note-add-btn:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+
+        .doc-note-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .doc-note-textarea {
+            width: 100%;
+            min-height: 80px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            outline: none;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .doc-note-textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+        .doc-note-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .doc-note-delete {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            background: #ffffff;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .doc-note-delete:hover { background: #fef2f2; border-color: #ef4444; }
+
         .doc-notes-label {
             font-size: 11px;
             font-weight: 700;
@@ -902,7 +980,13 @@
                     </div>
                     <input type="text" class="doc-title-input" id="editTitle" placeholder="Page name..." />
                     <textarea class="doc-content-input" id="editContent" placeholder="Write the page content here..."></textarea>
-                    <textarea class="doc-notes-input" id="editNotes" placeholder="Add a note for this page..."></textarea>
+                    <div class="doc-notes-section" id="editNotesSection">
+                        <div class="doc-notes-header">
+                            <span class="doc-notes-title">Notes</span>
+                            <button type="button" class="doc-note-add-btn" id="addNoteBtn">+ Add Note</button>
+                        </div>
+                        <div class="doc-notes-list" id="editNotesList"></div>
+                    </div>
                 </div>
             </div>
         </div>
