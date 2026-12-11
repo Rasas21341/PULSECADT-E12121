@@ -1557,6 +1557,55 @@ const themeBg = document.getElementById("themeBg");
             buildWatermark(getWatermarkText());
         }
 
+        function getPageNotes(page) {
+            if (!page) return [];
+            if (Array.isArray(page.notes)) {
+                return page.notes.map((n) => String(n)).filter((n) => n.trim() !== "");
+            }
+            return page.notes && String(page.notes).trim() ? [String(page.notes)] : [];
+        }
+
+        function createNoteItem(text) {
+            const item = document.createElement("div");
+            item.className = "doc-note-item";
+            const textarea = document.createElement("textarea");
+            textarea.className = "doc-note-textarea";
+            textarea.placeholder = "Write a note...";
+            textarea.value = text || "";
+            const actions = document.createElement("div");
+            actions.className = "doc-note-actions";
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "doc-note-delete";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => item.remove());
+            actions.appendChild(delBtn);
+            item.append(textarea, actions);
+            return item;
+        }
+
+        function renderEditNotes(notes) {
+            if (!editNotesList) return;
+            editNotesList.innerHTML = "";
+            const list = Array.isArray(notes) ? notes : getPageNotes({ notes });
+            list.forEach((note) => editNotesList.appendChild(createNoteItem(note)));
+        }
+
+        function addEditNote() {
+            if (!editNotesList) return;
+            const item = createNoteItem("");
+            editNotesList.appendChild(item);
+            const textarea = item.querySelector(".doc-note-textarea");
+            if (textarea) textarea.focus();
+        }
+
+        function collectEditNotes() {
+            if (!editNotesList) return [];
+            return Array.from(editNotesList.querySelectorAll(".doc-note-textarea"))
+                .map((ta) => ta.value.trim())
+                .filter(Boolean);
+        }
+
         function enterEditMode() {
             const page = getSelected();
             if (!page) return;
@@ -1564,7 +1613,7 @@ const themeBg = document.getElementById("themeBg");
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
             if (editContent) editContent.value = page.content || "";
-            if (editNotes) editNotes.value = page.notes || "";
+            renderEditNotes(getPageNotes(page));
             if (viewMode) viewMode.style.display = "none";
             if (editMode) editMode.style.display = "block";
             if (editBtn) editBtn.style.display = "none";
