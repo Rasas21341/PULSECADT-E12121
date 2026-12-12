@@ -1829,6 +1829,66 @@
             display: none;
             border: 1px solid #e2e8f0;
         }
+
+        .dept-type-badge {
+            display: none;
+            margin-left: 6px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+            background: var(--dept-bg, #f8fafc);
+            color: var(--dept-text, #334155);
+            border: 1px solid var(--dept-border, #e2e8f0);
+        }
+
+        .dept-color-dot {
+            display: none;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--dept-color, #64748b);
+            margin-right: 6px;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        body.dept-colors-released .dept-type-badge {
+            display: inline-block;
+        }
+
+        body.dept-colors-released .dept-color-dot {
+            display: inline-block;
+        }
+
+        body.dept-colors-released .dept-colored {
+            border-left: 4px solid var(--dept-color, #64748b) !important;
+        }
+
+        body.dept-colors-released .mdt-department {
+            border-left-color: var(--dept-color, #6366f1);
+        }
+
+        body.dept-colors-released .mdt-department:hover {
+            border-color: var(--dept-color, #6366f1);
+        }
+
+        body.dept-colors-released .mdt-department-meta {
+            color: var(--dept-color, #8795b3);
+        }
+
+        body.dept-colors-released .mdt-profile-dept {
+            background: var(--dept-bg, #dbeafe);
+            color: var(--dept-text, #2563eb);
+            border: 1px solid var(--dept-border, #bfdbfe);
+        }
+
+        body.dept-colors-released .mdt-welcome-dept {
+            color: var(--dept-text, #475569);
+        }
     </style>
 </head>
 <body>
