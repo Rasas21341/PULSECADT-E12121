@@ -6173,6 +6173,8 @@ let html = '<div class="members-view-list">';
                         const openAddDepartmentBtn = document.getElementById("openAddDepartmentBtn");
                         const newDepartmentModal = document.getElementById("newDepartmentModal");
                         const newDeptName = document.getElementById("newDeptName");
+                        const newDeptType = document.getElementById("newDeptType");
+                        const newDeptColor = document.getElementById("newDeptColor");
                         const newDeptPasscode = document.getElementById("newDeptPasscode");
                         const newDeptBanner = document.getElementById("newDeptBanner");
                         const newDeptBannerPreview = document.getElementById("newDeptBannerPreview");
@@ -6183,6 +6185,8 @@ let html = '<div class="members-view-list">';
                         function openNewDepartmentModal() {
                             if (!newDepartmentModal) return;
                             if (newDeptName) newDeptName.value = "";
+                            if (newDeptType) newDeptType.value = "Police";
+                            if (newDeptColor) newDeptColor.value = getDepartmentColors("Police").color;
                             if (newDeptPasscode) newDeptPasscode.value = "";
                             if (newDeptBanner) newDeptBanner.value = "";
                             if (newDeptBannerPreview) newDeptBannerPreview.style.display = "none";
@@ -6223,6 +6227,9 @@ let html = '<div class="members-view-list">';
                                 reader.readAsDataURL(file);
                             };
                         }
+                        if (newDeptType && newDeptColor) {
+                            newDeptType.onchange = () => { newDeptColor.value = getDepartmentColors(newDeptType.value).color; };
+                        }
                         if (newDeptSubmitBtn) {
                             newDeptSubmitBtn.onclick = async () => {
                                 const name = newDeptName ? newDeptName.value.trim() : "";
@@ -6233,8 +6240,9 @@ let html = '<div class="members-view-list">';
                                 const type = newDeptType ? newDeptType.value : "Other";
                                 const passcode = newDeptPasscode ? newDeptPasscode.value.trim() : "";
                                 const banner = (newDeptBannerPreview && newDeptBannerPreview.style.display !== "none") ? newDeptBannerPreview.src : null;
+                                const color = newDeptColor ? newDeptColor.value : getDepartmentColors(type).color;
                                 closeNewDepartmentModal();
-                                await addDepartment(name, passcode, banner, type);
+                                await addDepartment(name, passcode, banner, type, color);
                             };
                         }
 
@@ -6496,7 +6504,9 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
 
                                 const btn = document.createElement("button");
                                 btn.type = "button";
-                                btn.className = "role-btn";
+                                btn.className = "role-btn dept-colored";
+                                applyDepartmentColors(btn, dept);
+                                btn.dataset.departmentType = dept.type || "Other";
                                 const bannerImg = document.createElement("img");
                                 bannerImg.className = "role-btn-banner";
                                 bannerImg.alt = (dept.name || "Department") + " banner";
@@ -6507,7 +6517,11 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
                                 }
                                 const nameSpan = document.createElement("div");
                                 nameSpan.className = "role-btn-name";
-                                nameSpan.textContent = dept.name;
+                                nameSpan.textContent = dept.name || "Department";
+                                const typeBadge = document.createElement("span");
+                                typeBadge.className = "dept-type-badge";
+                                typeBadge.textContent = dept.type || "Other";
+                                nameSpan.appendChild(typeBadge);
                                 btn.appendChild(bannerImg);
                                 btn.appendChild(nameSpan);
                                 btn.setAttribute("data-department-id", dept.id);
