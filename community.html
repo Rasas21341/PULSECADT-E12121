@@ -2292,6 +2292,54 @@
         let currentCommunityData = null;
         let currentCommunityId = null;
 
+        const DEPARTMENT_COLORS_RELEASE = new Date("2026-12-12T17:30:00Z");
+        const DEPARTMENT_COLORS = {
+            police: { color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe", text: "#1d4ed8" },
+            dispatch: { color: "#d97706", bg: "#fffbeb", border: "#fde68a", text: "#92400e" },
+            fire: { color: "#dc2626", bg: "#fef2f2", border: "#fecaca", text: "#991b1b" },
+            court: { color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe", text: "#5b21b6" },
+            other: { color: "#64748b", bg: "#f8fafc", border: "#e2e8f0", text: "#334155" }
+        };
+
+        function departmentColorsReleased() {
+            return new Date() >= DEPARTMENT_COLORS_RELEASE;
+        }
+
+        function syncDepartmentColorsRelease() {
+            if (document.body) document.body.classList.toggle("dept-colors-released", departmentColorsReleased());
+        }
+
+        syncDepartmentColorsRelease();
+        const msUntilDeptColors = DEPARTMENT_COLORS_RELEASE.getTime() - Date.now();
+        if (msUntilDeptColors > 0) {
+            setTimeout(syncDepartmentColorsRelease, msUntilDeptColors);
+        }
+
+        function getDepartmentColors(departmentOrType) {
+            const dept = (departmentOrType && typeof departmentOrType === "object") ? departmentOrType : null;
+            const custom = dept ? String(dept.color || dept.department_color || "").trim() : "";
+            if (/^#[0-9a-fA-F]{6}$/.test(custom)) {
+                return { color: custom, bg: custom + "1a", border: custom, text: custom };
+            }
+            const rawType = dept ? (dept.type || "Other") : (departmentOrType || "Other");
+            const key = String(rawType).trim().toLowerCase();
+            return DEPARTMENT_COLORS[key] || DEPARTMENT_COLORS.other;
+        }
+
+        function departmentColorVars(departmentOrType) {
+            const c = getDepartmentColors(departmentOrType);
+            return `--dept-color:${c.color}; --dept-bg:${c.bg}; --dept-border:${c.border}; --dept-text:${c.text};`;
+        }
+
+        function applyDepartmentColors(el, departmentOrType) {
+            if (!el) return;
+            const c = getDepartmentColors(departmentOrType);
+            el.style.setProperty("--dept-color", c.color);
+            el.style.setProperty("--dept-bg", c.bg);
+            el.style.setProperty("--dept-border", c.border);
+            el.style.setProperty("--dept-text", c.text);
+        }
+
         async function ensureMemberBalanceColumn() {
             try {
                 await localSupabase
