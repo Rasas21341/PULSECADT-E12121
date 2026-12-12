@@ -1671,6 +1671,77 @@
             color: #991b1b;
         }
 
+        @media (max-width: 800px) {
+            #documentsView.documents-view {
+                left: 0;
+                right: 0;
+                width: 100vw;
+                max-width: 100vw;
+                padding: 14px 12px;
+                box-sizing: border-box;
+            }
+
+            #documentsView .members-view-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            #documentsView .members-view-title {
+                min-width: 0;
+                font-size: 20px;
+            }
+
+            #documentsView #openAddDocumentBtn {
+                width: 100%;
+                justify-content: center;
+                padding: 10px 12px;
+            }
+
+            #documentsView .view-body {
+                min-height: 0;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-top: 10px;
+            }
+
+            #documentsList {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            #documentsView .request-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                background: #ffffff;
+            }
+
+            #documentsView .request-item > div:first-child {
+                min-width: 0;
+                overflow-wrap: anywhere;
+                font-size: 14px;
+                line-height: 1.35;
+            }
+
+            #documentsView .request-item > div:last-child {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            #documentsView .request-item button {
+                width: 100%;
+                min-height: 42px;
+                padding: 9px 6px;
+                font-size: 13px;
+            }
+        }
+
         .roles-save-bar {
             display: none;
             align-items: center;
