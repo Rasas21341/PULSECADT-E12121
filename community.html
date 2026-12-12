@@ -4606,10 +4606,10 @@ try {
                                     return;
                                 }
                                 departmentsList.innerHTML = departments.map((d) => `
-                                    <div class="request-item" data-department-id="${d.id}">
+                                    <div class="request-item dept-colored" data-department-id="${d.id}" data-department-type="${(d.type || 'Other').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" style="${departmentColorVars(d)}">
 <div>
                                             ${d.banner ? `<img src="${d.banner}" style="width:100%; max-height:60px; object-fit:cover; border-radius:6px; margin-bottom:6px; display:block;" />` : ""}
-                                            <span>${(d.name || 'Department').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                                            <span><span class="dept-color-dot"></span>${(d.name || 'Department').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span class="dept-type-badge">${(d.type || 'Other').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
                                         </div>
                                         <div>
                                             ${d.passcode ? `<span class="dept-passcode-badge">Passcode: ${String(d.passcode).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>` : ""}
@@ -4804,9 +4804,9 @@ async function addDepartment(name, passcode, banner, type) {
                                     return;
                                 }
                                 container.innerHTML = depts.map((d) => `
-                                    <label style="display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:4px; cursor:pointer;">
+                                    <label style="display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:4px; cursor:pointer; ${departmentColorVars(d)}">
                                         <input type="checkbox" class="doc-dept-cb" value="${(d.name || '').replace(/"/g, '&quot;')}" />
-                                        <span>${(d.name || 'Department').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                                        <span><span class="dept-color-dot"></span>${(d.name || 'Department').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span class="dept-type-badge">${(d.type || 'Other').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
                                     </label>
                                 `).join('');
                             } catch (err) {
@@ -6357,11 +6357,16 @@ let displayName = "Officer";
                             departmentList.innerHTML = '<div class="empty">No departments have been set up yet.</div>';
                         } else {
                             departmentList.innerHTML = departmentRows.map((dept) => `
-                                 <button type="button" class="mdt-department" data-department-id="${dept.id}">
-                                    <span class="mdt-department-name">${(dept.name || "Department").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                                 <button type="button" class="mdt-department dept-colored" data-department-id="${dept.id}" data-department-type="${(dept.type || "Other").replace(/</g, "&lt;").replace(/>/g, "&gt;")}" style="${departmentColorVars(dept)}">
+                                    <span class="mdt-department-name"><span class="dept-color-dot"></span>${(dept.name || "Department").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
                                     <span class="mdt-department-meta">${(dept.type || "Department").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
                                 </button>
                             `).join("");
+
+                            const savedDeptRow = departmentRows.find((d) => (savedDept && ((d.name || "") === savedDept || String(d.id) === String(savedDept))));
+                            if (savedDeptRow) {
+                                document.querySelectorAll(".mdt-profile-dept, .mdt-welcome-dept").forEach((el) => applyDepartmentColors(el, savedDeptRow));
+                            }
 
                              departmentList.querySelectorAll(".mdt-department").forEach((button) => {
                                  button.addEventListener("click", () => {
