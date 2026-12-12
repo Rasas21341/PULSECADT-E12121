@@ -2151,6 +2151,27 @@
               max-width: 260px;
           }
           .advent-open-btn:hover { background: #1d4ed8; }
+          .advent-release-note {
+              font-size: 12px;
+              font-weight: 700;
+              color: #92400e;
+              background: #fffbeb;
+              border: 1px solid #fde68a;
+              border-radius: 999px;
+              padding: 6px 12px;
+              text-align: center;
+              margin: 0 auto 12px;
+              max-width: 420px;
+          }
+          .advent-grid .advent-door:last-child {
+              grid-column: 1 / -1;
+              justify-self: center;
+              width: 160px;
+          }
+          .advent-door.advent-door-day1 {
+              border-color: #2563eb;
+              background: linear-gradient(135deg, #eff6ff, #fef2f2 45%, #fffbeb 70%, #f5f3ff);
+          }
         </style>
 <style>
 body{background:#0C0D10!important;color:#e6e6e6!important}
@@ -2321,7 +2342,8 @@ enable-ga="false"
         <span class="status"><span class="status-dot"></span>In Progress</span>
 
         <div class="advent-calendar">
-            <div class="advent-title">🎄 Holiday Advent Calendar</div>
+            <div class="advent-title">🎄 Holiday Advent Calendar — 13 Days</div>
+            <div class="advent-release-note" id="adventReleaseNote" style="display:none;">🎨 Department Colors arrive today at 12:30 PM EST</div>
             <div class="advent-grid" id="adventGrid" style="display:none;"></div>
             <button type="button" class="advent-open-btn" id="adventOpenBtn">Open Advent Calendar</button>
         </div>
@@ -4321,8 +4343,15 @@ if (action === "leave") {
             const openBtn = document.getElementById("adventOpenBtn");
             if (!grid || !popup) return;
 
+            const ADVENT_DAYS = 13;
+            // Department Colors (Day 1 + community dashboard) come out at 12:30 PM EST on Dec 12, 2026 (17:30 UTC).
+            const DEPARTMENT_COLORS_RELEASE = new Date("2026-12-12T17:30:00Z");
+            function departmentColorsReleased() {
+                return new Date() >= DEPARTMENT_COLORS_RELEASE;
+            }
+
             const prizes = [
-                { icon: "🎁", text: "Free Starter Pack", desc: "A welcome bundle to get you started." },
+                { icon: "🎨", text: "Department Colors", desc: "Color-code your departments in the community dashboard: Police, Dispatch, Fire, Court and Other each get their own color." },
                 { icon: "⭐", text: "Bonus XP Boost", desc: "Double XP for your next session." },
                 { icon: "🎟️", text: "Redeem Ticket", desc: "One free community redeem ticket." },
                 { icon: "💎", text: "Gem Shard", desc: "A shard of premium currency." },
@@ -4334,19 +4363,13 @@ if (action === "leave") {
                 { icon: "🔮", text: "Mystery Box", desc: "What's inside? Open to find out." },
                 { icon: "🎨", text: "Theme Pack", desc: "Customize your look." },
                 { icon: "🏆", text: "Trophy", desc: "Display your achievement." },
-                { icon: "🎄", text: "Tree Ornament", desc: "Festive profile decoration." },
-                { icon: "🍪", text: "Cookie Treat", desc: "A sweet little bonus." },
-                { icon: "❄️", text: "Snowflake Frame", desc: "Winter profile frame." },
-                { icon: "🎅", text: "Santa Outfit", desc: "Holiday avatar clothing." },
-                { icon: "🛷", text: "Sled Ride", desc: "Seasonal emote." },
-                { icon: "🔔", text: "Jingle Bell", desc: "Profile accessory." },
-                { icon: "🕯️", text: "Candle Glow", desc: "Cozy profile effect." }
+                { icon: "🎄", text: "Tree Ornament", desc: "Festive profile decoration." }
             ];
 
             const today = new Date();
             let opened = [];
             try {
-                opened = JSON.parse(localStorage.getItem("pulsecad_advent_opened") || "[]");
+                opened = JSON.parse(localStorage.getItem("pulsecad_advent_opened_v13") || "[]");
             } catch (_) {
                 opened = [];
             }
@@ -4354,8 +4377,14 @@ if (action === "leave") {
             const doors = [];
 
             function isDayUnlocked(day) {
+                if (day === 1 && !departmentColorsReleased()) return false;
                 const d = new Date(today.getFullYear(), 11, day, 0, 0, 0, 0);
                 return today >= d;
+            }
+
+            function updateReleaseNote() {
+                const note = document.getElementById("adventReleaseNote");
+                if (note) note.style.display = departmentColorsReleased() ? "none" : "block";
             }
 
             function renderDoors() {
@@ -4364,7 +4393,7 @@ if (action === "leave") {
                 grid.style.display = "grid";
                 if (openBtn) openBtn.style.display = "none";
 
-                for (let i = 1; i <= 19; i++) {
+                for (let i = 1; i <= ADVENT_DAYS; i++) {
                     const doorEl = document.createElement("div");
                     doorEl.className = "advent-door";
                     doorEl.dataset.day = i;
@@ -4386,9 +4415,11 @@ if (action === "leave") {
             }
 
             function render() {
+                updateReleaseNote();
                 doors.forEach(({ el, day, prize }) => {
                     const alreadyOpened = opened.includes(day);
                     const unlocked = isDayUnlocked(day);
+                    el.classList.toggle("advent-door-day1", day === 1 && departmentColorsReleased());
 
                     if (alreadyOpened) {
                         el.classList.add("opened");
@@ -4412,7 +4443,7 @@ if (action === "leave") {
 
                 opened.push(day);
                 try {
-                    localStorage.setItem("pulsecad_advent_opened", JSON.stringify(opened));
+                    localStorage.setItem("pulsecad_advent_opened_v13", JSON.stringify(opened));
                 } catch (_) {
                     // Storage can be unavailable when tracking prevention is enabled.
                 }
@@ -4443,6 +4474,15 @@ if (action === "leave") {
                 });
             }
             window.renderAdventDoors = renderDoors;
+
+            updateReleaseNote();
+            const msUntilRelease = DEPARTMENT_COLORS_RELEASE.getTime() - Date.now();
+            if (msUntilRelease > 0) {
+                setTimeout(() => {
+                    updateReleaseNote();
+                    if (doorsRendered) render();
+                }, msUntilRelease);
+            }
         })();
 
         loadCommunities();
@@ -5619,9 +5659,9 @@ if (joinCommunityCenteredBtn) {
   <div class="advent-modal">
     <button type="button" class="advent-modal-close" aria-label="Close">×</button>
     <div class="advent-modal-day">Day 1</div>
-    <div class="advent-modal-icon">🎁</div>
-    <div class="advent-modal-content">Free Starter Pack</div>
-    <div class="advent-modal-desc">A welcome bundle to get you started.</div>
+    <div class="advent-modal-icon">🎨</div>
+    <div class="advent-modal-content">Department Colors</div>
+    <div class="advent-modal-desc">Color-code your departments in the community dashboard: Police, Dispatch, Fire, Court and Other each get their own color.</div>
     <button type="button" class="advent-btn">Claim</button>
     <button type="button" class="advent-btn secondary">Close</button>
   </div>
