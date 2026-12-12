@@ -2343,7 +2343,7 @@ enable-ga="false"
 
         <div class="advent-calendar">
             <div class="advent-title">🎄 Holiday Advent Calendar — 13 Days</div>
-            <div class="advent-release-note" id="adventReleaseNote" style="display:none;">🎨 Department Colors arrive today at 12:30 PM EST</div>
+            <div class="advent-release-note" id="adventReleaseNote" style="display:none;">🎨 Department Colors arrive today at 10:30 AM EST</div>
             <div class="advent-grid" id="adventGrid" style="display:none;"></div>
             <button type="button" class="advent-open-btn" id="adventOpenBtn">Open Advent Calendar</button>
         </div>
@@ -4344,8 +4344,8 @@ if (action === "leave") {
             if (!grid || !popup) return;
 
             const ADVENT_DAYS = 13;
-            // Department Colors (Day 1 + community dashboard) come out at 12:30 PM EST on Dec 12, 2026 (17:30 UTC).
-            const DEPARTMENT_COLORS_RELEASE = new Date("2026-12-12T17:30:00Z");
+            // Department Colors (Day 1 + community dashboard) come out at 10:30 AM EST on Dec 12, 2026 (15:30 UTC).
+            const DEPARTMENT_COLORS_RELEASE = new Date("2026-12-12T15:30:00Z");
             function departmentColorsReleased() {
                 return new Date() >= DEPARTMENT_COLORS_RELEASE;
             }
