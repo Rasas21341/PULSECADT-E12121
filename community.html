@@ -4648,7 +4648,7 @@ try {
                             }
                         }
 
-async function addDepartment(name, passcode, banner, type) {
+async function addDepartment(name, passcode, banner, type, color) {
                               if (!name || !localSupabase) return;
                               try {
                                   const isManagement = (currentUserDepartment || "").trim() === "Management";
@@ -4665,12 +4665,21 @@ async function addDepartment(name, passcode, banner, type) {
                                  const payload = { community_id: id, name: name.trim(), type: type || "Other" };
                                  if (passcode && passcode.trim()) payload.passcode = passcode.trim();
                                  if (banner) payload.banner = banner;
-                                 await localSupabase
+                                 const customColor = /^#[0-9a-fA-F]{6}$/.test(String(color || "").trim()) ? String(color).trim() : getDepartmentColors(type || "Other").color;
+                                 payload.color = customColor;
+                                 let { error: insertError } = await localSupabase
                                      .from("departments")
                                      .insert([payload]);
+                                 if (insertError && payload.color) {
+                                     delete payload.color;
+                                     const retry = await localSupabase.from("departments").insert([payload]);
+                                     insertError = retry.error;
+                                     if (!insertError) console.warn("Department saved without color - run add_department_color_column.sql in Supabase to save custom colors.");
+                                 }
+                                 if (insertError) throw insertError;
                                  loadDepartments();
                              } catch (err) {
-                                 alert("Failed to add department.");
+                                 alert("Failed to add department." + (err && err.message ? " " + err.message : ""));
                              }
                          }
 
