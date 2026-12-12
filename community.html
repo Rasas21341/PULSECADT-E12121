@@ -6402,8 +6402,10 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
                                    const profileDept = document.querySelector(".mdt-profile-dept");
                                    const welcomeDept = document.querySelector(".mdt-welcome-dept");
                                    const deptNameHtml = (matched.name || matched.id).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                                   if (profileDept) { profileDept.textContent = deptNameHtml; }
-                                   if (welcomeDept) { welcomeDept.textContent = "Department: " + deptNameHtml; }
+                                    if (profileDept) { profileDept.textContent = deptNameHtml; }
+                                    if (welcomeDept) { welcomeDept.textContent = "Department: " + deptNameHtml; }
+                                    applyDepartmentColors(profileDept, matched);
+                                    applyDepartmentColors(welcomeDept, matched);
                                } catch (e) { console.error(e); }
                            }
                            if (departmentList) { departmentList.style.display = "block"; departmentList.style.visibility = "visible"; }
