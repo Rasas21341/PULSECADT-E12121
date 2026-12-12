@@ -1954,15 +1954,19 @@
                   </select>
               </div>
              <div class="field">
-                 <label for="newDeptPasscode">Passcode (optional)</label>
-                 <input type="text" id="newDeptPasscode" placeholder="Passcode" />
-             </div>
+                  <label for="newDeptPasscode">Passcode (optional)</label>
+                  <input type="text" id="newDeptPasscode" placeholder="Passcode" />
+              </div>
              <div class="field">
-                 <label>Banner Image</label>
-                 <input type="file" id="newDeptBanner" accept="image/*" />
-                 <img id="newDeptBannerPreview" class="dept-banner-preview" />
-             </div>
-             <button type="button" class="submit-btn" id="newDeptSubmitBtn">Create Department</button>
+                  <label for="newDeptColor">Department Color</label>
+                  <input type="color" id="newDeptColor" value="#2563eb" style="height:44px; padding:4px; cursor:pointer;" />
+              </div>
+              <div class="field">
+                  <label>Banner Image</label>
+                  <input type="file" id="newDeptBanner" accept="image/*" />
+                  <img id="newDeptBannerPreview" class="dept-banner-preview" />
+              </div>
+              <button type="button" class="submit-btn" id="newDeptSubmitBtn">Create Department</button>
              <div class="modal-error" id="newDeptError"></div>
          </div>
      </div>
@@ -2233,15 +2237,19 @@
                        <option value="Other">Other</option>
                   </select>
               </div>
-             <div class="field">
-                 <label for="editDeptPasscode">Passcode (leave blank to remove)</label>
-                 <input type="text" id="editDeptPasscode" placeholder="Passcode" />
-             </div>
-             <div class="field">
-                 <label>Banner Image</label>
-                 <input type="file" id="editDeptBanner" accept="image/*" />
-                 <img id="editDeptBannerPreview" class="dept-banner-preview" />
-             </div>
+              <div class="field">
+                  <label for="editDeptPasscode">Passcode (leave blank to remove)</label>
+                  <input type="text" id="editDeptPasscode" placeholder="Passcode" />
+              </div>
+              <div class="field">
+                  <label for="editDeptColor">Department Color</label>
+                  <input type="color" id="editDeptColor" value="#2563eb" style="height:44px; padding:4px; cursor:pointer;" />
+              </div>
+              <div class="field">
+                  <label>Banner Image</label>
+                  <input type="file" id="editDeptBanner" accept="image/*" />
+                  <img id="editDeptBannerPreview" class="dept-banner-preview" />
+              </div>
              <button type="button" class="submit-btn" id="editDeptSubmitBtn">Save Changes</button>
              <div class="modal-error" id="editDeptError"></div>
 </div>
