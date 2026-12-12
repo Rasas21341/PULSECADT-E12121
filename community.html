@@ -4759,14 +4759,25 @@ async function addDepartment(name, passcode, banner, type, color) {
                                      if (newPasscode) payload.passcode = newPasscode;
                                      else payload.passcode = null;
                                      if (currentBanner !== null) payload.banner = currentBanner;
+                                     const pickedColor = editDeptColor ? String(editDeptColor.value || "").trim() : "";
+                                     if (/^#[0-9a-fA-F]{6}$/.test(pickedColor)) payload.color = pickedColor;
+                                     else payload.color = getDepartmentColors(newType).color;
                                      
                                      console.log("Saving department:", payload);
                                      
-                                     const { data: updated, error } = await localSupabase
+                                     let { data: updated, error } = await localSupabase
                                          .from("departments")
                                          .update(payload)
                                          .eq("id", department.id)
                                          .select();
+                                     if (error && payload.color) {
+                                         const retryPayload = { ...payload };
+                                         delete retryPayload.color;
+                                         const retry = await localSupabase.from("departments").update(retryPayload).eq("id", department.id).select();
+                                         updated = retry.data;
+                                         error = retry.error;
+                                         if (!error) console.warn("Department saved without color - run add_department_color_column.sql in Supabase to save custom colors.");
+                                     }
                                      if (error) throw error;
                                      if (!updated || updated.length === 0) {
                                          throw new Error("Update saved 0 rows. This is a database permissions (RLS) issue on the departments table \u2014 enable UPDATE for authenticated users.");
