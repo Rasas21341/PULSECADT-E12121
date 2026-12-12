@@ -4688,8 +4688,9 @@ async function addDepartment(name, passcode, banner, type, color) {
                              const editModal = document.getElementById("editDepartmentModal");
                              const editDeptName = document.getElementById("editDeptName");
                              const editDeptType = document.getElementById("editDeptType");
-                             const editDeptPasscode = document.getElementById("editDeptPasscode");
-                             const editDeptBanner = document.getElementById("editDeptBanner");
+                              const editDeptPasscode = document.getElementById("editDeptPasscode");
+                              const editDeptColor = document.getElementById("editDeptColor");
+                              const editDeptBanner = document.getElementById("editDeptBanner");
                              const editDeptBannerPreview = document.getElementById("editDeptBannerPreview");
                              const editDeptSubmitBtn = document.getElementById("editDeptSubmitBtn");
                              const editDeptError = document.getElementById("editDeptError");
@@ -4699,9 +4700,16 @@ async function addDepartment(name, passcode, banner, type, color) {
                              
                              let currentBanner = department.banner || null;
                              
-                             if (editDeptName) editDeptName.value = department.name || "";
-                             if (editDeptType) editDeptType.value = department.type || "Police";
-                             if (editDeptPasscode) editDeptPasscode.value = department.passcode || "";
+                              if (editDeptName) editDeptName.value = department.name || "";
+                              if (editDeptType) editDeptType.value = department.type || "Police";
+                              if (editDeptPasscode) editDeptPasscode.value = department.passcode || "";
+                              if (editDeptColor) {
+                                  const savedColor = String(department.color || department.department_color || "").trim();
+                                  editDeptColor.value = /^#[0-9a-fA-F]{6}$/.test(savedColor) ? savedColor : getDepartmentColors(department.type || "Police").color;
+                              }
+                              if (editDeptType && editDeptColor) {
+                                  editDeptType.onchange = () => { editDeptColor.value = getDepartmentColors(editDeptType.value).color; };
+                              }
                              if (editDeptBannerPreview) {
                                  if (currentBanner) {
                                      editDeptBannerPreview.src = currentBanner;
