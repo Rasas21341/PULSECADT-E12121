@@ -1672,11 +1672,38 @@
         }
 
         @media (max-width: 800px) {
-            #documentsView.documents-view {
+            .dashboard-top-right {
+                top: 0;
                 left: 0;
+                width: 72px;
+                height: 100dvh;
+                padding: 10px 8px;
+                box-sizing: border-box;
+                overflow-y: auto;
+                background: #ffffff;
+                border-right: 1px solid #e2e8f0;
+            }
+
+            .dashboard-top-right-badge,
+            .dashboard-top-right .server-admin-badge {
+                display: none;
+            }
+
+            .dashboard-top-right button {
+                justify-content: center;
+                padding: 10px 6px;
+                font-size: 0;
+            }
+
+            .dashboard-top-right button svg {
+                flex: 0 0 auto;
+            }
+
+            #documentsView.documents-view {
+                left: 76px;
                 right: 0;
-                width: 100vw;
-                max-width: 100vw;
+                width: auto;
+                max-width: none;
                 padding: 14px 12px;
                 box-sizing: border-box;
             }
