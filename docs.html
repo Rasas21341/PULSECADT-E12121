@@ -163,6 +163,26 @@
             color: #bfdbfe;
         }
 
+        .game-download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        .game-download-btn:hover {
+            background: #15803d;
+        }
+
         .message-meta {
             font-size: 11px;
             opacity: 0.6;
@@ -262,7 +282,7 @@
         <div class="chat-header">
             <div>
                 <h2>PulseCAD Documentation</h2>
-                <p>Ask anything about PulseCAD</p>
+                <p>Ask anything about PulseCAD, or ask me to make a shooter game. No sign-in needed.</p>
             </div>
             <button type="button" class="close-btn" id="closeDocsBtn">Close</button>
         </div>
@@ -277,6 +297,7 @@
                             <li><button type="button" class="topic-btn" data-question="How do I get support and help?">Support &amp; help</button></li>
                             <li><button type="button" class="topic-btn" data-question="How does Discord integration work?">Discord integration</button></li>
                             <li><button type="button" class="topic-btn" data-question="How do I join or create a community?">Joining or creating a community</button></li>
+                            <li><button type="button" class="topic-btn" data-question="Make a shooter game in an HTML file I can download">Make me a shooter game (downloadable HTML file)</button></li>
                         </ul>
                     </div>
                     <div class="message-meta">PulseCAD Docs</div>
