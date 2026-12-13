@@ -354,7 +354,7 @@
             });
         }
 
-        function addMessage(text, type, meta) {
+        function addMessage(text, type, meta, extra) {
             const msg = document.createElement("div");
             msg.className = "message " + type;
             const bubble = document.createElement("div");
@@ -363,6 +363,7 @@
             content.className = "message-content";
             appendFormattedText(content, text);
             bubble.appendChild(content);
+            if (extra) bubble.appendChild(extra);
             if (meta) {
                 const m = document.createElement("div");
                 m.className = "message-meta";
@@ -378,6 +379,134 @@
         function showTyping(show) {
             if (show) typingIndicator.classList.add("show");
             else typingIndicator.classList.remove("show");
+        }
+
+        function isShooterGameRequest(text) {
+            const q = (text || "").toLowerCase();
+            return q.includes("shooter") || (q.includes("game") && (q.includes("make") || q.includes("create") || q.includes("build") || q.includes("download") || q.includes("html")));
+        }
+
+        function buildShooterGameHtml() {
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseCAD Shooter Game</title>
+<style>
+body{margin:0;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+h1{font-size:22px;margin:16px 0 4px}
+p{color:#94a3b8;margin:4px 0 12px;font-size:14px;text-align:center;padding:0 12px}
+canvas{background:#111827;border:1px solid #334155;border-radius:12px;max-width:95vw;height:auto}
+</style>
+</head>
+<body>
+<h1>PulseCAD Shooter</h1>
+<p>WASD / Arrow keys to move &middot; Mouse to aim &middot; Hold Click or Space to shoot &middot; R to restart</p>
+<canvas id="game" width="800" height="500"></canvas>
+<script>
+(function(){
+var canvas=document.getElementById('game');
+var ctx=canvas.getContext('2d');
+var W=canvas.width,H=canvas.height;
+var keys={},mouse={x:W/2,y:100,down:false};
+var player,bullets,enemies,score,lives,state,spawnTimer,lastTime,lastShot;
+function reset(){player={x:W/2,y:H/2,r:14,speed:4};bullets=[];enemies=[];score=0;lives=3;state='playing';spawnTimer=0;lastShot=0;}
+reset();
+function spawnEnemy(){
+var side=Math.floor(Math.random()*4),x,y;
+if(side===0){x=Math.random()*W;y=-24;}else if(side===1){x=W+24;y=Math.random()*H;}else if(side===2){x=Math.random()*W;y=H+24;}else{x=-24;y=Math.random()*H;}
+enemies.push({x:x,y:y,r:13+Math.random()*8,speed:1+Math.random()*1.4+(score/250),hp:2});
+}
+function shoot(now){
+if(now-lastShot<150)return;lastShot=now;
+var dx=mouse.x-player.x,dy=mouse.y-player.y,d=Math.hypot(dx,dy)||1;
+bullets.push({x:player.x,y:player.y,vx:dx/d*9,vy:dy/d*9,r:4});
+}
+function update(now){
+var vx=0,vy=0;
+if(keys['a']||keys['arrowleft'])vx-=1;
+if(keys['d']||keys['arrowright'])vx+=1;
+if(keys['w']||keys['arrowup'])vy-=1;
+if(keys['s']||keys['arrowdown'])vy+=1;
+if(vx||vy){var d=Math.hypot(vx,vy)||1;player.x+=vx/d*player.speed;player.y+=vy/d*player.speed;}
+player.x=Math.max(player.r,Math.min(W-player.r,player.x));
+player.y=Math.max(player.r,Math.min(H-player.r,player.y));
+if(mouse.down||keys[' '])shoot(now);
+spawnTimer-=16;
+if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(350,1100-score*2);}
+var i,j;
+for(i=bullets.length-1;i>=0;i--){bullets[i].x+=bullets[i].vx;bullets[i].y+=bullets[i].vy;if(bullets[i].x<-10||bullets[i].x>W+10||bullets[i].y<-10||bullets[i].y>H+10)bullets.splice(i,1);}
+for(i=enemies.length-1;i>=0;i--){
+var e=enemies[i],dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
+e.x+=dx/d*e.speed;e.y+=dy/d*e.speed;
+var hitPlayer=Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r;
+if(hitPlayer){enemies.splice(i,1);lives--;if(lives<=0){state='over';}continue;}
+for(j=bullets.length-1;j>=0;j--){
+if(Math.hypot(bullets[j].x-e.x,bullets[j].y-e.y)<e.r+bullets[j].r){
+bullets.splice(j,1);e.hp--;
+if(e.hp<=0){enemies.splice(i,1);score+=10;}
+break;
+}
+}
+}
+}
+function draw(){
+ctx.fillStyle='#111827';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+for(var gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+for(var gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+ctx.fillStyle='#facc15';
+bullets.forEach(function(b){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();});
+enemies.forEach(function(e){ctx.fillStyle='#ef4444';ctx.fillRect(e.x-e.r,e.y-e.r,e.r*2,e.r*2);ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(e.x,e.y,4,0,Math.PI*2);ctx.fill();});
+ctx.strokeStyle='#60a5fa';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();
+ctx.fillStyle='#3b82f6';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#dbeafe';ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='left';
+ctx.fillText('Score: '+score,14,24);
+ctx.fillText('Lives: '+Math.max(0,lives),14,46);
+if(state==='over'){
+ctx.fillStyle='rgba(2,6,23,0.75)';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.font='bold 36px system-ui,sans-serif';
+ctx.fillText('Game Over',W/2,H/2-10);
+ctx.font='18px system-ui,sans-serif';ctx.fillText('Final score: '+score+' — press R to play again',W/2,H/2+24);
+}
+}
+function frame(t){
+requestAnimationFrame(frame);
+if(state==='playing')update(t);
+draw();
+}
+requestAnimationFrame(frame);
+window.addEventListener('keydown',function(e){
+var k=e.key.toLowerCase();keys[k]=true;
+if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
+if(k==='r')reset();
+});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+function setMouse(e){
+var r=canvas.getBoundingClientRect();
+mouse.x=(e.clientX-r.left)*(W/r.width);
+mouse.y=(e.clientY-r.top)*(H/r.height);
+}
+canvas.addEventListener('mousemove',setMouse);
+canvas.addEventListener('mousedown',function(e){setMouse(e);mouse.down=true;});
+window.addEventListener('mouseup',function(){mouse.down=false;});
+})();
+<\/script>
+</body>
+</html>`;
+        }
+
+        function createShooterDownloadButton() {
+            const blob = new Blob([buildShooterGameHtml()], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.className = "game-download-btn";
+            link.textContent = "Download shooter-game.html";
+            link.href = url;
+            link.download = "shooter-game.html";
+            link.addEventListener("click", () => setTimeout(() => URL.revokeObjectURL(url), 4000));
+            return link;
         }
 
         function answerQuestion(question) {
