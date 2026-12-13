@@ -2648,6 +2648,15 @@ function readThemeInputs() {
                 renderSidebar();
                 renderMainView();
                 loadTheme();
+                if (params.get("edit") === "1" && canEditDocuments) {
+                    const firstPage = pages.find((e) => e.type === "page");
+                    if (firstPage) {
+                        selectedId = firstPage.id;
+                        showingOverview = false;
+                        renderMainView();
+                        enterEditMode();
+                    }
+                }
             } catch (err) {
                 console.error("Init failed:", err);
                 showFullscreenMessage("Failed to load document.");
