@@ -733,6 +733,37 @@
 
         .doc-note-textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
 
+        .doc-note-color-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            margin-right: auto;
+        }
+
+        .doc-note-color-wrap input[type="color"] {
+            width: 32px;
+            height: 28px;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .doc-note-color-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            vertical-align: middle;
+        }
+
         .doc-note-actions {
             display: flex;
             gap: 6px;
@@ -1170,6 +1201,11 @@
                                 </label>
                             </div>
                             <textarea class="doc-note-textarea" id="noteComposerText" placeholder="Write a note message..."></textarea>
+                            <div class="doc-note-composer-row">
+                                <label class="doc-note-color-wrap" style="margin-right:0;">Note color
+                                    <input type="color" id="noteComposerColor" value="#ef4444" title="Note color — saved with the document" />
+                                </label>
+                            </div>
                             <div class="doc-note-composer-actions">
                                 <button type="button" class="btn" id="noteComposerCancelBtn">Cancel</button>
                                 <button type="button" class="btn primary" id="noteComposerAddBtn">Add Note</button>
@@ -1276,6 +1312,7 @@
         const noteTargetPage = document.getElementById("noteTargetPage");
         const noteTargetPosition = document.getElementById("noteTargetPosition");
         const noteComposerText = document.getElementById("noteComposerText");
+        const noteComposerColor = document.getElementById("noteComposerColor");
         const noteComposerAddBtn = document.getElementById("noteComposerAddBtn");
         const noteComposerCancelBtn = document.getElementById("noteComposerCancelBtn");
         const pendingNotesList = document.getElementById("pendingNotesList");
@@ -1786,7 +1823,12 @@ const themeBg = document.getElementById("themeBg");
                 pageNotes.forEach((note) => {
                     const caution = document.createElement("div");
                     caution.className = "doc-caution";
-                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(note)}`;
+                    if (note.color) {
+                        caution.style.background = note.color + "26";
+                        caution.style.borderColor = note.color;
+                        caution.style.color = darkenHexColor(note.color, 0.55);
+                    }
+                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(note.text)}`;
                     viewContent.parentNode.insertBefore(caution, anchorNode.nextSibling);
                     anchorNode = caution;
                 });
@@ -1796,12 +1838,34 @@ const themeBg = document.getElementById("themeBg");
             buildWatermark(getWatermarkText());
         }
 
+        function normalizeHexColor(color) {
+            return /^#[0-9a-f]{6}$/i.test(color || "") ? String(color).toLowerCase() : "";
+        }
+
+        function darkenHexColor(hex, factor) {
+            const clean = normalizeHexColor(hex);
+            if (!clean) return "";
+            const num = parseInt(clean.slice(1), 16);
+            const r = Math.round(((num >> 16) & 255) * factor);
+            const g = Math.round(((num >> 8) & 255) * factor);
+            const b = Math.round((num & 255) * factor);
+            return "rgb(" + r + ", " + g + ", " + b + ")";
+        }
+
+        function normalizeNote(note) {
+            if (typeof note === "string") return { text: note, color: "" };
+            if (note && typeof note === "object") {
+                return { text: String(note.text || ""), color: normalizeHexColor(note.color) };
+            }
+            return { text: "", color: "" };
+        }
+
         function getPageNotes(page) {
             if (!page) return [];
             if (Array.isArray(page.notes)) {
-                return page.notes.map((n) => String(n)).filter((n) => n.trim() !== "");
+                return page.notes.map(normalizeNote).filter((n) => n.text.trim() !== "");
             }
-            return page.notes && String(page.notes).trim() ? [String(page.notes)] : [];
+            return page.notes && String(page.notes).trim() ? [{ text: String(page.notes), color: "" }] : [];
         }
 
         function attachNoteDragHandle(handle, item, source) {
@@ -1858,7 +1922,8 @@ const themeBg = document.getElementById("themeBg");
             });
         }
 
-        function createNoteItem(text) {
+        function createNoteItem(noteInput) {
+            const note = normalizeNote(noteInput);
             const item = document.createElement("div");
             item.className = "doc-note-item";
             const handle = document.createElement("span");
@@ -1868,7 +1933,25 @@ const themeBg = document.getElementById("themeBg");
             const textarea = document.createElement("textarea");
             textarea.className = "doc-note-textarea";
             textarea.placeholder = "Write a note...";
-            textarea.value = text || "";
+            textarea.value = note.text || "";
+            const colorLabel = document.createElement("label");
+            colorLabel.className = "doc-note-color-wrap";
+            colorLabel.title = "Note color — saved in the database with the document";
+            const colorInput = document.createElement("input");
+            colorInput.type = "color";
+            colorInput.className = "doc-note-color";
+            colorInput.value = note.color || "#f59e0b";
+            colorInput.setAttribute("aria-label", "Note color");
+            const colorText = document.createElement("span");
+            colorText.textContent = "Color";
+            colorLabel.append(colorInput, colorText);
+            const applyPreview = () => {
+                const c = normalizeHexColor(colorInput.value);
+                textarea.style.background = c ? c + "1a" : "";
+                textarea.style.borderColor = c || "";
+            };
+            colorInput.addEventListener("input", applyPreview);
+            if (note.color) applyPreview();
             const actions = document.createElement("div");
             actions.className = "doc-note-actions";
             const upBtn = document.createElement("button");
@@ -1895,7 +1978,7 @@ const themeBg = document.getElementById("themeBg");
             delBtn.className = "doc-note-delete";
             delBtn.textContent = "Delete";
             delBtn.addEventListener("click", () => item.remove());
-            actions.append(upBtn, downBtn, delBtn);
+            actions.append(colorLabel, upBtn, downBtn, delBtn);
             attachNoteDragHandle(handle, item, "edit");
             item.append(handle, textarea, actions);
             return item;
@@ -1920,7 +2003,7 @@ const themeBg = document.getElementById("themeBg");
             else if (pending.positionType === "after") idx = (pending.afterIndex || 0) + 1 + already;
             else idx = list.length;
             idx = Math.max(0, Math.min(idx, list.length));
-            list.splice(idx, 0, pending.text);
+            list.splice(idx, 0, { text: String(pending.text || ""), color: normalizeHexColor(pending.color) });
             offsets[key] = already + 1;
         }
 
@@ -1944,7 +2027,8 @@ const themeBg = document.getElementById("themeBg");
             addOpt("top", "At top");
             if (entry) {
                 effectiveNotesForPage(entry).forEach((note, i) => {
-                    addOpt("after:" + i, "After note " + (i + 1) + ": " + (note.length > 28 ? note.slice(0, 28) + "…" : note));
+                    const noteText = note && note.text ? note.text : String(note || "");
+                    addOpt("after:" + i, "After note " + (i + 1) + ": " + (noteText.length > 28 ? noteText.slice(0, 28) + "…" : noteText));
                 });
             }
             addOpt("bottom", "At bottom");
@@ -2126,9 +2210,16 @@ const themeBg = document.getElementById("themeBg");
 
         function collectEditNotes() {
             if (!editNotesList) return [];
-            return Array.from(editNotesList.querySelectorAll(".doc-note-textarea"))
-                .map((ta) => ta.value.trim())
-                .filter(Boolean);
+            return Array.from(editNotesList.querySelectorAll(".doc-note-item"))
+                .map((item) => {
+                    const ta = item.querySelector(".doc-note-textarea");
+                    const colorInput = item.querySelector(".doc-note-color");
+                    return {
+                        text: ta ? ta.value.trim() : "",
+                        color: colorInput ? normalizeHexColor(colorInput.value) : ""
+                    };
+                })
+                .filter((n) => n.text !== "");
         }
 
         function enterEditMode() {
