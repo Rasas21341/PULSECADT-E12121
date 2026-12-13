@@ -1126,7 +1126,8 @@
         }
 
          @media (max-width: 480px) {
-             .topbar { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+             .topbar { flex-wrap: wrap; gap: 4px; padding: 6px 8px; max-width: calc(100vw - 16px); box-sizing: border-box; }
+             .pill { flex-wrap: wrap; justify-content: center; max-width: 100%; box-sizing: border-box; }
              .topbar .login-btn, .topbar .pro-btn, .topbar .features-btn { padding: 4px 8px; font-size: 11px; }
 
             .join-community-centered-btn {
@@ -2246,6 +2247,7 @@ enable-ga="false"
             <button type="button" class="login-btn" id="topbarLoginBtn">Login</button>
             <button type="button" class="login-btn" id="topbarTeamBtn" onclick="location.href='team.html'">Team</button>
             <button type="button" class="login-btn" id="topbarPricingBtn" onclick="document.getElementById('pricingOverlay').style.display='flex'">Pricing</button>
+            <a href="https://pulsecad.com/download" download="PulseCAD-Setup.exe" class="login-btn" id="topbarDownloadAppBtn" style="text-decoration:none;">Download App</a>
             <div class="tos-dropdown-wrap">
                 <button type="button" class="features-btn" id="topbarTosBtn">More</button>
                 <button type="button" class="features-btn" id="topbarAdventBtn" style="background:#2563eb;color:#ffffff;border-color:#1d4ed8;">Advent</button>
