@@ -2073,7 +2073,17 @@ const themeBg = document.getElementById("themeBg");
                 meta.textContent = (entry ? (entry.title || "Untitled") : "Unknown page") + " · " + pendingPositionLabel(p);
                 const textEl = document.createElement("div");
                 textEl.className = "doc-note-pending-text";
-                textEl.textContent = p.text;
+                const pendingColor = normalizeHexColor(p.color);
+                if (pendingColor) {
+                    const dot = document.createElement("span");
+                    dot.className = "doc-note-color-dot";
+                    dot.style.background = pendingColor;
+                    textEl.appendChild(dot);
+                    textEl.style.background = pendingColor + "1a";
+                    textEl.style.borderRadius = "6px";
+                    textEl.style.padding = "4px 6px";
+                }
+                textEl.appendChild(document.createTextNode(p.text));
                 const actions = document.createElement("div");
                 actions.className = "doc-note-actions";
                 const upBtn = document.createElement("button");
@@ -2131,7 +2141,7 @@ const themeBg = document.getElementById("themeBg");
                 afterIndex = Number(posVal.slice(6));
                 if (Number.isNaN(afterIndex)) afterIndex = null;
             }
-            pendingNotes.push({ pageId: noteTargetPage.value, positionType, afterIndex, text });
+            pendingNotes.push({ pageId: noteTargetPage.value, positionType, afterIndex, text, color: noteComposerColor ? normalizeHexColor(noteComposerColor.value) : "" });
             if (noteComposerText) {
                 noteComposerText.value = "";
                 noteComposerText.focus();
@@ -2186,12 +2196,14 @@ const themeBg = document.getElementById("themeBg");
                 }
                 const ta = draggedNoteItem.querySelector(".doc-note-textarea");
                 const text = ta ? ta.value.trim() : "";
+                const colorInput = draggedNoteItem.querySelector(".doc-note-color");
+                const color = colorInput ? normalizeHexColor(colorInput.value) : "";
                 draggedNoteItem.remove();
                 if (!text) {
                     showStatus("Empty note removed.", "error");
                     return true;
                 }
-                pendingNotes.push({ pageId: targetEntry.id, positionType: "bottom", afterIndex: null, text });
+                pendingNotes.push({ pageId: targetEntry.id, positionType: "bottom", afterIndex: null, text, color });
             } else if (draggedNoteSource === "pending") {
                 const idx = Number(draggedNoteItem.dataset.pendingIndex);
                 if (!pendingNotes[idx]) return false;
