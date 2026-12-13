@@ -5280,6 +5280,13 @@ async function addDocument(title, departments) {
                             }
                         }
 
+                        if (!canEditSettings) {
+                            ["membersBtn", "downloadAppBtn", "applicationsBtn", "rostersBtn", "rolesBtn", "departmentsBtn", "penalCodesBtn", "settingsBtn"].forEach((bid) => {
+                                const b = document.getElementById(bid);
+                                if (b) b.style.display = "none";
+                            });
+                        }
+
                         if (documentsBtn && documentsView) {
                             documentsBtn.addEventListener("click", (e) => {
                                 e.stopPropagation();
