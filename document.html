@@ -1791,7 +1791,7 @@ const themeBg = document.getElementById("themeBg");
                     anchorNode = caution;
                 });
             }
-            if (editBtn) editBtn.style.display = canEditDocuments ? "inline-block" : "none";
+            if (editBtn) editBtn.style.display = "inline-block";
             applyProtection();
             buildWatermark(getWatermarkText());
         }
@@ -2555,8 +2555,15 @@ function readThemeInputs() {
 
                 try {
                     const { data: { user } } = await localSupabase.auth.getUser();
-                    if (user) {
-                        const userEmail = user.email;
+                    let userEmail = (user && user.email) || "";
+                    let userId = (user && user.id) || null;
+                    if (!userEmail) {
+                        try {
+                            const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                            if (discordUser && discordUser.email) userEmail = discordUser.email;
+                        } catch (e) {}
+                    }
+                    if (userEmail || userId) {
 
                         let communityPro = false;
                         try {
@@ -2571,19 +2578,21 @@ function readThemeInputs() {
                             if (!isCreator && !isGod && data.community_id) {
                                 try {
                                     let roleAssignments = null;
-                                    const byId = await localSupabase
-                                        .from("member_roles")
-                                        .select("role_id")
-                                        .eq("community_id", data.community_id)
-                                        .eq("user_id", user.id);
-                                    roleAssignments = byId.data;
+                                    if (userId) {
+                                        const byId = await localSupabase
+                                            .from("member_roles")
+                                            .select("role_id")
+                                            .eq("community_id", data.community_id)
+                                            .eq("user_id", userId);
+                                        roleAssignments = byId.data;
+                                    }
                                     if ((!roleAssignments || roleAssignments.length === 0) && userEmail) {
                                         const { data: userRow } = await localSupabase
                                             .from("users")
                                             .select("id")
                                             .ilike("email", userEmail)
                                             .maybeSingle();
-                                        if (userRow && userRow.id && userRow.id !== user.id) {
+                                        if (userRow && userRow.id && userRow.id !== userId) {
                                             const byEmail = await localSupabase
                                                 .from("member_roles")
                                                 .select("role_id")
