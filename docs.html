@@ -256,14 +256,14 @@
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
                 <div class="message-bubble">
-                    <div class="message-content">Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Try asking about:
+                    <div class="message-content">Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Click a topic below, or type your question:
                         <ul class="message-list">
-                            <li>Who founded PulseCAD</li>
-                            <li>What PulseCAD is and its features</li>
-                            <li>Premium / Pro keys</li>
-                            <li>Support &amp; help</li>
-                            <li>Discord integration</li>
-                            <li>Joining or creating a community</li>
+                            <li><button type="button" class="topic-btn" data-question="Who founded PulseCAD?">Who founded PulseCAD</button></li>
+                            <li><button type="button" class="topic-btn" data-question="What is PulseCAD?">What PulseCAD is and its features</button></li>
+                            <li><button type="button" class="topic-btn" data-question="Tell me about Premium and Pro keys">Premium / Pro keys</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How do I get support and help?">Support &amp; help</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How does Discord integration work?">Discord integration</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How do I join or create a community?">Joining or creating a community</button></li>
                         </ul>
                     </div>
                     <div class="message-meta">PulseCAD Docs</div>
@@ -387,6 +387,13 @@
             const text = chatInput.value.trim();
             if (!text) return;
             handleUserQuestion(text);
+        });
+
+        document.querySelectorAll(".topic-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                if (chatSendBtn.disabled) return;
+                handleUserQuestion(btn.dataset.question || btn.textContent.trim());
+            });
         });
 
         chatInput.addEventListener("keydown", (e) => {
