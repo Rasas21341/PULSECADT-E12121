@@ -277,6 +277,30 @@
             return div.innerHTML;
         }
 
+        function appendFormattedText(container, text) {
+            let list = null;
+            text.split("\n").forEach((line) => {
+                const bullet = line.match(/^\s*[•*-]\s+(.*)$/);
+                if (bullet) {
+                    if (!list) {
+                        list = document.createElement("ul");
+                        list.className = "message-list";
+                        container.appendChild(list);
+                    }
+                    const item = document.createElement("li");
+                    item.textContent = bullet[1];
+                    list.appendChild(item);
+                } else {
+                    list = null;
+                    if (line.trim()) {
+                        const div = document.createElement("div");
+                        div.textContent = line;
+                        container.appendChild(div);
+                    }
+                }
+            });
+        }
+
         function addMessage(text, type, meta) {
             const msg = document.createElement("div");
             msg.className = "message " + type;
