@@ -2626,7 +2626,7 @@
                         const canEditSettings = isCreator || hasRostersPermission || isGod;
                         const canEditDocuments = isCreator || hasDocumentsPermission || isGod;
                         console.log("Access check:", { isCreator, hasRostersPermission, canEditSettings, currentEmail, creator_email: communityData?.creator_email });
-                        if (!communityData || !canEditSettings) {
+                        if (!communityData || !(canEditSettings || canEditDocuments)) {
                             contentEl.innerHTML = `<div class="empty">Access denied.</div>`;
                             return;
                         }
