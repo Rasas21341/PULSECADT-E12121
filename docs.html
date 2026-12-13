@@ -530,7 +530,7 @@ window.addEventListener('mouseup',function(){mouse.down=false;});
             if (q.includes("join") || q.includes("community")) {
                 return "To get started:\n• Create an account or log in with Discord\n• Create or join a community using a join code\n• Staff tools are available to users with Management or Support Team access";
             }
-            return "I'm not sure about that specific topic. Try asking about what PulseCAD is, who founded it, features, premium keys, support, Discord integration, or getting started.";
+            return "I'm not sure about that specific topic. Try asking about what PulseCAD is, who founded it, features, premium keys, support, Discord integration, getting started, or ask me to make a shooter game.";
         }
 
         function handleUserQuestion(text) {
@@ -542,7 +542,11 @@ window.addEventListener('mouseup',function(){mouse.down=false;});
             setTimeout(() => {
                 showTyping(false);
                 chatSendBtn.disabled = false;
-                addMessage(answerQuestion(text), "bot", "PulseCAD Docs");
+                if (isShooterGameRequest(text)) {
+                    addMessage("Done! I made you a playable shooter game in a single HTML file. Download it below, then open it in any browser — no sign-in needed:\n• Move: WASD or arrow keys\n• Aim: mouse\n• Shoot: hold click or Space\n• Restart: R", "bot", "PulseCAD Docs", createShooterDownloadButton());
+                } else {
+                    addMessage(answerQuestion(text), "bot", "PulseCAD Docs");
+                }
             }, 800);
         }
 
