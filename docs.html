@@ -112,21 +112,34 @@
         }
 
         .message-list {
-            margin: 6px 0 2px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            list-style: disc;
+            margin: 6px 0 2px 4px;
+            padding-left: 18px;
+            list-style: none;
         }
 
         .message-list li {
+            position: relative;
+            margin-bottom: 4px;
             padding-left: 2px;
+        }
+
+        .message-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-list li::before {
+            content: "\2022";
+            position: absolute;
+            left: -14px;
+            color: #3b82f6;
+            font-weight: 700;
         }
 
         .message-list li::marker {
             color: #3b82f6;
         }
 
+        .message.user .message-list li::before,
         .message.user .message-list li::marker {
             color: #ffffff;
         }
