@@ -308,7 +308,7 @@
             bubble.className = "message-bubble";
             const content = document.createElement("div");
             content.className = "message-content";
-            content.textContent = text;
+            appendFormattedText(content, text);
             bubble.appendChild(content);
             if (meta) {
                 const m = document.createElement("div");
