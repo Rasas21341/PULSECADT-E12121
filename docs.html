@@ -111,6 +111,26 @@
             white-space: pre-wrap;
         }
 
+        .message-list {
+            margin: 6px 0 2px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            list-style: disc;
+        }
+
+        .message-list li {
+            padding-left: 2px;
+        }
+
+        .message-list li::marker {
+            color: #3b82f6;
+        }
+
+        .message.user .message-list li::marker {
+            color: #ffffff;
+        }
+
         .message-meta {
             font-size: 11px;
             opacity: 0.6;
