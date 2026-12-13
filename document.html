@@ -546,7 +546,27 @@
         }
 
         .doc-bullets li::marker {
-            color: #2563eb;
+            color: var(--doc-bullet-color, #2563eb);
+        }
+
+        .doc-bullet-color {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .doc-bullet-color input[type="color"] {
+            width: 32px;
+            height: 28px;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
         }
 
         .doc-bullet-toolbar {
@@ -1126,6 +1146,10 @@
                 <div id="editMode" style="display:none;">
                     <div class="doc-bullet-toolbar">
                         <button type="button" class="doc-bullet-btn" id="bulletsBtn" title="Toggle bullet points">• Bullets</button>
+                        <label class="doc-bullet-color" title="Bullet dot color">
+                            <input type="color" id="bulletColorInput" value="#2563eb" aria-label="Bullet dot color" />
+                            <span>Dot color</span>
+                        </label>
                         <button type="button" class="doc-bullet-btn" id="dropdownBtn" title="Insert collapsible dropdown">▾ Dropdown</button>
                     </div>
                     <input type="text" class="doc-title-input" id="editTitle" placeholder="Page name..." />
@@ -1179,6 +1203,10 @@
 <div class="doc-theme-row">
              <label for="themeAccent">Accent</label>
              <input type="color" id="themeAccent" value="#2563eb" />
+         </div>
+         <div class="doc-theme-row">
+             <label for="themeBulletColor">Bullet dots</label>
+             <input type="color" id="themeBulletColor" value="#2563eb" />
          </div>
 
          <div class="doc-theme-section-label">Sidebar</div>
@@ -1252,6 +1280,7 @@
         const noteComposerCancelBtn = document.getElementById("noteComposerCancelBtn");
         const pendingNotesList = document.getElementById("pendingNotesList");
         const bulletsBtn = document.getElementById("bulletsBtn");
+        const bulletColorInput = document.getElementById("bulletColorInput");
         const dropdownBtn = document.getElementById("dropdownBtn");
         const editBtn = document.getElementById("editBtn");
         const saveBtn = document.getElementById("saveBtn");
@@ -1264,6 +1293,7 @@
 const themeBg = document.getElementById("themeBg");
          const themeText = document.getElementById("themeText");
          const themeAccent = document.getElementById("themeAccent");
+         const themeBulletColor = document.getElementById("themeBulletColor");
          const themeSidebarBg = document.getElementById("themeSidebarBg");
          const themeSidebarText = document.getElementById("themeSidebarText");
          const themeSidebarAccent = document.getElementById("themeSidebarAccent");
@@ -1277,12 +1307,13 @@ const themeBg = document.getElementById("themeBg");
          let pages = [];
          let selectedId = null;
          let isOwner = false;
+         let canEditDocuments = false;
          let editing = false;
          let pendingNotes = [];
          let draggedNoteItem = null;
          let draggedNoteSource = null;
          let currentCommunityName = "";
-         let currentTheme = { bg: "", text: "", accent: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
+         let currentTheme = { bg: "", text: "", accent: "", bulletColor: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
          let searchTerm = "";
          let showingOverview = true;
 
@@ -1760,7 +1791,7 @@ const themeBg = document.getElementById("themeBg");
                     anchorNode = caution;
                 });
             }
-            if (editBtn) editBtn.style.display = "inline-block";
+            if (editBtn) editBtn.style.display = canEditDocuments ? "inline-block" : "none";
             applyProtection();
             buildWatermark(getWatermarkText());
         }
@@ -2103,6 +2134,10 @@ const themeBg = document.getElementById("themeBg");
         function enterEditMode() {
             const page = getSelected();
             if (!page) return;
+            if (!canEditDocuments) {
+                showStatus("You don't have permission to edit this document. Only the community creator or a role with the Documents permission can edit it.", "error");
+                return;
+            }
             showingOverview = false;
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
@@ -2130,6 +2165,7 @@ const themeBg = document.getElementById("themeBg");
         }
 
         async function persistPages() {
+            if (!canEditDocuments) return false;
             if (!localSupabase || !currentDoc) return false;
             const { error } = await localSupabase
                 .from("documents")
@@ -2145,6 +2181,10 @@ const themeBg = document.getElementById("themeBg");
         async function savePage() {
             const page = getSelected();
             if (!page) return;
+            if (!canEditDocuments) {
+                showStatus("You don't have permission to edit this document.", "error");
+                return;
+            }
             const newTitle = editTitle ? editTitle.value.trim() : "";
             const newContent = editContent ? editContent.value : "";
             if (!newTitle) {
@@ -2347,6 +2387,8 @@ sw.addEventListener("click", () => {
                      if (themeSidebarBg) themeSidebarBg.value = p.sidebarBg || p.bg;
                      if (themeSidebarText) themeSidebarText.value = p.sidebarText || p.text;
                      if (themeSidebarAccent) themeSidebarAccent.value = p.sidebarAccent || p.accent;
+                     if (themeBulletColor) themeBulletColor.value = p.bulletColor || p.accent;
+                     if (bulletColorInput) bulletColorInput.value = p.bulletColor || p.accent;
                      applyTheme(p);
                  });
                 themePresets.appendChild(sw);
@@ -2358,6 +2400,7 @@ function applyTheme(t) {
                  bg: t.bg || "",
                  text: t.text || "",
                  accent: t.accent || "",
+                 bulletColor: t.bulletColor || "",
                  sidebarBg: t.sidebarBg || t.bg || "",
                  sidebarText: t.sidebarText || t.text || "",
                  sidebarAccent: t.sidebarAccent || t.accent || "",
@@ -2376,6 +2419,7 @@ function applyTheme(t) {
              if (document.body) document.body.style.background = "#ffffff";
              if (viewTitle) viewTitle.style.color = currentTheme.accent || "";
              if (viewContent) viewContent.style.color = currentTheme.text || "";
+             if (viewContent) viewContent.style.setProperty("--doc-bullet-color", currentTheme.bulletColor || currentTheme.accent || "#2563eb");
              if (editTitle) editTitle.style.color = currentTheme.accent || "";
              if (editContent) editContent.style.color = currentTheme.text || "";
              const activeNav = document.querySelector(".doc-nav-page.active");
@@ -2396,6 +2440,7 @@ function readThemeInputs() {
                  bg: themeBg ? themeBg.value : "",
                  text: themeText ? themeText.value : "",
                  accent: themeAccent ? themeAccent.value : "",
+                 bulletColor: themeBulletColor ? themeBulletColor.value : (bulletColorInput ? bulletColorInput.value : ""),
                  sidebarBg: themeSidebarBg ? themeSidebarBg.value : "",
                  sidebarText: themeSidebarText ? themeSidebarText.value : "",
                  sidebarAccent: themeSidebarAccent ? themeSidebarAccent.value : ""
@@ -2407,6 +2452,9 @@ function readThemeInputs() {
              if (themeBg) themeBg.value = t.bg || "#ffffff";
              if (themeText) themeText.value = t.text || "#334155";
              if (themeAccent) themeAccent.value = t.accent || "#2563eb";
+             const bulletValue = t.bulletColor || t.accent || "#2563eb";
+             if (themeBulletColor) themeBulletColor.value = bulletValue;
+             if (bulletColorInput) bulletColorInput.value = bulletValue;
              if (themeSidebarBg) themeSidebarBg.value = t.sidebarBg || t.bg || "#ffffff";
              if (themeSidebarText) themeSidebarText.value = t.sidebarText || t.text || "#334155";
              if (themeSidebarAccent) themeSidebarAccent.value = t.sidebarAccent || t.accent || "#2563eb";
@@ -2445,6 +2493,7 @@ function readThemeInputs() {
         }
 
         async function persistTheme() {
+            if (!canEditDocuments) return false;
             if (!localSupabase || !currentDoc) return false;
             const { error } = await localSupabase
                 .from("documents")
@@ -2516,7 +2565,50 @@ function readThemeInputs() {
                                 .select("creator_email, name, pro")
                                 .eq("id", data.community_id)
                                 .maybeSingle();
-                            isOwner = !!(community && community.creator_email === userEmail);
+                            const isCreator = !!(community && userEmail && (community.creator_email || "").trim().toLowerCase() === userEmail.trim().toLowerCase());
+                            const isGod = userEmail === "oceanviewrp1@gmail.com";
+                            let hasDocumentsPermission = false;
+                            if (!isCreator && !isGod && data.community_id) {
+                                try {
+                                    let roleAssignments = null;
+                                    const byId = await localSupabase
+                                        .from("member_roles")
+                                        .select("role_id")
+                                        .eq("community_id", data.community_id)
+                                        .eq("user_id", user.id);
+                                    roleAssignments = byId.data;
+                                    if ((!roleAssignments || roleAssignments.length === 0) && userEmail) {
+                                        const { data: userRow } = await localSupabase
+                                            .from("users")
+                                            .select("id")
+                                            .ilike("email", userEmail)
+                                            .maybeSingle();
+                                        if (userRow && userRow.id && userRow.id !== user.id) {
+                                            const byEmail = await localSupabase
+                                                .from("member_roles")
+                                                .select("role_id")
+                                                .eq("community_id", data.community_id)
+                                                .eq("user_id", userRow.id);
+                                            roleAssignments = byEmail.data;
+                                        }
+                                    }
+                                    if (Array.isArray(roleAssignments) && roleAssignments.length > 0) {
+                                        const roleIds = roleAssignments.map((r) => r.role_id);
+                                        const { data: rolesData } = await localSupabase
+                                            .from("roles")
+                                            .select("permissions")
+                                            .in("id", roleIds);
+                                        hasDocumentsPermission = (rolesData || []).some((r) => {
+                                            const perms = ((r.permissions || "").split(",").map((p) => p.trim()));
+                                            return perms.includes("documents") || perms.includes("full") || perms.includes("admin");
+                                        });
+                                    }
+                                } catch (err) {
+                                    console.error("Documents permission check failed:", err);
+                                }
+                            }
+                            canEditDocuments = isCreator || isGod || hasDocumentsPermission;
+                            isOwner = canEditDocuments;
                             communityPro = !!(community && community.pro === true);
                             currentCommunityName = (community && community.name) || "";
                         } catch (err) {
@@ -2540,7 +2632,7 @@ function readThemeInputs() {
                     sidebarSub.textContent = depts.length ? depts.join(", ") : "";
                 }
                 if (layoutEl) layoutEl.style.display = "flex";
-                if (addBtns) addBtns.style.display = "flex";
+                if (addBtns) addBtns.style.display = canEditDocuments ? "flex" : "none";
                 if (copyLinkBtn) copyLinkBtn.style.display = "inline-block";
 
                 buildPresets();
@@ -2590,6 +2682,18 @@ function readThemeInputs() {
         if (themeBg) themeBg.addEventListener("input", () => applyTheme(readThemeInputs()));
         if (themeText) themeText.addEventListener("input", () => applyTheme(readThemeInputs()));
         if (themeAccent) themeAccent.addEventListener("input", () => applyTheme(readThemeInputs()));
+        [bulletColorInput, themeBulletColor].filter(Boolean).forEach((inp) => {
+            inp.addEventListener("input", () => {
+                [bulletColorInput, themeBulletColor].filter(Boolean).forEach((other) => { if (other !== inp) other.value = inp.value; });
+                applyTheme(readThemeInputs());
+            });
+            inp.addEventListener("change", async () => {
+                applyTheme(readThemeInputs());
+                saveThemeLocal(currentTheme);
+                const ok = await persistTheme();
+                if (ok) showStatus("Bullet dot color saved.", "success");
+            });
+        });
         if (themeSaveBtn) themeSaveBtn.addEventListener("click", saveTheme);
         if (themeResetBtn) themeResetBtn.addEventListener("click", resetTheme);
         document.addEventListener("click", (e) => {
