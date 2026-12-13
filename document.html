@@ -536,12 +536,17 @@
         .doc-bullets {
             margin: 8px 0 0 0;
             padding-left: 20px;
+            list-style: disc;
         }
 
         .doc-bullets li {
             margin-bottom: 6px;
             color: #334155;
             line-height: 1.6;
+        }
+
+        .doc-bullets li::marker {
+            color: #2563eb;
         }
 
         .doc-bullet-toolbar {
@@ -2165,33 +2170,76 @@ const themeBg = document.getElementById("themeBg");
             }
         }
 
+        function getCursorLineRange(ta) {
+            const val = ta.value || "";
+            const start = ta.selectionStart == null ? 0 : ta.selectionStart;
+            const end = ta.selectionEnd == null ? start : ta.selectionEnd;
+            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+            const blockEnd = end > start ? Math.max(start, end - 1) : start;
+            let lineEnd = val.indexOf("\n", blockEnd);
+            if (lineEnd === -1) lineEnd = val.length;
+            return { val, start, end, lineStart, lineEnd };
+        }
+
+        function updateBulletsBtnState() {
+            if (!bulletsBtn || !editContent) return;
+            const range = getCursorLineRange(editContent);
+            const line = range.val.slice(range.lineStart, range.lineEnd);
+            bulletsBtn.classList.toggle("active", /^\s*[•-](\s|$)/.test(line));
+        }
+
         function toggleBullets() {
             const ta = editContent;
             if (!ta) return;
-            const val = ta.value;
-            const start = ta.selectionStart;
-            const end = ta.selectionEnd;
-            const before = val.slice(0, start);
-            const after = val.slice(end);
-            const sel = val.slice(start, end);
-
-            const lines = sel.split("\n");
-            const hasBullets = lines.every((l) => l.trim() === "" || /^\s*•\s/.test(l) || /^\s*-\s/.test(l));
+            const range = getCursorLineRange(ta);
+            const block = range.val.slice(range.lineStart, range.lineEnd);
+            const lines = block.split("\n");
+            const nonEmpty = lines.filter((l) => l.trim() !== "");
+            const hasBullets = nonEmpty.length > 0 && nonEmpty.every((l) => /^\s*[•-](\s|$)/.test(l));
 
             const toggled = lines.map((l) => {
-                const trimmed = l.trim();
-                if (trimmed === "") return l;
-                if (hasBullets) {
-                    return l.replace(/^\s*(•|-)\s*/, "");
+                if (l.trim() === "") {
+                    return lines.length === 1 && !hasBullets ? "• " : l;
                 }
-                return "• " + l;
+                if (hasBullets) {
+                    return l.replace(/^\s*[•-]\s*/, "");
+                }
+                return "• " + l.replace(/^\s*[•-]\s*/, "");
             });
 
-            const newVal = before + toggled.join("\n") + after;
-            ta.value = newVal;
+            ta.value = range.val.slice(0, range.lineStart) + toggled.join("\n") + range.val.slice(range.lineEnd);
             ta.focus();
-            const newStart = start + toggled[0].length - lines[0].length;
-            ta.setSelectionRange(newStart, newStart + (toggled.join("\n").length - sel.length));
+            const cursor = lines.length === 1 && block.trim() === ""
+                ? range.lineStart + 2
+                : range.lineStart + toggled.join("\n").length;
+            ta.setSelectionRange(cursor, cursor);
+            updateBulletsBtnState();
+        }
+
+        function handleBulletEnter(event) {
+            if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+            const ta = editContent;
+            if (!ta || ta.selectionStart == null) return;
+            const pos = ta.selectionStart;
+            const val = ta.value || "";
+            const lineStart = val.lastIndexOf("\n", pos - 1) + 1;
+            let lineEnd = val.indexOf("\n", pos);
+            if (lineEnd === -1) lineEnd = val.length;
+            const line = val.slice(lineStart, lineEnd);
+            const match = line.match(/^(\s*)[•-]\s*(.*)$/);
+            if (!match) return;
+            const indent = match[1] || "";
+            event.preventDefault();
+            if (!match[2].trim()) {
+                ta.value = val.slice(0, lineStart) + indent + "\n" + val.slice(lineEnd);
+                const cursor = lineStart + indent.length + 1;
+                ta.setSelectionRange(cursor, cursor);
+            } else {
+                ta.value = val.slice(0, pos) + "\n" + indent + "• " + val.slice(ta.selectionEnd == null ? pos : ta.selectionEnd);
+                const cursor = pos + 1 + indent.length + 2;
+                ta.setSelectionRange(cursor, cursor);
+            }
+            updateBulletsBtnState();
         }
 
         function toggleDropdown() {
@@ -2510,6 +2558,12 @@ function readThemeInputs() {
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
+        if (editContent) {
+            editContent.addEventListener("keydown", handleBulletEnter);
+            editContent.addEventListener("keyup", updateBulletsBtnState);
+            editContent.addEventListener("click", updateBulletsBtnState);
+            editContent.addEventListener("focus", updateBulletsBtnState);
+        }
         if (dropdownBtn) dropdownBtn.addEventListener("click", toggleDropdown);
         if (addNoteBtn) addNoteBtn.addEventListener("click", toggleNoteComposer);
         if (noteComposerAddBtn) noteComposerAddBtn.addEventListener("click", queuePendingNote);
