@@ -4425,7 +4425,7 @@ async function saveRoleOrder() {
                             }
                         }
 
-async function createRole(name) {
+async function createRole(name, permissions) {
                             if (!localSupabase) {
                                 alert("Database unavailable.");
                                 return;
@@ -4446,7 +4446,7 @@ async function createRole(name) {
                                     .insert([{
                                         community_id: id,
                                         name: name,
-                                        permissions: "",
+                                        permissions: permissions || "",
                                         linked_discord_role_id: null,
                                         display_order: nextOrder + 1,
                                         created_at: new Date().toISOString()
@@ -4455,10 +4455,10 @@ async function createRole(name) {
                                     // Column may not exist yet; retry without it
                                     const { error: error2 } = await localSupabase
                                         .from("roles")
-                                        .insert([{
+                                            .insert([{
                                             community_id: id,
                                             name: name,
-                                            permissions: "",
+                                            permissions: permissions || "",
                                             display_order: nextOrder + 1,
                                             created_at: new Date().toISOString()
                                         }]);
@@ -4478,7 +4478,8 @@ if (openAddRoleBtn) {
                             openAddRoleBtn.addEventListener("click", () => {
                                 const roleName = prompt("Enter role name:");
                                 if (!roleName || !roleName.trim()) return;
-                                createRole(roleName.trim());
+                                const giveDocumentsAccess = confirm("Give this role access to create & edit Documents in the community dashboard?\n\nOK = Yes, give Documents access\nCancel = No permissions (you can change this later in Edit Role)");
+                                createRole(roleName.trim(), giveDocumentsAccess ? "documents" : "");
                             });
                         }
 
