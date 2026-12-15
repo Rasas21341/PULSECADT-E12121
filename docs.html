@@ -111,6 +111,78 @@
             white-space: pre-wrap;
         }
 
+        .message-list {
+            margin: 6px 0 2px 4px;
+            padding-left: 18px;
+            list-style: none;
+        }
+
+        .message-list li {
+            position: relative;
+            margin-bottom: 4px;
+            padding-left: 2px;
+        }
+
+        .message-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-list li::before {
+            content: "\2022";
+            position: absolute;
+            left: -14px;
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        .message-list li::marker {
+            color: #3b82f6;
+        }
+
+        .message.user .message-list li::before,
+        .message.user .message-list li::marker {
+            color: #ffffff;
+        }
+
+        .topic-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: #60a5fa;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .topic-btn:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+
+        .topic-btn:active {
+            color: #bfdbfe;
+        }
+
+        .game-download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        .game-download-btn:hover {
+            background: #15803d;
+        }
+
         .message-meta {
             font-size: 11px;
             opacity: 0.6;
@@ -210,14 +282,24 @@
         <div class="chat-header">
             <div>
                 <h2>PulseCAD Documentation</h2>
-                <p>Ask anything about PulseCAD</p>
+                <p>Ask anything about PulseCAD, or ask me to make a shooter game. No sign-in needed.</p>
             </div>
             <button type="button" class="close-btn" id="closeDocsBtn">Close</button>
         </div>
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
                 <div class="message-bubble">
-                    <div class="message-content">Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Type your question below.</div>
+                    <div class="message-content">Welcome to PulseCAD documentation. I can help you learn about PulseCAD, who founded it, and how it works. Click a topic below, or type your question:
+                        <ul class="message-list">
+                            <li><button type="button" class="topic-btn" data-question="Who founded PulseCAD?">Who founded PulseCAD</button></li>
+                            <li><button type="button" class="topic-btn" data-question="What is PulseCAD?">What PulseCAD is and its features</button></li>
+                            <li><button type="button" class="topic-btn" data-question="Tell me about Premium and Pro keys">Premium / Pro keys</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How do I get support and help?">Support &amp; help</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How does Discord integration work?">Discord integration</button></li>
+                            <li><button type="button" class="topic-btn" data-question="How do I join or create a community?">Joining or creating a community</button></li>
+                            <li><button type="button" class="topic-btn" data-question="Make a shooter game in an HTML file I can download">Make me a shooter game (downloadable HTML file)</button></li>
+                        </ul>
+                    </div>
                     <div class="message-meta">PulseCAD Docs</div>
                 </div>
             </div>
@@ -248,15 +330,40 @@
             return div.innerHTML;
         }
 
-        function addMessage(text, type, meta) {
+        function appendFormattedText(container, text) {
+            let list = null;
+            text.split("\n").forEach((line) => {
+                const bullet = line.match(/^\s*[•*-]\s+(.*)$/);
+                if (bullet) {
+                    if (!list) {
+                        list = document.createElement("ul");
+                        list.className = "message-list";
+                        container.appendChild(list);
+                    }
+                    const item = document.createElement("li");
+                    item.textContent = bullet[1];
+                    list.appendChild(item);
+                } else {
+                    list = null;
+                    if (line.trim()) {
+                        const div = document.createElement("div");
+                        div.textContent = line;
+                        container.appendChild(div);
+                    }
+                }
+            });
+        }
+
+        function addMessage(text, type, meta, extra) {
             const msg = document.createElement("div");
             msg.className = "message " + type;
             const bubble = document.createElement("div");
             bubble.className = "message-bubble";
             const content = document.createElement("div");
             content.className = "message-content";
-            content.textContent = text;
+            appendFormattedText(content, text);
             bubble.appendChild(content);
+            if (extra) bubble.appendChild(extra);
             if (meta) {
                 const m = document.createElement("div");
                 m.className = "message-meta";
@@ -274,6 +381,134 @@
             else typingIndicator.classList.remove("show");
         }
 
+        function isShooterGameRequest(text) {
+            const q = (text || "").toLowerCase();
+            return q.includes("shooter") || (q.includes("game") && (q.includes("make") || q.includes("create") || q.includes("build") || q.includes("download") || q.includes("html")));
+        }
+
+        function buildShooterGameHtml() {
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseCAD Shooter Game</title>
+<style>
+body{margin:0;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+h1{font-size:22px;margin:16px 0 4px}
+p{color:#94a3b8;margin:4px 0 12px;font-size:14px;text-align:center;padding:0 12px}
+canvas{background:#111827;border:1px solid #334155;border-radius:12px;max-width:95vw;height:auto}
+</style>
+</head>
+<body>
+<h1>PulseCAD Shooter</h1>
+<p>WASD / Arrow keys to move &middot; Mouse to aim &middot; Hold Click or Space to shoot &middot; R to restart</p>
+<canvas id="game" width="800" height="500"></canvas>
+<script>
+(function(){
+var canvas=document.getElementById('game');
+var ctx=canvas.getContext('2d');
+var W=canvas.width,H=canvas.height;
+var keys={},mouse={x:W/2,y:100,down:false};
+var player,bullets,enemies,score,lives,state,spawnTimer,lastTime,lastShot;
+function reset(){player={x:W/2,y:H/2,r:14,speed:4};bullets=[];enemies=[];score=0;lives=3;state='playing';spawnTimer=0;lastShot=0;}
+reset();
+function spawnEnemy(){
+var side=Math.floor(Math.random()*4),x,y;
+if(side===0){x=Math.random()*W;y=-24;}else if(side===1){x=W+24;y=Math.random()*H;}else if(side===2){x=Math.random()*W;y=H+24;}else{x=-24;y=Math.random()*H;}
+enemies.push({x:x,y:y,r:13+Math.random()*8,speed:1+Math.random()*1.4+(score/250),hp:2});
+}
+function shoot(now){
+if(now-lastShot<150)return;lastShot=now;
+var dx=mouse.x-player.x,dy=mouse.y-player.y,d=Math.hypot(dx,dy)||1;
+bullets.push({x:player.x,y:player.y,vx:dx/d*9,vy:dy/d*9,r:4});
+}
+function update(now){
+var vx=0,vy=0;
+if(keys['a']||keys['arrowleft'])vx-=1;
+if(keys['d']||keys['arrowright'])vx+=1;
+if(keys['w']||keys['arrowup'])vy-=1;
+if(keys['s']||keys['arrowdown'])vy+=1;
+if(vx||vy){var d=Math.hypot(vx,vy)||1;player.x+=vx/d*player.speed;player.y+=vy/d*player.speed;}
+player.x=Math.max(player.r,Math.min(W-player.r,player.x));
+player.y=Math.max(player.r,Math.min(H-player.r,player.y));
+if(mouse.down||keys[' '])shoot(now);
+spawnTimer-=16;
+if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(350,1100-score*2);}
+var i,j;
+for(i=bullets.length-1;i>=0;i--){bullets[i].x+=bullets[i].vx;bullets[i].y+=bullets[i].vy;if(bullets[i].x<-10||bullets[i].x>W+10||bullets[i].y<-10||bullets[i].y>H+10)bullets.splice(i,1);}
+for(i=enemies.length-1;i>=0;i--){
+var e=enemies[i],dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
+e.x+=dx/d*e.speed;e.y+=dy/d*e.speed;
+var hitPlayer=Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r;
+if(hitPlayer){enemies.splice(i,1);lives--;if(lives<=0){state='over';}continue;}
+for(j=bullets.length-1;j>=0;j--){
+if(Math.hypot(bullets[j].x-e.x,bullets[j].y-e.y)<e.r+bullets[j].r){
+bullets.splice(j,1);e.hp--;
+if(e.hp<=0){enemies.splice(i,1);score+=10;}
+break;
+}
+}
+}
+}
+function draw(){
+ctx.fillStyle='#111827';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+for(var gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+for(var gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+ctx.fillStyle='#facc15';
+bullets.forEach(function(b){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();});
+enemies.forEach(function(e){ctx.fillStyle='#ef4444';ctx.fillRect(e.x-e.r,e.y-e.r,e.r*2,e.r*2);ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(e.x,e.y,4,0,Math.PI*2);ctx.fill();});
+ctx.strokeStyle='#60a5fa';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();
+ctx.fillStyle='#3b82f6';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#dbeafe';ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='left';
+ctx.fillText('Score: '+score,14,24);
+ctx.fillText('Lives: '+Math.max(0,lives),14,46);
+if(state==='over'){
+ctx.fillStyle='rgba(2,6,23,0.75)';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.font='bold 36px system-ui,sans-serif';
+ctx.fillText('Game Over',W/2,H/2-10);
+ctx.font='18px system-ui,sans-serif';ctx.fillText('Final score: '+score+' — press R to play again',W/2,H/2+24);
+}
+}
+function frame(t){
+requestAnimationFrame(frame);
+if(state==='playing')update(t);
+draw();
+}
+requestAnimationFrame(frame);
+window.addEventListener('keydown',function(e){
+var k=e.key.toLowerCase();keys[k]=true;
+if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
+if(k==='r')reset();
+});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+function setMouse(e){
+var r=canvas.getBoundingClientRect();
+mouse.x=(e.clientX-r.left)*(W/r.width);
+mouse.y=(e.clientY-r.top)*(H/r.height);
+}
+canvas.addEventListener('mousemove',setMouse);
+canvas.addEventListener('mousedown',function(e){setMouse(e);mouse.down=true;});
+window.addEventListener('mouseup',function(){mouse.down=false;});
+})();
+<\/script>
+</body>
+</html>`;
+        }
+
+        function createShooterDownloadButton() {
+            const blob = new Blob([buildShooterGameHtml()], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.className = "game-download-btn";
+            link.textContent = "Download shooter-game.html";
+            link.href = url;
+            link.download = "shooter-game.html";
+            link.addEventListener("click", () => setTimeout(() => URL.revokeObjectURL(url), 4000));
+            return link;
+        }
+
         function answerQuestion(question) {
             const q = question.toLowerCase().trim();
 
@@ -281,21 +516,21 @@
                 return "PulseCAD was founded by the developer behind oceanviewrp1@gmail.com (PulseCAD Management). It began as a tool for roleplay communities to manage dispatch and operations, and evolved into the full platform it is today.";
             }
             if (q.includes("what is") || q.includes("what's") || q.includes("overview")) {
-                return "PulseCAD is a community management and dispatch platform for roleplay communities. It includes tools for managing communities, panels, support tickets, premium features, wallets, and Discord integration.";
+                return "PulseCAD is a community management and dispatch platform for roleplay communities. It includes:\n• Community and panel management\n• Dispatch tools\n• Support tickets\n• Premium features and wallets\n• Discord integration";
             }
             if (q.includes("premium") || q.includes("key") || q.includes("pro")) {
-                return "PulseCAD Pro unlocks premium features including priority support, an exclusive badge, early access, and custom community branding. Premium keys are redeemed in the app and provided by staff members.";
+                return "PulseCAD Pro unlocks:\n• Priority support tickets\n• Exclusive Pro badge on your profile\n• Early access to new features\n• Custom community branding\nPremium keys are redeemed in the app and provided by staff members.";
             }
             if (q.includes("support") || q.includes("help") || q.includes("contact")) {
-                return "Use the Support Ticket system in the app to submit a request. You can also view the Terms of Service from the More menu, or contact a staff member directly for urgent matters.";
+                return "You can get support by:\n• Using the Support Ticket system in the app\n• Viewing the Terms of Service from the More menu\n• Contacting a staff member directly for urgent matters";
             }
             if (q.includes("discord")) {
-                return "PulseCAD integrates with Discord for login and community management. You can log in with Discord, link communities to Discord servers, and invite bots during community creation.";
+                return "PulseCAD integrates with Discord:\n• Log in with Discord\n• Link communities to Discord servers\n• Invite bots during community creation";
             }
             if (q.includes("join") || q.includes("community")) {
-                return "Create an account or log in with Discord, then create or join communities using a join code. Staff tools are available to users with Management or Support Team access.";
+                return "To get started:\n• Create an account or log in with Discord\n• Create or join a community using a join code\n• Staff tools are available to users with Management or Support Team access";
             }
-            return "I'm not sure about that specific topic. Try asking about what PulseCAD is, who founded it, features, premium keys, support, Discord integration, or getting started.";
+            return "I'm not sure about that specific topic. Try asking about what PulseCAD is, who founded it, features, premium keys, support, Discord integration, getting started, or ask me to make a shooter game.";
         }
 
         function handleUserQuestion(text) {
@@ -307,7 +542,11 @@
             setTimeout(() => {
                 showTyping(false);
                 chatSendBtn.disabled = false;
-                addMessage(answerQuestion(text), "bot", "PulseCAD Docs");
+                if (isShooterGameRequest(text)) {
+                    addMessage("Done! I made you a playable shooter game in a single HTML file. Download it below, then open it in any browser — no sign-in needed:\n• Move: WASD or arrow keys\n• Aim: mouse\n• Shoot: hold click or Space\n• Restart: R", "bot", "PulseCAD Docs", createShooterDownloadButton());
+                } else {
+                    addMessage(answerQuestion(text), "bot", "PulseCAD Docs");
+                }
             }, 800);
         }
 
@@ -315,6 +554,13 @@
             const text = chatInput.value.trim();
             if (!text) return;
             handleUserQuestion(text);
+        });
+
+        document.querySelectorAll(".topic-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                if (chatSendBtn.disabled) return;
+                handleUserQuestion(btn.dataset.question || btn.textContent.trim());
+            });
         });
 
         chatInput.addEventListener("keydown", (e) => {

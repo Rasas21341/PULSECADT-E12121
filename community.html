@@ -1671,6 +1671,104 @@
             color: #991b1b;
         }
 
+        @media (max-width: 800px) {
+            .dashboard-top-right {
+                top: 0;
+                left: 0;
+                width: 72px;
+                height: 100dvh;
+                padding: 10px 8px;
+                box-sizing: border-box;
+                overflow-y: auto;
+                background: #ffffff;
+                border-right: 1px solid #e2e8f0;
+            }
+
+            .dashboard-top-right-badge,
+            .dashboard-top-right .server-admin-badge {
+                display: none;
+            }
+
+            .dashboard-top-right button {
+                justify-content: center;
+                padding: 10px 6px;
+                font-size: 0;
+            }
+
+            .dashboard-top-right button svg {
+                flex: 0 0 auto;
+            }
+
+            #documentsView.documents-view {
+                left: 76px;
+                right: 0;
+                width: auto;
+                max-width: none;
+                padding: 14px 12px;
+                box-sizing: border-box;
+            }
+
+            #documentsView .members-view-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            #documentsView .members-view-title {
+                min-width: 0;
+                font-size: 20px;
+            }
+
+            #documentsView #openAddDocumentBtn {
+                width: 100%;
+                justify-content: center;
+                padding: 10px 12px;
+            }
+
+            #documentsView .view-body {
+                min-height: 0;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-top: 10px;
+            }
+
+            #documentsList {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            #documentsView .request-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                background: #ffffff;
+            }
+
+            #documentsView .request-item > div:first-child {
+                min-width: 0;
+                overflow-wrap: anywhere;
+                font-size: 14px;
+                line-height: 1.35;
+            }
+
+            #documentsView .request-item > div:last-child {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            #documentsView .request-item button {
+                width: auto;
+                min-height: 34px;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
+
         .roles-save-bar {
             display: none;
             align-items: center;
@@ -2278,6 +2376,12 @@
                 </label>
             </div>
             <div class="field">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px; font-weight:600; color:#334155;">
+                    <input type="checkbox" id="editRoleDocumentsPermission" style="cursor:pointer;" />
+                    <span>Documents (create &amp; edit documents)</span>
+                </label>
+            </div>
+            <div class="field">
                 <label for="editRoleDiscordRole">Linked Discord Role</label>
                 <select id="editRoleDiscordRole">
                     <option value="">None</option>
@@ -2464,6 +2568,7 @@
                             .eq("id", id)
                             .maybeSingle();
                         let hasRostersPermission = false;
+                        let hasDocumentsPermission = false;
                         if (communityData && communityData.creator_email !== currentEmail && currentUserId) {
                             try {
                                 const { data: roleAssignments } = await localSupabase
@@ -2477,9 +2582,10 @@
                                         .from("roles")
                                         .select("permissions")
                                         .in("id", roleIds);
-                                    hasRostersPermission = (rolesData || []).some(r => {
+                                    (rolesData || []).forEach(r => {
                                         const perms = ((r.permissions || "").split(",").map(p => p.trim()));
-                                        return perms.includes("rosters") || perms.includes("full");
+                                        if (perms.includes("rosters") || perms.includes("full")) hasRostersPermission = true;
+                                        if (perms.includes("documents") || perms.includes("full") || perms.includes("admin")) hasDocumentsPermission = true;
                                     });
                                 }
                             } catch (e) { console.error("Failed to check rosters permission:", e); }
@@ -2518,8 +2624,9 @@
                             : false;
                         const isGod = currentEmail === "oceanviewrp1@gmail.com";
                         const canEditSettings = isCreator || hasRostersPermission || isGod;
+                        const canEditDocuments = isCreator || hasDocumentsPermission || isGod;
                         console.log("Access check:", { isCreator, hasRostersPermission, canEditSettings, currentEmail, creator_email: communityData?.creator_email });
-                        if (!communityData || !canEditSettings) {
+                        if (!communityData || !(canEditSettings || canEditDocuments)) {
                             contentEl.innerHTML = `<div class="empty">Access denied.</div>`;
                             return;
                         }
@@ -2729,7 +2836,7 @@
                                 <div class="documents-view" id="documentsView">
                                     <div class="members-view-header">
                                         <div class="members-view-title">Documents</div>
-                                        <button type="button" class="add-department-btn" id="openAddDocumentBtn">
+                                        <button type="button" class="add-department-btn" id="openAddDocumentBtn" ${(typeof canEditDocuments !== "undefined" && canEditDocuments) ? "" : 'style="display:none;"'}>
                                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                             Add document
                                         </button>
@@ -4318,7 +4425,7 @@ async function saveRoleOrder() {
                             }
                         }
 
-async function createRole(name) {
+async function createRole(name, permissions) {
                             if (!localSupabase) {
                                 alert("Database unavailable.");
                                 return;
@@ -4339,7 +4446,7 @@ async function createRole(name) {
                                     .insert([{
                                         community_id: id,
                                         name: name,
-                                        permissions: "",
+                                        permissions: permissions || "",
                                         linked_discord_role_id: null,
                                         display_order: nextOrder + 1,
                                         created_at: new Date().toISOString()
@@ -4348,10 +4455,10 @@ async function createRole(name) {
                                     // Column may not exist yet; retry without it
                                     const { error: error2 } = await localSupabase
                                         .from("roles")
-                                        .insert([{
+                                            .insert([{
                                             community_id: id,
                                             name: name,
-                                            permissions: "",
+                                            permissions: permissions || "",
                                             display_order: nextOrder + 1,
                                             created_at: new Date().toISOString()
                                         }]);
@@ -4371,7 +4478,8 @@ if (openAddRoleBtn) {
                             openAddRoleBtn.addEventListener("click", () => {
                                 const roleName = prompt("Enter role name:");
                                 if (!roleName || !roleName.trim()) return;
-                                createRole(roleName.trim());
+                                const giveDocumentsAccess = confirm("Give this role access to create & edit Documents in the community dashboard?\n\nOK = Yes, give Documents access\nCancel = No permissions (you can change this later in Edit Role)");
+                                createRole(roleName.trim(), giveDocumentsAccess ? "documents" : "");
                             });
                         }
 
@@ -4400,6 +4508,7 @@ if (openAddRoleBtn) {
                         const editRoleName = document.getElementById("editRoleName");
 const editRoleCloseCallPermission = document.getElementById("editRoleCloseCallPermission");
 const editRoleFullPermsPermission = document.getElementById("editRoleFullPermsPermission");
+const editRoleDocumentsPermission = document.getElementById("editRoleDocumentsPermission");
 const editRoleDiscordRole = document.getElementById("editRoleDiscordRole");
 const editRoleSubmitBtn = document.getElementById("editRoleSubmitBtn");
                         const editRoleError = document.getElementById("editRoleError");
@@ -4489,7 +4598,8 @@ async function loadDiscordRolesDropdown() {
 }
 
 async function loadRolePermissions(roleId) {
-    const editRoleFullPermsPermission = document.getElementById("editRoleFullPermsPermission");
+const editRoleFullPermsPermission = document.getElementById("editRoleFullPermsPermission");
+const editRoleDocumentsPermission = document.getElementById("editRoleDocumentsPermission");
     if (!editRoleCloseCallPermission || !localSupabase) return;
     try {
         const { data: roleData, error: roleError } = await localSupabase
@@ -4505,6 +4615,9 @@ async function loadRolePermissions(roleId) {
         }
         if (editRoleFullPermsPermission) {
             editRoleFullPermsPermission.checked = permList.includes("full") || permList.includes("admin");
+        }
+        if (editRoleDocumentsPermission) {
+            editRoleDocumentsPermission.checked = permList.includes("documents");
         }
         if (editRoleDiscordRole && roleData) {
             editRoleDiscordRole.value = roleData.linked_discord_role_id || "";
@@ -4566,9 +4679,11 @@ async function userHasDiscordRole(guildId, roleId) {
 try {
     const hasCloseCallPermission = editRoleCloseCallPermission ? editRoleCloseCallPermission.checked : false;
     const hasFullPermsPermission = editRoleFullPermsPermission ? editRoleFullPermsPermission.checked : false;
+    const hasDocumentsPermission = editRoleDocumentsPermission ? editRoleDocumentsPermission.checked : false;
     const perms = [];
     if (hasCloseCallPermission) perms.push("close_call");
     if (hasFullPermsPermission) perms.push("full");
+    if (hasDocumentsPermission) perms.push("documents");
     const newPermissions = perms.join(",");
 
     const linkedDiscordRole = editRoleDiscordRole ? editRoleDiscordRole.value.trim() : "";
@@ -4876,7 +4991,7 @@ async function addDepartment(name, passcode, banner, type, color) {
                                             <button type="button" class="approve" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" data-action="open-doc" data-document-id="${doc.id}">Open</button>
                                             <button type="button" class="approve" style="background:#fef9c3; border-color:#fde68a; color:#854d0e;" data-action="edit-doc" data-document-id="${doc.id}">Edit</button>
                                             <button type="button" class="approve" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;" data-action="copy-doc" data-document-id="${doc.id}">Copy Link</button>
-                                            <button type="button" class="deny" style="background:#fef2f2; border-color:#fecaca; color:#991b1b;" data-action="delete-doc" data-document-id="${doc.id}">Delete</button>
+                                            ${(typeof canEditDocuments !== "undefined" && canEditDocuments) ? `<button type="button" class="deny" style="background:#fef2f2; border-color:#fecaca; color:#991b1b;" data-action="delete-doc" data-document-id="${doc.id}">Delete</button>` : ""}
                                             </div>
                                         </div>
                                     `;
@@ -4895,6 +5010,10 @@ async function addDepartment(name, passcode, banner, type, color) {
                                 });
                                 documentsList.querySelectorAll("[data-action='edit-doc']").forEach((btn) => {
                                     btn.addEventListener("click", (e) => {
+                                        if (typeof canEditDocuments !== "undefined" && !canEditDocuments) {
+                                            alert("You don't have permission to edit documents. Ask the community creator to give your role the Documents permission (Roles > Edit Role > tick Documents, then assign the role to you in Members).");
+                                            return;
+                                        }
                                         const documentId = e.target.closest(".request-item").getAttribute("data-document-id");
                                         window.open("/document.html?id=" + encodeURIComponent(documentId) + "&edit=1", "_blank");
                                     });
@@ -5135,6 +5254,7 @@ async function loadPenalCodes() {
                         }
 
 async function addDocument(title, departments) {
+    if (typeof canEditDocuments !== "undefined" && !canEditDocuments) { alert("You don't have permission to create documents. Your role needs the Documents permission."); return; }
     if (!title || !localSupabase) return;
     try {
         const { error } = await localSupabase
@@ -5151,6 +5271,7 @@ async function addDocument(title, departments) {
 }
 
                         async function deleteDocument(documentId) {
+                            if (typeof canEditDocuments !== "undefined" && !canEditDocuments) { alert("You don't have permission to delete documents. Your role needs the Documents permission."); return; }
                             if (!confirm("Delete this document?")) return;
                             try {
                                 await localSupabase
@@ -5161,6 +5282,13 @@ async function addDocument(title, departments) {
                             } catch (err) {
                                 alert("Failed to delete document.");
                             }
+                        }
+
+                        if (!canEditSettings) {
+                            ["membersBtn", "downloadAppBtn", "applicationsBtn", "rostersBtn", "rolesBtn", "departmentsBtn", "penalCodesBtn", "settingsBtn"].forEach((bid) => {
+                                const b = document.getElementById(bid);
+                                if (b) b.style.display = "none";
+                            });
                         }
 
                         if (documentsBtn && documentsView) {
