@@ -68,8 +68,12 @@
         if (show) devInput.focus();
       });
     }
-    if (devSubmit && devInput && devMsg && window.__pulseDevCode) {
+    if (devSubmit && devInput && devMsg) {
       devSubmit.addEventListener('click', function () {
+        if (!window.__pulseDevCode) {
+          devMsg.textContent = 'Dev code module not loaded.';
+          return;
+        }
         var code = devInput.value || '';
         if (window.__pulseDevCode.check(code)) {
           devMsg.textContent = '';
