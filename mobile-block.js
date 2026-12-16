@@ -15,7 +15,12 @@
     '#pulseMobileBlock h1{font-size:26px;font-weight:800;color:#0f172a;margin:0 0 12px;line-height:1.25;}',
     '#pulseMobileBlock p{font-size:16px;line-height:1.6;color:#475569;margin:0 0 20px;}',
     '#pulseMobileBlock .pmb-hint{font-size:14px;font-weight:600;color:#0f172a;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 16px;}',
-    '#pulseMobileBlock .pmb-footer{margin-top:20px;font-size:12px;color:#94a3b8;font-weight:600;}'
+    '#pulseMobileBlock .pmb-footer{margin-top:20px;font-size:12px;color:#94a3b8;font-weight:600;}',
+    '#pulseMobileBlock .pmb-dev{margin-top:16px;}',
+    '#pulseMobileBlock .pmb-dev-btn{background:#f0fdf4;border:1px solid #bbf7d0;color:#047857;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;display:inline-block;}',
+    '#pulseMobileBlock .pmb-dev-wrap{margin-top:12px;display:none;}',
+    '#pulseMobileBlock .pmb-dev-input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;margin-bottom:8px;}',
+    '#pulseMobileBlock .pmb-dev-submit{width:100%;background:#0f172a;color:#fff;border:none;padding:10px;border-radius:8px;font-size:14px;cursor:pointer;}'
   ].join('\n');
 
   var style = document.createElement('style');
@@ -37,6 +42,12 @@
         '<h1>Not Available on Mobile Yet</h1>' +
         '<p>We&rsquo;re actively trying to find a fix to show the website on mobile. PulseCAD isn&rsquo;t available on phones right now &mdash; thanks for your patience while we work on it.</p>' +
         '<div class="pmb-hint">Please visit us on a desktop or laptop computer to use the full site.</div>' +
+        '<div class="pmb-dev"><button class="pmb-dev-btn" id="pmbDevBtn">Enter dev code</button></div>' +
+        '<div class="pmb-dev-wrap" id="pmbDevWrap">' +
+          '<input type="text" class="pmb-dev-input" id="pmbDevInput" placeholder="Dev code" maxlength="16" autocomplete="off">' +
+          '<button class="pmb-dev-submit" id="pmbDevSubmit">Unlock</button>' +
+          '<div id="pmbDevMsg" style="font-size:12px;margin-top:6px;color:#dc2626;"></div>' +
+        '</div>' +
         '<div class="pmb-footer">PULSECAD</div>' +
       '</div>';
     if (document.body) {
@@ -44,9 +55,38 @@
     } else {
       document.addEventListener('DOMContentLoaded', function () { ensureOverlay(); apply(); });
     }
+
+    var devBtn = document.getElementById('pmbDevBtn');
+    var devWrap = document.getElementById('pmbDevWrap');
+    var devInput = document.getElementById('pmbDevInput');
+    var devSubmit = document.getElementById('pmbDevSubmit');
+    var devMsg = document.getElementById('pmbDevMsg');
+    if (devBtn && devWrap) {
+      devBtn.addEventListener('click', function () {
+        var show = devWrap.style.display === 'none';
+        devWrap.style.display = show ? '' : 'none';
+        if (show) devInput.focus();
+      });
+    }
+    if (devSubmit && devInput && devMsg && window.__pulseDevCode) {
+      devSubmit.addEventListener('click', function () {
+        var code = devInput.value || '';
+        if (window.__pulseDevCode.check(code)) {
+          devMsg.textContent = '';
+          devWrap.style.display = 'none';
+          document.documentElement.classList.remove('pulse-mobile-blocked');
+          if (overlay) overlay.style.display = 'none';
+          localStorage.setItem('pulseMobileUnlocked', '1');
+        } else {
+          devMsg.textContent = 'Invalid code.';
+          devInput.value = '';
+        }
+      });
+    }
   }
 
   function apply() {
+    if (localStorage.getItem('pulseMobileUnlocked') === '1') return;
     var blocked = mq.matches;
     document.documentElement.classList.toggle('pulse-mobile-blocked', blocked);
     if (blocked) ensureOverlay();
