@@ -5585,23 +5585,8 @@ if (joinCommunityCenteredBtn) {
             });
         }
 
-        // Snow animation (only when logged in)
+        // Snow animation
         async function initSnow() {
-            let loggedIn = false;
-            if (localSupabase) {
-                try {
-                    const { data: { user } } = await localSupabase.auth.getUser();
-                    if (user?.email) loggedIn = true;
-                } catch (err) { /* ignore */ }
-            }
-            if (!loggedIn) {
-                try {
-                    const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
-                    if (discordUser?.email) loggedIn = true;
-                } catch (err) { /* ignore */ }
-            }
-            if (!loggedIn) return;
-
             const snowCanvas = document.getElementById("snowCanvas");
             if (!snowCanvas) return;
             const ctx = snowCanvas.getContext("2d");
