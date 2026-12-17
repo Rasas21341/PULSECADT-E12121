@@ -4314,6 +4314,13 @@ async function loadUnitsBar() {
                 }
             });
         }
+        const boloBtn = document.getElementById("boloBtn");
+        if (boloBtn) {
+            boloBtn.addEventListener("click", () => {
+                const box = document.getElementById("boloBox");
+                if (box) box.style.display = box.style.display === "none" ? "" : "none";
+            });
+        }
         const civilianLookupBtn = document.getElementById("civilianLookupBtn");
         if (plateLookupBtn) {
             plateLookupBtn.addEventListener("click", () => {
