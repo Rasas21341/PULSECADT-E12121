@@ -6421,7 +6421,71 @@ civilianRecordsList.innerHTML = records.map((record) => {
             if (e.key === "m" || e.key === "M") {
                 e.preventDefault();
                 toggleBodycam();
-            }        });
+            }
+
+        });
+
+        // BOLO (Be On the Look Out) functionality
+        const boloBox = document.getElementById("boloBox");
+        const boloList = document.getElementById("boloList");
+        const boloDesc = document.getElementById("boloDesc");
+        const boloLocation = document.getElementById("boloLocation");
+        const boloUnit = document.getElementById("boloUnit");
+        const boloAdd = document.getElementById("boloAdd");
+
+        function renderBolos() {
+            if (!boloList) return;
+            const bolos = JSON.parse(localStorage.getItem("pulseBolos") || "[]");
+            boloList.innerHTML = "";
+            if (bolos.length === 0) {
+                boloList.innerHTML = '<div class="bolo-empty">No active BOLOs</div>';
+                return;
+            }
+            bolos.forEach((bolo, index) => {
+                const item = document.createElement("div");
+                item.className = "bolo-item";
+                item.innerHTML = `
+                    <span class="bolo-tag">${bolo.unit || "UNIT"}</span>
+                    <div>${escapeHtml(bolo.desc || "")}</div>
+                    <div>${escapeHtml(bolo.location || "")}</div>
+                    <button type="button" class="bolo-remove" data-index="${index}">×</button>
+                `;
+                boloList.appendChild(item);
+            });
+            boloList.querySelectorAll(".bolo-remove").forEach((btn) => {
+                btn.addEventListener("click", (e) => {
+                    const idx = parseInt(btn.dataset.index, 10);
+                    const bolos = JSON.parse(localStorage.getItem("pulseBolos") || "[]");
+                    bolos.splice(idx, 1);
+                    localStorage.setItem("pulseBolos", JSON.stringify(bolos));
+                    renderBolos();
+                });
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        if (boloAdd && boloDesc && boloLocation && boloUnit) {
+            boloAdd.addEventListener("click", () => {
+                const desc = boloDesc.value.trim();
+                const location = boloLocation.value.trim();
+                const unit = boloUnit.value.trim();
+                if (!desc) return;
+                const bolos = JSON.parse(localStorage.getItem("pulseBolos") || "[]");
+                bolos.push({ desc, location, unit, time: Date.now() });
+                localStorage.setItem("pulseBolos", JSON.stringify(bolos));
+                boloDesc.value = "";
+                boloLocation.value = "";
+                boloUnit.value = "";
+                renderBolos();
+            });
+        }
+
+        if (boloBox) renderBolos();
 
         // Live Map functionality
         // Official ER:LC map image (3121x3121 px) from erlc.gg API.
