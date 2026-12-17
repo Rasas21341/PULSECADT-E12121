@@ -3895,7 +3895,20 @@ async function loadUnitsBar() {
         const serverNameEl = document.getElementById("serverName");
         if (serverNameEl) {
             const saved = localStorage.getItem("pulseServerName");
-            if (saved) serverNameEl.textContent = saved;
+            if (saved) {
+                serverNameEl.textContent = saved;
+            } else if (communityId && localSupabase) {
+                localSupabase
+                    .from("communities")
+                    .select("name")
+                    .eq("id", communityId)
+                    .maybeSingle()
+                    .then(({ data }) => {
+                        if (data && data.name) {
+                            serverNameEl.textContent = data.name;
+                        }
+                    });
+            }
         }
 
         const newCallBtn = document.getElementById("newCallBtn");
