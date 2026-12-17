@@ -2656,6 +2656,415 @@
             z-index: 500;
             pointer-events: none;
         }
+
+        /* Dark dispatch/CAD layout inspired by the police console reference */
+        body {
+            background: #09101f;
+            color: #dce7f7;
+            min-height: 100vh;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 52% 0%, rgba(39, 80, 144, .10), transparent 36%),
+                linear-gradient(180deg, #0b1424 0%, #080d17 100%);
+            z-index: -1;
+        }
+
+        .status-bar {
+            height: 38px;
+            min-height: 38px;
+            padding: 0 10px;
+            background: #111b2d;
+            border-bottom: 1px solid #263650;
+            justify-content: flex-start;
+        }
+
+        .status-current {
+            position: fixed;
+            right: 10px;
+            top: 9px;
+            color: #e5edf8;
+            font-size: 11px;
+        }
+
+        .status-current .status-dot {
+            width: 8px;
+            height: 8px;
+        }
+
+        .status-buttons {
+            margin-left: auto;
+        }
+
+        .status-select {
+            height: 24px;
+            padding: 0 26px 0 8px;
+            border: 1px solid #344763;
+            border-radius: 4px;
+            background: #101827;
+            color: #dce7f7;
+            font-size: 11px;
+        }
+
+        .server-name {
+            top: 10px;
+            left: 10px;
+            color: #f3f7fd;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .back-btn,
+        .status-top-btn,
+        .top-buttons,
+        .plate-lookup-btn,
+        .civilian-lookup-btn,
+        .supervisor-panel-btn,
+        .live-map-btn,
+        .panic-floating-button,
+        .police-footer {
+            display: none !important;
+        }
+
+        .units-bar {
+            top: 42px;
+            left: 8px;
+            width: 248px;
+            height: calc(100vh - 50px);
+            transform: none;
+            border: 1px solid #263650;
+            border-radius: 5px;
+            background: #111a2a;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .units-bar::before {
+            content: "Units";
+            display: block;
+            height: 30px;
+            padding: 8px 10px 0;
+            border-bottom: 1px solid #263650;
+            background: #0e1726;
+            color: #b8c8df;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .units-table,
+        .calls-table {
+            border-collapse: collapse;
+            background: #111a2a;
+        }
+
+        .units-table thead {
+            display: none;
+        }
+
+        .units-table tbody {
+            display: block;
+            height: calc(100vh - 82px);
+            overflow-y: auto;
+        }
+
+        .units-table tr {
+            display: grid;
+            grid-template-columns: 1fr 56px;
+            min-height: 47px;
+            border-bottom: 1px solid #202d40;
+            border-left: 3px solid transparent;
+        }
+
+        .units-table tr:has(.status-unavailable) {
+            border-left-color: #ef4b55;
+        }
+
+        .units-table tr:has(.status-busy) {
+            border-left-color: #eab858;
+        }
+
+        .units-table tr:has(.status-available) {
+            border-left-color: #2fbf71;
+        }
+
+        .units-table td {
+            display: none;
+            border: 0;
+            padding: 7px 8px;
+            color: #e6edf7;
+        }
+
+        .units-table td:nth-child(1) {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .units-table td:nth-child(1)::after {
+            content: attr(data-rank);
+            color: #7587a1;
+            font-size: 9px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .units-table td:nth-child(3) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 4px;
+        }
+
+        .units-table .status-badge {
+            min-width: 48px;
+            padding: 3px 5px;
+            border-radius: 3px;
+            font-size: 9px;
+            text-align: center;
+            border: 0;
+            background: transparent;
+        }
+
+        .units-table .status-available { color: #7beaab; }
+        .units-table .status-busy { color: #f3cd75; }
+        .units-table .status-unavailable { color: #ff8790; }
+
+        .calls-bar {
+            top: 42px;
+            left: 264px;
+            width: calc(100% - 548px);
+            height: calc(100vh - 50px);
+            transform: none;
+            border: 1px solid #263650;
+            border-radius: 5px;
+            background: #111a2a;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .calls-bar::before {
+            content: "Calls";
+            display: block;
+            height: 30px;
+            padding: 8px 10px 0;
+            border-bottom: 1px solid #263650;
+            background: #0e1726;
+            color: #b8c8df;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .calls-table {
+            table-layout: fixed;
+            width: 100%;
+            font-size: 11px;
+        }
+
+        .calls-table th {
+            height: 29px;
+            padding: 6px 8px;
+            border-bottom: 1px solid #263650;
+            background: #101827;
+            color: #7187a4;
+            font-size: 9px;
+        }
+
+        .calls-table th:nth-child(1) { width: 72px; }
+        .calls-table th:nth-child(4) { width: 54px; }
+        .calls-table th:nth-child(5) { width: 78px; }
+        .calls-table th:nth-child(6) { width: 78px; }
+        .calls-table th:nth-child(7) { display: none; }
+
+        .calls-table td {
+            height: 50px;
+            padding: 7px 8px;
+            border-bottom: 1px solid #202d40;
+            color: #cbd8ea;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .calls-table td:nth-child(7) { display: none; }
+
+        .calls-table td:nth-child(1) {
+            color: #f2f6fb;
+            font-weight: 800;
+        }
+
+        .calls-table td:nth-child(1)::first-letter {
+            color: #ff5a61;
+        }
+
+        .calls-table tr {
+            cursor: pointer;
+            transition: background .12s ease;
+        }
+
+        .calls-table tbody tr:hover,
+        .calls-table tr.selected-call {
+            background: #18243a;
+        }
+
+        .calls-table tr.selected-call {
+            box-shadow: inset 3px 0 #b6d1f3;
+        }
+
+        .calls-table .status-badge {
+            padding: 3px 6px;
+            border: 0;
+            border-radius: 3px;
+            background: #26344a;
+            color: #bdcce1;
+            font-size: 9px;
+        }
+
+        .calls-table .status-pending { background: #4a3a20; color: #f5cb76; }
+        .calls-table .status-dispatched { background: #243b5e; color: #8ebcfa; }
+        .calls-table .status-on-scene { background: #1d4937; color: #78dda8; }
+        .calls-table .status-closed { background: #29313e; color: #98a4b5; }
+
+        .calls-empty,
+        .units-empty {
+            display: table-cell;
+            background: #111a2a;
+            color: #7187a1;
+        }
+
+        .cad-detail-panel {
+            position: fixed;
+            top: 42px;
+            right: 8px;
+            width: 268px;
+            height: calc(100vh - 50px);
+            border: 1px solid #263650;
+            border-radius: 5px;
+            background: #111a2a;
+            z-index: 650;
+            overflow: hidden;
+        }
+
+        .cad-detail-tabs {
+            display: flex;
+            height: 42px;
+            border-bottom: 1px solid #263650;
+            background: #0e1726;
+        }
+
+        .cad-detail-tabs button {
+            flex: 1;
+            border: 0;
+            border-right: 1px solid #263650;
+            background: transparent;
+            color: #8295af;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .cad-detail-tabs button.active {
+            background: #18243a;
+            color: #eef4fc;
+        }
+
+        .cad-detail-content {
+            height: calc(100% - 42px);
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .cad-call-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #263650;
+        }
+
+        .cad-priority {
+            display: grid;
+            place-items: center;
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            background: #ef5358;
+            color: white;
+            font-size: 9px;
+            font-weight: 900;
+        }
+
+        .cad-call-heading strong {
+            color: #edf4fc;
+            font-size: 12px;
+        }
+
+        .cad-detail-line {
+            display: grid;
+            grid-template-columns: 62px 1fr;
+            gap: 8px;
+            padding: 5px 0;
+            color: #c1cde0;
+            font-size: 10px;
+        }
+
+        .cad-detail-line span:first-child {
+            color: #7187a4;
+        }
+
+        .cad-detail-section {
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #263650;
+        }
+
+        .cad-detail-section-title {
+            margin-bottom: 7px;
+            color: #b9c8dc;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .cad-unit-chip {
+            display: inline-block;
+            margin: 0 5px 5px 0;
+            padding: 5px 8px;
+            border: 1px solid #36506f;
+            border-left: 3px solid #f05a62;
+            border-radius: 3px;
+            color: #dce7f7;
+            font-size: 9px;
+        }
+
+        .cad-detail-empty {
+            color: #7187a1;
+            font-size: 10px;
+        }
+
+        .bolo-box,
+        .calls-context-menu,
+        .modal-overlay,
+        .units-citations-overlay,
+        .supervisor-panel-overlay,
+        .supervisor-password-overlay,
+        .phone-sheet-overlay {
+            z-index: 2000;
+        }
+
+        @media (max-width: 980px) {
+            .units-bar { width: 210px; }
+            .calls-bar { left: 226px; width: calc(100% - 444px); }
+            .cad-detail-panel { width: 210px; }
+            .calls-table th:nth-child(6),
+            .calls-table td:nth-child(6) { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -2723,6 +3132,17 @@
             </tbody>
         </table>
     </div>
+
+    <aside class="cad-detail-panel" id="cadDetailPanel">
+        <div class="cad-detail-tabs">
+            <button type="button" class="active">Call</button>
+            <button type="button">Units</button>
+            <button type="button">Linked</button>
+        </div>
+        <div class="cad-detail-content" id="cadDetailContent">
+            <div class="cad-detail-empty">Select a call to view details</div>
+        </div>
+    </aside>
 
     <div class="bolo-box" id="boloBox">
         <div class="bolo-header">
@@ -3892,6 +4312,72 @@ async function loadUnitsBar() {
                 console.error("Failed to load calls:", err);
             }
         }
+
+        (function setupCadPanel() {
+            const callsBody = document.getElementById("callsTableBody");
+            const detail = document.getElementById("cadDetailContent");
+            const tabs = document.querySelectorAll(".cad-detail-tabs button");
+
+            function escapeText(value) {
+                return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+
+            function renderCallDetail(row) {
+                if (!row || !detail) return;
+                const cells = Array.from(row.querySelectorAll("td"));
+                if (cells.length < 6) return;
+                const callNumber = cells[0].textContent.trim();
+                const nature = cells[1].textContent.trim();
+                const location = cells[2].textContent.trim();
+                const postal = cells[3].textContent.trim();
+                const status = cells[4].textContent.trim();
+                const units = cells[5].textContent.trim();
+                const caller = cells[6] ? cells[6].textContent.trim() : "";
+                detail.innerHTML = `
+                    <div class="cad-call-heading">
+                        <span class="cad-priority">P1</span>
+                        <div><strong>${escapeText(nature || "Call " + callNumber)}</strong></div>
+                    </div>
+                    <div class="cad-detail-line"><span>Call</span><span>#${escapeText(callNumber)}</span></div>
+                    <div class="cad-detail-line"><span>Location</span><span>${escapeText(location || "Not specified")}</span></div>
+                    <div class="cad-detail-line"><span>Postal</span><span>${escapeText(postal || "None")}</span></div>
+                    <div class="cad-detail-line"><span>Status</span><span>${escapeText(status)}</span></div>
+                    <div class="cad-detail-line"><span>Caller</span><span>${escapeText(caller || "Anonymous")}</span></div>
+                    <div class="cad-detail-section">
+                        <div class="cad-detail-section-title">Units</div>
+                        ${units ? units.split(",").map(unit => `<span class="cad-unit-chip">${escapeText(unit.trim())}</span>`).join("") : '<div class="cad-detail-empty">No units attached</div>'}
+                    </div>`;
+            }
+
+            if (callsBody) {
+                callsBody.addEventListener("click", (event) => {
+                    const row = event.target.closest("tr");
+                    if (!row || row.querySelector(".calls-empty")) return;
+                    callsBody.querySelectorAll("tr").forEach((item) => item.classList.remove("selected-call"));
+                    row.classList.add("selected-call");
+                    renderCallDetail(row);
+                });
+            }
+
+            tabs.forEach((tab) => {
+                tab.addEventListener("click", () => {
+                    tabs.forEach((item) => item.classList.remove("active"));
+                    tab.classList.add("active");
+                });
+            });
+
+            const unitsBody = document.getElementById("unitsTableBody");
+            if (unitsBody) {
+                const syncUnitRanks = () => {
+                    unitsBody.querySelectorAll("tr").forEach((row) => {
+                        const cells = row.querySelectorAll("td");
+                        if (cells[0] && cells[1]) cells[0].setAttribute("data-rank", cells[1].textContent.trim());
+                    });
+                };
+                syncUnitRanks();
+                new MutationObserver(syncUnitRanks).observe(unitsBody, { childList: true, subtree: true });
+            }
+        })();
 
         document.getElementById("backBtn").addEventListener("click", () => window.close());
 
