@@ -64,7 +64,7 @@
     if (devBtn && devWrap) {
       devBtn.addEventListener('click', function () {
         var show = devWrap.style.display === 'none';
-        devWrap.style.display = show ? '' : 'none';
+        devWrap.style.display = show ? 'block' : 'none';
         if (show) devInput.focus();
       });
     }
