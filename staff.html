@@ -1307,8 +1307,9 @@ const userDepartment = await getUserDepartment();
             }
         }
 
-        async function initSidebar() {
-            const dept = (await getUserDepartment() || "").trim();
+        async function initSidebar(staff) {
+            const staffDept = (staff && staff.department) || "";
+            const dept = (staffDept || (await getUserDepartment()) || "").trim();
             const lower = dept.toLowerCase();
             const isSupport = lower === "support team" || lower === "support team lead";
             const isManagementAssistant = lower === "management assistant";
@@ -2572,7 +2573,7 @@ const userDepartment = await getUserDepartment();
                 showAccessDenied();
                 return;
             }
-            initSidebar();
+            initSidebar(staff);
             loadServers();
         }
 
