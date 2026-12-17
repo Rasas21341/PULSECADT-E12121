@@ -2746,6 +2746,9 @@
         <button type="button" id="closeCallBtn" style="width:100%; text-align:left; padding:10px 14px; border:none; background:transparent; font-size:14px; font-weight:600; color:#dc2626; cursor:pointer; border-radius:6px;">
             Close Call
         </button>
+        <button type="button" id="deleteCallBtn" style="width:100%; text-align:left; padding:10px 14px; border:none; background:transparent; font-size:14px; font-weight:600; color:#dc2626; cursor:pointer; border-radius:6px; display:none;">
+            Delete Call
+        </button>
     </div>
 
     <div class="police-footer" id="policeClock"></div>
@@ -3936,6 +3939,7 @@ async function loadUnitsBar() {
         const callsContextMenu = document.getElementById("callsContextMenu");
         const attachToCallBtn = document.getElementById("attachToCallBtn");
         const closeCallBtn = document.getElementById("closeCallBtn");
+        const deleteCallBtn = document.getElementById("deleteCallBtn");
         let currentCallId = null;
 
         document.getElementById("callsTableBody").addEventListener("contextmenu", async (e) => {
@@ -3949,6 +3953,12 @@ async function loadUnitsBar() {
             if (closeCallBtn) {
                 const hasCloseCallPerm = await userHasPermission("close_call");
                 closeCallBtn.style.display = hasCloseCallPerm ? "block" : "none";
+            }
+
+            // Check if user has "delete_call" permission to show Delete Call button
+            if (deleteCallBtn) {
+                const hasDeleteCallPerm = await userHasPermission("delete_call");
+                deleteCallBtn.style.display = hasDeleteCallPerm ? "block" : "none";
             }
 
             callsContextMenu.style.display = "block";
