@@ -3329,18 +3329,21 @@
         </table>
     </div>
 
-    <div class="bolo-box" id="boloBox">
-        <div class="bolo-header">
-            <div class="bolo-title">BOLO</div>
-        </div>
-        <div class="bolo-list" id="boloList">
-            <div class="bolo-empty">No active BOLOs</div>
-        </div>
-        <div class="bolo-form">
-            <input type="text" class="bolo-input" id="boloDesc" placeholder="Description...">
-            <input type="text" class="bolo-input" id="boloLocation" placeholder="Last seen...">
-            <input type="text" class="bolo-input" id="boloUnit" placeholder="Unit">
-            <button type="button" class="bolo-add" id="boloAdd">Add</button>
+    <div class="bolo-overlay" id="boloOverlay">
+        <div class="bolo-box" id="boloBox">
+            <div class="bolo-header">
+                <div class="bolo-title">BOLO</div>
+                <button class="bolo-close" id="boloClose" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="bolo-list" id="boloList">
+                <div class="bolo-empty">No active BOLOs</div>
+            </div>
+            <div class="bolo-form">
+                <input type="text" class="bolo-input" id="boloDesc" placeholder="Description...">
+                <input type="text" class="bolo-input" id="boloLocation" placeholder="Last seen...">
+                <input type="text" class="bolo-input" id="boloUnit" placeholder="Unit">
+                <button type="button" class="bolo-add" id="boloAdd">Add</button>
+            </div>
         </div>
     </div>
 
