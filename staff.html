@@ -1334,7 +1334,7 @@ const userDepartment = await getUserDepartment();
             if (developmentBoardBtn && (lower === "development team" || lower === "management")) {
                 developmentBoardBtn.style.display = "block";
             }
-            if (masterActionsBtn && isManagementOrAssistant) {
+            if (masterActionsBtn && (isManagementOrAssistant || isSupport || lower === "development team")) {
                 masterActionsBtn.style.display = "block";
             }
         }
@@ -1562,10 +1562,6 @@ const userDepartment = await getUserDepartment();
             const deptLower = (staff.department || "").toLowerCase();
             const isManagement = deptLower === "management";
             const isManagementAssistant = deptLower === "management assistant";
-            if (!isManagement && !isManagementAssistant) {
-                showStatus("Access denied. Management only.", "error");
-                return;
-            }
             pageTitle.textContent = "Master Actions";
             contentEl.innerHTML = `
                 <div class="master-actions">
