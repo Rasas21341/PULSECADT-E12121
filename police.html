@@ -3949,16 +3949,27 @@ async function loadUnitsBar() {
             currentCallId = row.getAttribute("data-call-id");
             if (!currentCallId) return;
 
+            // Always show attach button
+            if (attachToCallBtn) attachToCallBtn.style.display = "block";
+
             // Check if user has "close_call" permission to show Close Call button
             if (closeCallBtn) {
-                const hasCloseCallPerm = await userHasPermission("close_call");
-                closeCallBtn.style.display = hasCloseCallPerm ? "block" : "none";
+                try {
+                    const hasCloseCallPerm = await userHasPermission("close_call");
+                    closeCallBtn.style.display = hasCloseCallPerm ? "block" : "none";
+                } catch (err) {
+                    closeCallBtn.style.display = "none";
+                }
             }
 
             // Check if user has "delete_call" permission to show Delete Call button
             if (deleteCallBtn) {
-                const hasDeleteCallPerm = await userHasPermission("delete_call");
-                deleteCallBtn.style.display = hasDeleteCallPerm ? "block" : "none";
+                try {
+                    const hasDeleteCallPerm = await userHasPermission("delete_call");
+                    deleteCallBtn.style.display = hasDeleteCallPerm ? "block" : "none";
+                } catch (err) {
+                    deleteCallBtn.style.display = "none";
+                }
             }
 
             callsContextMenu.style.display = "block";
