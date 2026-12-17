@@ -48,6 +48,17 @@
             background: #f1f5f9;
         }
 
+        .server-name {
+            position: fixed;
+            top: 24px;
+            left: 130px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            z-index: 600;
+            pointer-events: none;
+        }
+
         .status-top-btn {
             position: fixed;
             top: 24px;
@@ -2739,6 +2750,7 @@
 
     <div class="police-footer" id="policeClock"></div>
     <button class="back-btn" id="backBtn">← Back</button>
+    <div class="server-name" id="serverName">PulseCAD Server</div>
     <button type="button" class="status-top-btn" id="supervisorBtn">
         <svg class="supervisor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -3879,6 +3891,12 @@ async function loadUnitsBar() {
         }
 
         document.getElementById("backBtn").addEventListener("click", () => window.close());
+
+        const serverNameEl = document.getElementById("serverName");
+        if (serverNameEl) {
+            const saved = localStorage.getItem("pulseServerName");
+            if (saved) serverNameEl.textContent = saved;
+        }
 
         const newCallBtn = document.getElementById("newCallBtn");
         const newCallModal = document.getElementById("newCallModal");
