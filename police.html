@@ -5051,10 +5051,21 @@ async function loadUnitsBar() {
             });
         }
         const boloBtn = document.getElementById("boloBtn");
-        if (boloBtn) {
+        const boloOverlay = document.getElementById("boloOverlay");
+        const boloClose = document.getElementById("boloClose");
+        if (boloBtn && boloOverlay) {
             boloBtn.addEventListener("click", () => {
-                const box = document.getElementById("boloBox");
-                if (box) box.style.display = box.style.display === "none" ? "" : "none";
+                boloOverlay.classList.toggle("open");
+            });
+        }
+        if (boloClose && boloOverlay) {
+            boloClose.addEventListener("click", () => {
+                boloOverlay.classList.remove("open");
+            });
+        }
+        if (boloOverlay) {
+            boloOverlay.addEventListener("click", (e) => {
+                if (e.target === boloOverlay) boloOverlay.classList.remove("open");
             });
         }
         const civilianLookupBtn = document.getElementById("civilianLookupBtn");
