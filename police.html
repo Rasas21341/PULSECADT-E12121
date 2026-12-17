@@ -4044,6 +4044,28 @@ async function loadUnitsBar() {
             });
         }
 
+        if (deleteCallBtn) {
+            deleteCallBtn.addEventListener("click", async () => {
+                if (!currentCallId || !localSupabase) return;
+                if (!confirm("Delete this call? This cannot be undone.")) return;
+                try {
+                    const { error } = await localSupabase
+                        .from("calls")
+                        .delete()
+                        .eq("id", currentCallId);
+                    if (error) {
+                        alert("Failed to delete call: " + error.message);
+                        return;
+                    }
+                    loadCallsBar();
+                } catch (err) {
+                    alert("An unexpected error occurred.");
+                    console.error(err);
+                }
+                if (callsContextMenu) callsContextMenu.style.display = "none";
+            });
+        }
+
         const newCallSubmitBtn = document.getElementById("newCallSubmitBtn");
         if (newCallSubmitBtn) {
             newCallSubmitBtn.addEventListener("click", async () => {
