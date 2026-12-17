@@ -2657,7 +2657,8 @@
             pointer-events: none;
         }
 
-        /* Dark dispatch/CAD layout inspired by the police console reference */
+        @media not all {
+        /* Disabled previous dispatch/CAD layout experiment */
         body {
             background: #09101f;
             color: #dce7f7;
@@ -2678,12 +2679,13 @@
         }
 
         .status-bar {
-            height: 38px;
-            min-height: 38px;
+            height: 34px;
+            min-height: 34px;
             padding: 0 10px;
             background: #111b2d;
             border-bottom: 1px solid #263650;
             justify-content: flex-start;
+            display: none;
         }
 
         .status-current {
@@ -2714,7 +2716,7 @@
         }
 
         .server-name {
-            top: 10px;
+            top: 9px;
             left: 10px;
             color: #f3f7fd;
             font-size: 11px;
@@ -2730,7 +2732,8 @@
         .supervisor-panel-btn,
         .live-map-btn,
         .panic-floating-button,
-        .police-footer {
+        .police-footer,
+        .server-name {
             display: none !important;
         }
 
@@ -3048,6 +3051,198 @@
             font-size: 10px;
         }
 
+        .cad-topnav {
+            position: fixed;
+            z-index: 700;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 34px;
+            display: grid;
+            grid-template-columns: 230px 1fr auto;
+            align-items: center;
+            background: #111b2d;
+            border-bottom: 1px solid #263650;
+            color: #acbdd3;
+            font-size: 9px;
+        }
+
+        .cad-brand {
+            height: 34px;
+            padding: 11px 10px 0;
+            color: #edf4fc;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .cad-brand span {
+            color: #9aaac0;
+            letter-spacing: .2px;
+        }
+
+        .cad-brand b {
+            margin-left: 4px;
+            padding: 2px 4px;
+            border-radius: 2px;
+            background: #263650;
+            color: #cfdaea;
+            font-size: 8px;
+        }
+
+        .cad-topnav-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .cad-topnav-center i,
+        .cad-filter-right i {
+            color: #7187a4;
+            font-style: normal;
+        }
+
+        .cad-topnav-links {
+            display: flex;
+            align-items: center;
+            height: 34px;
+            gap: 16px;
+            padding-right: 8px;
+        }
+
+        .cad-topnav-links strong {
+            padding: 6px 8px;
+            border-radius: 3px;
+            background: #1a2435;
+            color: #52c4df;
+            font-size: 9px;
+        }
+
+        .cad-filterbar {
+            position: fixed;
+            z-index: 690;
+            top: 34px;
+            left: 0;
+            right: 0;
+            height: 34px;
+            display: grid;
+            grid-template-columns: 248px 1fr 268px;
+            align-items: center;
+            background: #111a2a;
+            border-bottom: 1px solid #263650;
+            color: #d4deeb;
+            font-size: 9px;
+        }
+
+        .cad-filter-left,
+        .cad-filter-calls,
+        .cad-filter-right {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 8px;
+        }
+
+        .cad-filter-left strong,
+        .cad-filter-calls strong {
+            margin-right: auto;
+        }
+
+        .cad-filter-left strong span,
+        .cad-filter-calls strong span {
+            margin-left: 5px;
+            color: #7187a4;
+            font-weight: 500;
+        }
+
+        .cad-filterbar button {
+            height: 24px;
+            border: 0;
+            border-radius: 3px;
+            background: #19243a;
+            color: #9fb0c7;
+            font-size: 9px;
+        }
+
+        .cad-filterbar button.active {
+            background: #263650;
+            color: #edf4fc;
+        }
+
+        .cad-filter-calls {
+            border-left: 1px solid #263650;
+            border-right: 1px solid #263650;
+        }
+
+        .cad-filter-calls button {
+            margin-left: 4px;
+            padding: 0 8px;
+            border: 1px solid #263650;
+            background: #101827;
+            color: #cbd8ea;
+        }
+
+        .cad-filter-calls button.teal {
+            border-color: #2a7e7e;
+            background: #2fb3ad;
+            color: #071612;
+            font-weight: 800;
+        }
+
+        .cad-filter-right {
+            gap: 5px;
+        }
+
+        .cad-filter-right span {
+            padding: 6px 7px;
+            border: 1px solid #263650;
+            border-radius: 3px;
+            background: #101827;
+        }
+
+        .cad-filter-right input {
+            min-width: 0;
+            width: 100%;
+            height: 24px;
+            border: 1px solid #263650;
+            border-radius: 3px;
+            background: #101827;
+            color: #dce7f7;
+            padding: 0 7px;
+            font-size: 9px;
+        }
+
+        .cad-filter-right button {
+            padding: 0 8px;
+            border: 1px solid #263650;
+            background: #263650;
+            color: #edf4fc;
+        }
+
+        .units-bar {
+            top: 72px;
+            height: calc(100vh - 80px);
+        }
+
+        .calls-bar {
+            top: 72px;
+            height: calc(100vh - 80px);
+        }
+
+        .cad-detail-panel {
+            top: 72px;
+            height: calc(100vh - 80px);
+        }
+
+        .units-table tbody {
+            height: calc(100vh - 112px);
+        }
+
+        .bolo-box {
+            display: none !important;
+        }
+
         .bolo-box,
         .calls-context-menu,
         .modal-overlay,
@@ -3064,6 +3259,7 @@
             .cad-detail-panel { width: 210px; }
             .calls-table th:nth-child(6),
             .calls-table td:nth-child(6) { display: none; }
+        }
         }
     </style>
 </head>
@@ -3132,17 +3328,6 @@
             </tbody>
         </table>
     </div>
-
-    <aside class="cad-detail-panel" id="cadDetailPanel">
-        <div class="cad-detail-tabs">
-            <button type="button" class="active">Call</button>
-            <button type="button">Units</button>
-            <button type="button">Linked</button>
-        </div>
-        <div class="cad-detail-content" id="cadDetailContent">
-            <div class="cad-detail-empty">Select a call to view details</div>
-        </div>
-    </aside>
 
     <div class="bolo-box" id="boloBox">
         <div class="bolo-header">
@@ -4312,72 +4497,6 @@ async function loadUnitsBar() {
                 console.error("Failed to load calls:", err);
             }
         }
-
-        (function setupCadPanel() {
-            const callsBody = document.getElementById("callsTableBody");
-            const detail = document.getElementById("cadDetailContent");
-            const tabs = document.querySelectorAll(".cad-detail-tabs button");
-
-            function escapeText(value) {
-                return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            }
-
-            function renderCallDetail(row) {
-                if (!row || !detail) return;
-                const cells = Array.from(row.querySelectorAll("td"));
-                if (cells.length < 6) return;
-                const callNumber = cells[0].textContent.trim();
-                const nature = cells[1].textContent.trim();
-                const location = cells[2].textContent.trim();
-                const postal = cells[3].textContent.trim();
-                const status = cells[4].textContent.trim();
-                const units = cells[5].textContent.trim();
-                const caller = cells[6] ? cells[6].textContent.trim() : "";
-                detail.innerHTML = `
-                    <div class="cad-call-heading">
-                        <span class="cad-priority">P1</span>
-                        <div><strong>${escapeText(nature || "Call " + callNumber)}</strong></div>
-                    </div>
-                    <div class="cad-detail-line"><span>Call</span><span>#${escapeText(callNumber)}</span></div>
-                    <div class="cad-detail-line"><span>Location</span><span>${escapeText(location || "Not specified")}</span></div>
-                    <div class="cad-detail-line"><span>Postal</span><span>${escapeText(postal || "None")}</span></div>
-                    <div class="cad-detail-line"><span>Status</span><span>${escapeText(status)}</span></div>
-                    <div class="cad-detail-line"><span>Caller</span><span>${escapeText(caller || "Anonymous")}</span></div>
-                    <div class="cad-detail-section">
-                        <div class="cad-detail-section-title">Units</div>
-                        ${units ? units.split(",").map(unit => `<span class="cad-unit-chip">${escapeText(unit.trim())}</span>`).join("") : '<div class="cad-detail-empty">No units attached</div>'}
-                    </div>`;
-            }
-
-            if (callsBody) {
-                callsBody.addEventListener("click", (event) => {
-                    const row = event.target.closest("tr");
-                    if (!row || row.querySelector(".calls-empty")) return;
-                    callsBody.querySelectorAll("tr").forEach((item) => item.classList.remove("selected-call"));
-                    row.classList.add("selected-call");
-                    renderCallDetail(row);
-                });
-            }
-
-            tabs.forEach((tab) => {
-                tab.addEventListener("click", () => {
-                    tabs.forEach((item) => item.classList.remove("active"));
-                    tab.classList.add("active");
-                });
-            });
-
-            const unitsBody = document.getElementById("unitsTableBody");
-            if (unitsBody) {
-                const syncUnitRanks = () => {
-                    unitsBody.querySelectorAll("tr").forEach((row) => {
-                        const cells = row.querySelectorAll("td");
-                        if (cells[0] && cells[1]) cells[0].setAttribute("data-rank", cells[1].textContent.trim());
-                    });
-                };
-                syncUnitRanks();
-                new MutationObserver(syncUnitRanks).observe(unitsBody, { childList: true, subtree: true });
-            }
-        })();
 
         document.getElementById("backBtn").addEventListener("click", () => window.close());
 
