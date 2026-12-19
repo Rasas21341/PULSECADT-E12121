@@ -28,22 +28,59 @@ CREATE POLICY "communities_anon_delete" ON communities
     USING (true);
 
 -- ============================================
+-- Fix type mismatches before adding FK constraints
+-- communities.id is bigint; shared_accounts.community_id is text
+-- ============================================
+
+-- Convert shared_accounts.community_id from text to bigint
+ALTER TABLE shared_accounts ALTER COLUMN community_id TYPE bigint USING community_id::bigint;
+
+-- ============================================
 -- Add ON DELETE CASCADE to foreign keys referencing communities
 -- ============================================
 
--- Applications table (already has CASCADE per schema, but ensure it)
+-- Applications table
 ALTER TABLE applications DROP CONSTRAINT IF EXISTS applications_community_id_fkey;
 ALTER TABLE applications ADD CONSTRAINT applications_community_id_fkey
     FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
 
--- Shared accounts table
+-- Shared accounts table (now bigint)
 ALTER TABLE shared_accounts DROP CONSTRAINT IF EXISTS shared_accounts_community_id_fkey;
 ALTER TABLE shared_accounts ADD CONSTRAINT shared_accounts_community_id_fkey
     FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
 
+-- User communities table (user memberships)
+ALTER TABLE user_communities DROP CONSTRAINT IF EXISTS user_communities_community_id_fkey;
+ALTER TABLE user_communities ADD CONSTRAINT user_communities_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
+-- Departments table
+ALTER TABLE departments DROP CONSTRAINT IF EXISTS departments_community_id_fkey;
+ALTER TABLE departments ADD CONSTRAINT departments_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
+-- Vehicles table
+ALTER TABLE vehicles DROP CONSTRAINT IF EXISTS vehicles_community_id_fkey;
+ALTER TABLE vehicles ADD CONSTRAINT vehicles_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
+-- Penal codes table
+ALTER TABLE penal_codes DROP CONSTRAINT IF EXISTS penal_codes_community_id_fkey;
+ALTER TABLE penal_codes ADD CONSTRAINT penal_codes_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
+-- Roles table
+ALTER TABLE roles DROP CONSTRAINT IF EXISTS roles_community_id_fkey;
+ALTER TABLE roles ADD CONSTRAINT roles_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
+-- Documents table
+ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_community_id_fkey;
+ALTER TABLE documents ADD CONSTRAINT documents_community_id_fkey
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
+
 -- ============================================
--- List all foreign keys that reference communities
--- (to verify they all have CASCADE now)
+-- Verify all foreign keys now have CASCADE
 -- ============================================
 SELECT
     con.conname AS constraint_name,
