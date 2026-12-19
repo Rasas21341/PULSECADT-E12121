@@ -1,0 +1,40 @@
+{
+  "name": "pulsecad-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PulseCAD desktop app",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.pulsecad.desktop",
+    "productName": "PulseCAD",
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "../downloads"
+    },
+    "win": {
+      "icon": "../assets/pulsecad.ico",
+      "artifactName": "PulseCAD-Setup.${ext}",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PulseCAD"
+    }
+  }
+}

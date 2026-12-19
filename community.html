@@ -5280,7 +5280,7 @@ async function addDocument(title, departments) {
                             downloadAppBtn.addEventListener("click", (e) => {
                                 e.stopPropagation();
                                 const link = document.createElement("a");
-                                link.href = "https://pulsecad.com/download";
+                                link.href = "/downloads/PulseCAD-Setup.exe";
                                 link.download = "PulseCAD-Setup.exe";
                                 document.body.appendChild(link);
                                 link.click();

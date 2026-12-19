@@ -3,14 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="PulseCAD">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" type="image/png" href="/assets/icon-192.png">
-    <link rel="apple-touch-icon" href="/assets/icon-192.png">
     <title>PulseCAD Revamp</title>
     <style>
         * {
@@ -2255,7 +2247,7 @@ enable-ga="false"
             <button type="button" class="login-btn" id="topbarLoginBtn">Login</button>
             <button type="button" class="login-btn" id="topbarTeamBtn" onclick="location.href='team.html'">Team</button>
             <button type="button" class="login-btn" id="topbarPricingBtn" onclick="document.getElementById('pricingOverlay').style.display='flex'">Pricing</button>
-            <button type="button" class="login-btn" id="topbarDownloadAppBtn">Download App</button>
+            <a href="/downloads/PulseCAD-Setup.exe" download="PulseCAD-Setup.exe" class="login-btn" id="topbarDownloadAppBtn" style="text-decoration:none;">Download App</a>
             <div class="tos-dropdown-wrap">
                 <button type="button" class="features-btn" id="topbarTosBtn">More</button>
                 <button type="button" class="features-btn" id="topbarAdventBtn" style="background:#2563eb;color:#ffffff;border-color:#1d4ed8;">Advent</button>
@@ -5676,63 +5668,6 @@ if (joinCommunityCenteredBtn) {
     <button type="button" class="advent-btn secondary">Close</button>
   </div>
 </div>
-
-<script>
-(function () {
-    var downloadBtn = document.getElementById("topbarDownloadAppBtn");
-    var deferredInstallPrompt = null;
-
-    function isStandalone() {
-        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    }
-
-    function markInstalled() {
-        if (!downloadBtn) return;
-        downloadBtn.textContent = "App Installed";
-        downloadBtn.disabled = true;
-    }
-
-    if (isStandalone()) markInstalled();
-
-    window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-    });
-
-    window.addEventListener("appinstalled", function () {
-        deferredInstallPrompt = null;
-        markInstalled();
-    });
-
-    if (downloadBtn) {
-        downloadBtn.addEventListener("click", async function () {
-            if (isStandalone()) {
-                markInstalled();
-                return;
-            }
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                var choice = await deferredInstallPrompt.userChoice.catch(function () { return null; });
-                deferredInstallPrompt = null;
-                if (choice && choice.outcome === "accepted") markInstalled();
-                return;
-            }
-            var isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
-            window.alert(isIos
-                ? "To install PulseCAD as an app, tap Share, then choose Add to Home Screen."
-                : "To install PulseCAD as an app, open your browser menu and choose Install app or Add to Home screen.");
-        });
-    }
-
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-            navigator.serviceWorker.register("/sw.js").catch(function (err) {
-                console.warn("PulseCAD app install support could not start:", err);
-            });
-        });
-    }
-})();
-</script>
 
 </body>
 </html>
