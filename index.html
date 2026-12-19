@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PulseCAD">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script src="devcode.js"></script>
-<script src="mobile-block.js"></script>
+  <script src="mobile-block.js"></script>
   <title>PulseCAD Setup</title>
   <style>
     html, body { margin: 0; padding: 0; height: 100%; background: #0f1115; color: #e6e6e6; font-family: Segoe UI, sans-serif; }
@@ -13,5 +21,14 @@
 </head>
 <body>
   <iframe id="frame" src="pulsecad-revamp.html"></iframe>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function (err) {
+          console.warn("PulseCAD service worker registration failed:", err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>

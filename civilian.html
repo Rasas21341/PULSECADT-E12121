@@ -3869,6 +3869,97 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
         });
         const licenseCard = document.getElementById("licenseCard");
         if (licenseCard) licenseCard.classList.remove("open");
+
+        // Phone GUI - draggable, opens with F6
+        (function () {
+            const phone = document.createElement("div");
+            phone.id = "civilianPhone";
+            phone.className = "phone-gui";
+            phone.style.display = "none";
+            phone.innerHTML = `
+                <div class="phone-header" id="phoneHeader">
+                    <div class="phone-title">Phone</div>
+                    <button type="button" class="phone-close" id="phoneClose">×</button>
+                </div>
+                <div class="phone-body">
+                    <div class="phone-status">
+                        <div class="phone-signal">📶</div>
+                        <div class="phone-time" id="phoneTime">12:00</div>
+                        <div class="phone-battery">🔋</div>
+                    </div>
+                    <div class="phone-content" id="phoneContent">
+                        <div class="phone-empty">Phone</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(phone);
+
+            const header = document.getElementById("phoneHeader");
+            const closeBtn = document.getElementById("phoneClose");
+            const timeEl = document.getElementById("phoneTime");
+            let isDragging = false;
+            let startX, startY, initialX, initialY;
+
+            function updateTime() {
+                const now = new Date();
+                if (timeEl) timeEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            }
+            setInterval(updateTime, 1000);
+            updateTime();
+
+            function openPhone() {
+                phone.style.display = "flex";
+                phone.style.left = "50%";
+                phone.style.top = "20%";
+                phone.style.transform = "translate(-50%, 0)";
+            }
+
+            function closePhone() {
+                phone.style.display = "none";
+            }
+
+            if (closeBtn) closeBtn.addEventListener("click", closePhone);
+
+            header.addEventListener("mousedown", (e) => {
+                if (e.target === closeBtn) return;
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                const rect = phone.getBoundingClientRect();
+                initialX = rect.left;
+                initialY = rect.top;
+                phone.style.transition = "none";
+                e.preventDefault();
+            });
+
+            window.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                phone.style.left = initialX + dx + "px";
+                phone.style.top = initialY + dy + "px";
+                phone.style.transform = "none";
+            });
+
+            window.addEventListener("mouseup", () => {
+                isDragging = false;
+                phone.style.transition = "";
+            });
+
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "F6") {
+                    e.preventDefault();
+                    if (phone.style.display === "none") openPhone();
+                    else closePhone();
+                }
+            });
+        })();
+
+        document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+            overlay.classList.remove("open");
+        });
+        const licenseCard = document.getElementById("licenseCard");
+        if (licenseCard) licenseCard.classList.remove("open");
     </script>
 </body>
 </html>

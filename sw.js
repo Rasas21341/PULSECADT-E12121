@@ -1,5 +1,14 @@
-const CACHE_NAME = "pulsecad-icons-v1";
+const CACHE_NAME = "pulsecad-v1";
 const ICONS = [
+  "/assets/icon-192.png",
+  "/assets/icon-512.png",
+  "/assets/pulsecad-icon.png"
+];
+const SHELL = [
+  "/",
+  "/index.html",
+  "/pulsecad-revamp.html",
+  "/manifest.webmanifest",
   "/assets/icon-192.png",
   "/assets/icon-512.png",
   "/assets/pulsecad-icon.png"
@@ -8,7 +17,7 @@ const ICONS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ICONS))
+      .then((cache) => cache.addAll([...SHELL, ...ICONS]))
       .catch(() => undefined)
   );
   self.skipWaiting();
@@ -30,9 +39,22 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   const isIcon = url.origin === self.location.origin && url.pathname.startsWith("/assets/icon-");
-  if (!isIcon) return;
+  if (isIcon) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request))
+    );
+    return;
+  }
 
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
+    caches.match(request).then((cached) => {
+      return cached || fetch(request).then((response) => {
+        const responseClone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(request, responseClone);
+        });
+        return response;
+      });
+    }).catch(() => cached || new Response("Offline", { status: 503 }))
   );
 });

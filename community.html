@@ -1164,6 +1164,74 @@
             border-top: 1px solid #f1f5f9;
         }
 
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+        }
+
+        .vehicle-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .vehicle-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        .vehicle-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vehicle-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .vehicle-plate {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .vehicle-model {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 2px 8px;
+            white-space: nowrap;
+        }
+
+        .vehicle-price {
+            font-size: 13px;
+            font-weight: 600;
+            color: #059669;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 2px 8px;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+
+        .vehicle-owner {
+            font-size: 12px;
+            color: #475569;
+            margin-top: 4px;
+        }
+
         .penal-code-actions {
             display: flex;
             gap: 8px;
@@ -2214,6 +2282,33 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="newVehicleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add Vehicle</div>
+                <button class="modal-close" id="newVehicleModalClose" type="button" aria-label="Close">×</</button>
+            </div>
+            <div class="field">
+                <label for="newVehiclePlate">License Plate</label>
+                <input type="text" id="newVehiclePlate" placeholder="e.g., ABC-123" />
+            </div>
+            <div class="field">
+                <label for="newVehicleModel">Model</label>
+                <input type="text" id="newVehicleModel" placeholder="e.g., Ford Crown Victoria" />
+            </div>
+            <div class="field">
+                <label for="newVehicleOwner">Owner</label>
+                <input type="text" id="newVehicleOwner" placeholder="Owner name..." />
+            </div>
+            <div class="field">
+                <label for="newVehiclePrice">Price ($)</label>
+                <input type="number" id="newVehiclePrice" placeholder="0" min="0" step="1" />
+            </div>
+            <button type="button" class="submit-btn" id="newVehicleSubmitBtn">Add Vehicle</button>
+            <div class="modal-error" id="newVehicleError"></div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="newApplicationModal">
         <div class="modal">
             <div class="modal-header">
@@ -2897,10 +2992,14 @@
                                     </div>
                                 </div>
                                 <div class="vehicles-view" id="vehiclesView">
-                                    <div class="members-view-header">
-                                        <div class="members-view-title">Vehicles</div>
-                                        <button type="button" class="members-view-close" id="vehiclesViewClose" aria-label="Close">×</</button>
-                                    </div>
+                                <div class="members-view-header">
+                                    <div class="members-view-title">Vehicles</div>
+                                    <button type="button" class="members-view-close" id="vehiclesViewClose" aria-label="Close">×</</button>
+                                    <button type="button" class="add-department-btn" id="openAddVehicleBtn">
+                                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                        Add Vehicle
+                                    </button>
+                                </div>
                                     <div class="view-body">
                                          <div class="members-view-list" id="vehiclesViewList"></div>
                                      </div>
@@ -5656,7 +5755,127 @@ async function addDocument(title, departments) {
                             };
                         }
 
-                        // Edit Penal Code Modal handler
+                        // Vehicles
+                        const openAddVehicleBtn = document.getElementById("openAddVehicleBtn");
+                        const newVehicleModal = document.getElementById("newVehicleModal");
+                        const newVehiclePlate = document.getElementById("newVehiclePlate");
+                        const newVehicleModel = document.getElementById("newVehicleModel");
+                        const newVehicleOwner = document.getElementById("newVehicleOwner");
+                        const newVehiclePrice = document.getElementById("newVehiclePrice");
+                        const newVehicleSubmitBtn = document.getElementById("newVehicleSubmitBtn");
+                        const newVehicleModalClose = document.getElementById("newVehicleModalClose");
+                        const newVehicleError = document.getElementById("newVehicleError");
+
+                        function openNewVehicleModal() {
+                            if (!newVehicleModal) return;
+                            if (newVehiclePlate) newVehiclePlate.value = "";
+                            if (newVehicleModel) newVehicleModel.value = "";
+                            if (newVehicleOwner) newVehicleOwner.value = "";
+                            if (newVehiclePrice) newVehiclePrice.value = "";
+                            if (newVehicleError) { newVehicleError.textContent = ""; newVehicleError.style.display = "none"; }
+                            newVehicleModal.classList.add("open");
+                        }
+
+                        function closeNewVehicleModal() {
+                            if (newVehicleModal) newVehicleModal.classList.remove("open");
+                        }
+
+                        if (openAddVehicleBtn) {
+                            openAddVehicleBtn.addEventListener("click", openNewVehicleModal);
+                        }
+                        if (newVehicleModalClose) {
+                            newVehicleModalClose.addEventListener("click", closeNewVehicleModal);
+                        }
+                        if (newVehicleModal) {
+                            newVehicleModal.addEventListener("click", (e) => {
+                                if (e.target === newVehicleModal) closeNewVehicleModal();
+                            });
+                        }
+                        if (newVehicleSubmitBtn) {
+                            newVehicleSubmitBtn.onclick = async () => {
+                                const plate = newVehiclePlate ? newVehiclePlate.value.trim() : "";
+                                const model = newVehicleModel ? newVehicleModel.value.trim() : "";
+                                const owner = newVehicleOwner ? newVehicleOwner.value.trim() : "";
+                                const price = newVehiclePrice ? parseInt(newVehiclePrice.value, 10) || 0 : 0;
+                                if (!plate) {
+                                    if (newVehicleError) { newVehicleError.textContent = "License plate is required."; newVehicleError.style.display = "block"; }
+                                    return;
+                                }
+                                closeNewVehicleModal();
+                                await addVehicle(plate, model, owner, price);
+                            };
+                        }
+
+                        async function loadVehicles() {
+                            if (!vehiclesViewList || !localSupabase) return;
+                            vehiclesViewList.innerHTML = '<div class="penal-codes-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><p>No vehicles yet</p><small>Click "Add Vehicle" to add your first vehicle</small></div>';
+                            try {
+                                const { data, error } = await localSupabase
+                                    .from("vehicles")
+                                    .select("*")
+                                    .eq("community_id", id)
+                                    .order("created_at", { ascending: false });
+                                if (error) throw error;
+                                const esc = (t) => (t || '').replace(/</g, '<').replace(/>/g, '>');
+                                if (!Array.isArray(data) || data.length === 0) {
+                                    return;
+                                }
+                                vehiclesViewList.innerHTML = '<div class="vehicles-grid">' + data.map((v) => {
+                                    const plate = esc(v.plate || 'Unknown');
+                                    const model = esc(v.model || '');
+                                    const owner = esc(v.owner || '');
+                                    const price = v.price != null ? Number(v.price).toLocaleString() : '';
+                                    return `
+                                        <div class="vehicle-card" data-vehicle-id="${v.id}">
+                                            <div class="vehicle-header">
+                                                <div class="vehicle-title-row">
+                                                    <span class="vehicle-plate">${plate}</span>
+                                                    ${model ? `<span class="vehicle-model">${model}</span>` : ''}
+                                                    ${price ? `<span class="vehicle-price">$${price}</span>` : ''}
+                                                </div>
+                                                ${owner ? `<div class="vehicle-owner">Owner: ${owner}</div>` : ''}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('') + '</div>';
+                            } catch (err) {
+                                console.error("Failed to load vehicles:", err);
+                                vehiclesViewList.innerHTML = '<div class="penal-codes-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><p>Failed to load vehicles</p><small>Please try again</small></div>';
+                            }
+                        }
+
+                        async function addVehicle(plate, model, owner, price) {
+                            if (!plate || !localSupabase) return;
+                            try {
+                                await localSupabase
+                                    .from("vehicles")
+                                    .insert([{ 
+                                        community_id: id, 
+                                        plate: plate, 
+                                        model: model, 
+                                        owner: owner,
+                                        price: price
+                                    }]);
+                                loadVehicles();
+                            } catch (err) {
+                                alert("Failed to create vehicle: " + (err.message || err));
+                            }
+                        }
+
+                        if (vehiclesBtn && vehiclesView) {
+                            vehiclesBtn.addEventListener("click", (e) => {
+                                e.stopPropagation();
+                                closeAllPages();
+                                vehiclesView.classList.add("open");
+                                loadVehicles();
+                            });
+                        }
+                        if (vehiclesViewClose) {
+                            vehiclesViewClose.addEventListener("click", () => {
+                                vehiclesView.classList.remove("open");
+                            });
+                        }
+
                         const editPenalCodeModal = document.getElementById("editPenalCodeModal");
                         const editPenalCodeId = document.getElementById("editPenalCodeId");
                         const editPenalCodeTitle = document.getElementById("editPenalCodeTitle");
