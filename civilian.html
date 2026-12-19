@@ -3986,7 +3986,30 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
                         <div class="phone-battery">🔋</div>
                     </div>
                     <div class="phone-content" id="phoneContent">
-                        <div class="phone-empty">Phone</div>
+                        <div class="phone-app money-app">
+                            <div class="money-app-header">
+                                <div class="money-app-title">Wallet</div>
+                            </div>
+                            <div class="money-balance-card phone-money-card">
+                                <div class="money-balance-row">
+                                    <span class="money-balance-label">Checking</span>
+                                    <span class="money-balance-value" id="phoneCheckingBal">$0.00</span>
+                                </div>
+                                <div class="money-balance-row">
+                                    <span class="money-balance-label">Savings</span>
+                                    <span class="money-balance-value" id="phoneSavingsBal">$0.00</span>
+                                </div>
+                                <div class="money-balance-row money-balance-total">
+                                    <span class="money-balance-label">Total</span>
+                                    <span class="money-balance-value" id="phoneTotalBal">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="money-empty" id="phoneMoneyEmpty" style="display:none;">
+                                <div class="money-empty-icon">💰</div>
+                                <p>No banking account</p>
+                                <small>Create a civilian to get a wallet.</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
