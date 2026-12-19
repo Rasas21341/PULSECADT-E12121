@@ -761,6 +761,93 @@
             display: flex;
         }
 
+        .money-view {
+            position: fixed;
+            top: 0;
+            left: 280px;
+            right: 0;
+            bottom: 0;
+            background: #ffffff;
+            z-index: 550;
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .money-view.open {
+            display: flex;
+        }
+
+        .money-balance-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+        }
+
+        .money-balance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        .money-balance-row:last-child {
+            border-bottom: none;
+        }
+
+        .money-balance-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .money-balance-value {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .money-balance-total .money-balance-label {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .money-balance-total .money-balance-value {
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .money-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #94a3b8;
+        }
+
+        .money-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .money-empty p {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .money-empty small {
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
         .view-body {
             flex: 1;
             overflow-y: auto;
@@ -2747,6 +2834,12 @@
                                         </button>
                                         <div class="member-list" id="memberList"></div>
                                     </div>
+                                    <div class="btn-dropdown-wrap">
+                                        <button type="button" class="money-btn" id="moneyBtn">
+                                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                            Money
+                                        </button>
+                                    </div>
 <div class="btn-dropdown-wrap">
                                         <button type="button" class="documents-btn" id="documentsBtn">
                                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -3000,11 +3093,38 @@
                                         Add Vehicle
                                     </button>
                                 </div>
-                                    <div class="view-body">
-                                         <div class="members-view-list" id="vehiclesViewList"></div>
-                                     </div>
-                                 </div>
-                                 <div class="members-view" id="applicationsView">
+                                     <div class="view-body">
+                                          <div class="members-view-list" id="vehiclesViewList"></div>
+                                      </div>
+                                  </div>
+                                  <div class="money-view" id="moneyView">
+                                      <div class="members-view-header">
+                                          <div class="members-view-title">Money</div>
+                                          <button type="button" class="members-view-close" id="moneyViewClose" aria-label="Close">×</</button>
+                                      </div>
+                                      <div class="view-body">
+                                          <div class="money-balance-card">
+                                              <div class="money-balance-row">
+                                                  <span class="money-balance-label">Checking</span>
+                                                  <span class="money-balance-value" id="moneyCheckingBal">$0.00</span>
+                                              </div>
+                                              <div class="money-balance-row">
+                                                  <span class="money-balance-label">Savings</span>
+                                                  <span class="money-balance-value" id="moneySavingsBal">$0.00</span>
+                                              </div>
+                                              <div class="money-balance-row money-balance-total">
+                                                  <span class="money-balance-label">Total</span>
+                                                  <span class="money-balance-value" id="moneyTotalBal">$0.00</span>
+                                              </div>
+                                          </div>
+                                          <div class="money-empty" id="moneyEmptyState" style="display:none;">
+                                              <div class="money-empty-icon">💰</div>
+                                              <p>No banking account found.</p>
+                                              <small>Create a civilian in the Civilian app to get a banking account.</small>
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <div class="members-view" id="applicationsView">
                                      <div class="members-view-header">
                                          <div class="members-view-title">Applications</div>
                                          <button type="button" class="members-view-close" id="applicationsViewClose" aria-label="Close">×</</button>
@@ -3039,6 +3159,13 @@
                          const vehiclesView = document.getElementById("vehiclesView");
                          const vehiclesViewList = document.getElementById("vehiclesViewList");
                           const vehiclesViewClose = document.getElementById("vehiclesViewClose");
+                         const moneyBtn = document.getElementById("moneyBtn");
+                         const moneyView = document.getElementById("moneyView");
+                         const moneyViewClose = document.getElementById("moneyViewClose");
+                         const moneyCheckingBal = document.getElementById("moneyCheckingBal");
+                         const moneySavingsBal = document.getElementById("moneySavingsBal");
+                         const moneyTotalBal = document.getElementById("moneyTotalBal");
+                         const moneyEmptyState = document.getElementById("moneyEmptyState");
                           const requestsDropdownToggle = document.getElementById("requestsDropdownToggle");
                          const requestsDropdownMenu = document.getElementById("requestsDropdownMenu");
                          const requestsStatus = document.getElementById("requestsStatus");
@@ -3129,7 +3256,7 @@ if (applicationsBtn && applicationsView) {
                             }
 
 function closeAllPages() {
-                                const allViews = contentEl.querySelectorAll('.members-view, .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view, .licences-view, .vehicles-view, .applications-view, .penal-codes-view, .moderation-view, .training-view');
+                                const allViews = contentEl.querySelectorAll('.members-view, .departments-view, .documents-view, .settings-view, .rosters-view, .roster-editor-view, .roles-view, .licences-view, .vehicles-view, .money-view, .applications-view, .penal-codes-view, .moderation-view, .training-view');
                                 allViews.forEach((v) => { v.classList.remove("open"); });
                             }
 
@@ -5873,6 +6000,85 @@ async function addDocument(title, departments) {
                         if (vehiclesViewClose) {
                             vehiclesViewClose.addEventListener("click", () => {
                                 vehiclesView.classList.remove("open");
+                            });
+                        }
+
+                        // Money app
+                        async function loadMoney() {
+                            if (!moneyView || !localSupabase) return;
+                            moneyCheckingBal.textContent = "$0.00";
+                            moneySavingsBal.textContent = "$0.00";
+                            moneyTotalBal.textContent = "$0.00";
+                            if (moneyEmptyState) moneyEmptyState.style.display = "none";
+
+                            try {
+                                // Find current user's civilian record(s) in this community
+                                let civilianId = null;
+                                if (currentUserId) {
+                                    const { data: civilian } = await localSupabase
+                                        .from("civilians")
+                                        .select("id")
+                                        .eq("user_id", currentUserId)
+                                        .eq("community_id", currentCommunityId)
+                                        .maybeSingle();
+                                    if (civilian) civilianId = civilian.id;
+                                }
+
+                                // Fallback: look up by email
+                                if (!civilianId && currentEmail) {
+                                    const { data: userRow } = await localSupabase
+                                        .from("users")
+                                        .select("id")
+                                        .ilike("email", currentEmail)
+                                        .maybeSingle();
+                                    if (userRow && userRow.id) {
+                                        const { data: civilian } = await localSupabase
+                                            .from("civilians")
+                                            .select("id")
+                                            .eq("user_id", userRow.id)
+                                            .eq("community_id", currentCommunityId)
+                                            .maybeSingle();
+                                        if (civilian) civilianId = civilian.id;
+                                    }
+                                }
+
+                                if (!civilianId) {
+                                    if (moneyEmptyState) moneyEmptyState.style.display = "flex";
+                                    return;
+                                }
+
+                                const { data: banking, error } = await localSupabase
+                                    .from("banking_accounts")
+                                    .select("checking_balance, savings_balance")
+                                    .eq("civilian_id", civilianId)
+                                    .maybeSingle();
+
+                                if (error) throw error;
+
+                                const checking = banking?.checking_balance != null ? Number(banking.checking_balance) : 0;
+                                const savings = banking?.savings_balance != null ? Number(banking.savings_balance) : 0;
+                                const total = checking + savings;
+
+                                if (moneyCheckingBal) moneyCheckingBal.textContent = "$" + checking.toFixed(2);
+                                if (moneySavingsBal) moneySavingsBal.textContent = "$" + savings.toFixed(2);
+                                if (moneyTotalBal) moneyTotalBal.textContent = "$" + total.toFixed(2);
+                            } catch (err) {
+                                console.error("Failed to load money:", err);
+                                if (moneyEmptyState) moneyEmptyState.style.display = "flex";
+                            }
+                        }
+
+                        if (moneyBtn && moneyView) {
+                            moneyBtn.addEventListener("click", (e) => {
+                                e.stopPropagation();
+                                closeAllPages();
+                                moneyView.classList.add("open");
+                                loadMoney();
+                            });
+                        }
+                        if (moneyViewClose) {
+                            moneyViewClose.addEventListener("click", () => {
+                                moneyView.classList.remove("open");
                             });
                         }
 
