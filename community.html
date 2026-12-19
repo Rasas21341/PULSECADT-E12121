@@ -13,11 +13,185 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-body: #ffffff;
+            --bg-surface: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-input: #ffffff;
+            --bg-header: #252525;
+            --text-main: #1a202c;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --success: #15803d;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --sidebar-bg: #f8fafc;
+            --sidebar-border: #e2e8f0;
+            --modal-bg: #ffffff;
+            --modal-border: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --bg-header: #252525;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --shadow: rgba(0, 0, 0, 0.4);
+            --sidebar-bg: #1e293b;
+            --sidebar-border: #334155;
+            --modal-bg: #1e293b;
+            --modal-border: #334155;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #ffffff;
-            color: #1a202c;
+            background: var(--bg-body);
+            color: var(--text-main);
             padding: 40px 24px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        [data-theme="dark"] .sidebar,
+        [data-theme="dark"] .modal,
+        [data-theme="dark"] .members-view-header,
+        [data-theme="dark"] .view-body,
+        [data-theme="dark"] .penal-codes-view,
+        [data-theme="dark"] .vehicles-view,
+        [data-theme="dark"] .money-view,
+        [data-theme="dark"] .departments-view,
+        [data-theme="dark"] .documents-view,
+        [data-theme="dark"] .settings-view,
+        [data-theme="dark"] .roles-view,
+        [data-theme="dark"] .training-view,
+        [data-theme="dark"] .moderation-view {
+            background: var(--bg-surface) !important;
+            border-color: var(--border) !important;
+            color: var(--text-main) !important;
+        }
+
+        [data-theme="dark"] .modal {
+            background: var(--modal-bg) !important;
+        }
+
+        [data-theme="dark"] .sidebar-btn,
+        [data-theme="dark"] .members-btn,
+        [data-theme="dark"] .documents-btn,
+        [data-theme="dark"] .departments-btn,
+        [data-theme="dark"] .money-btn {
+            background: var(--bg-card) !important;
+            border-color: var(--border) !important;
+            color: var(--text-main) !important;
+        }
+
+        [data-theme="dark"] .sidebar-btn:hover,
+        [data-theme="dark"] .members-btn:hover,
+        [data-theme="dark"] .documents-btn:hover,
+        [data-theme="dark"] .departments-btn:hover,
+        [data-theme="dark"] .money-btn:hover {
+            background: var(--bg-surface) !important;
+        }
+
+        [data-theme="dark"] .field input,
+        [data-theme="dark"] .field select,
+        [data-theme="dark"] .field textarea {
+            background: var(--bg-input) !important;
+            border-color: var(--border) !important;
+            color: var(--text-main) !important;
+        }
+
+        [data-theme="dark"] .field label {
+            color: var(--text-muted) !important;
+        }
+
+        [data-theme="dark"] .submit-btn {
+            background: var(--accent) !important;
+        }
+
+        [data-theme="dark"] .submit-btn:hover {
+            background: var(--accent-hover) !important;
+        }
+
+        [data-theme="dark"] .members-view-header,
+        [data-theme="dark"] .modal-header,
+        [data-theme="dark"] .phone-header {
+            border-bottom-color: var(--border) !important;
+        }
+
+        [data-theme="dark"] .member-balance-card,
+        [data-theme="dark"] .vehicle-card,
+        [data-theme="dark"] .penal-code-card {
+            background: var(--bg-card) !important;
+            border-color: var(--border) !important;
+        }
+
+        [data-theme="dark"] .phone-gui {
+            background: #0a0a0a !important;
+            border-color: #2d2d2d !important;
+        }
+
+        [data-theme="dark"] .phone-header {
+            background: #1a1a1a !important;
+            border-bottom-color: #333333 !important;
+        }
+
+        [data-theme="dark"] .phone-body {
+            background: #000000 !important;
+        }
+
+        [data-theme="dark"] .phone-money-card {
+            background: #1a1a1a !important;
+            border-color: #333333 !important;
+        }
+
+        [data-theme="dark"] .phone-money-card .money-balance-row {
+            border-bottom-color: #333333 !important;
+        }
+
+        [data-theme="dark"] .phone-money-card .money-balance-label {
+            color: #aaaaaa !important;
+        }
+
+        [data-theme="dark"] .phone-money-card .money-balance-value {
+            color: #ffffff !important;
+        }
+
+        [data-theme="dark"] .phone-money-card .money-balance-total .money-balance-value {
+            color: #60a5fa !important;
+        }
+
+        [data-theme="dark"] .status {
+            background: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="dark"] .empty {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .member-balance {
+            color: #3b82f6 !important;
+        }
+
+        [data-theme="dark"] .member-balance-row .money-balance-label {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .member-balance-row .money-balance-value {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .member-balance-row.money-balance-total .money-balance-value {
+            color: #60a5fa !important;
         }
 
         .container {
@@ -2909,6 +3083,14 @@
                                             </div>
                                         </div>
                                         <div class="field">
+                                            <label>Theme</label>
+                                            <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                                                <button type="button" class="theme-toggle-btn" id="themeLightBtn" data-theme="light" style="padding:6px 12px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; color:#0f172a; font-size:13px; font-weight:600; cursor:pointer;">Light</button>
+                                                <button type="button" class="theme-toggle-btn" id="themeDarkBtn" data-theme="dark" style="padding:6px 12px; border:1px solid #e2e8f0; border-radius:6px; background:#0f172a; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Dark</button>
+                                            </div>
+                                            <p style="font-size:12px; color:#64748b; margin-top:6px;">Switch between light and dark mode.</p>
+                                        </div>
+                                        <div class="field">
                                             <label>Discord Guild ID</label>
                                             <input type="text" id="discordGuildIdInput" placeholder="Discord server ID" value="${(communityData.discord_guild_id || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" />
                                             <p style="font-size:12px; color:#64748b; margin-top:6px;">Enable Discord role linking for this community. Get your server ID by enabling Developer Mode in Discord and right-clicking your server.</p>
@@ -3170,9 +3352,11 @@
                          const requestsDropdownMenu = document.getElementById("requestsDropdownMenu");
                          const requestsStatus = document.getElementById("requestsStatus");
                          const requestsList = document.getElementById("requestsList");
-                         const settingsBtn = document.getElementById("settingsBtn");
-                         const settingsView = document.getElementById("settingsView");
-                         const settingsViewClose = document.getElementById("settingsViewClose");
+                          const settingsBtn = document.getElementById("settingsBtn");
+                          const settingsView = document.getElementById("settingsView");
+                          const settingsViewClose = document.getElementById("settingsViewClose");
+                          const themeLightBtn = document.getElementById("themeLightBtn");
+                          const themeDarkBtn = document.getElementById("themeDarkBtn");
                          const membersView = document.getElementById("membersView");
                          const membersViewList = document.getElementById("membersViewList");
                          const membersViewClose = document.getElementById("membersViewClose");
@@ -3188,16 +3372,43 @@ const supervisorInput = document.getElementById("supervisorInput");
                           const moderationViewClose = document.getElementById("moderationViewClose");
 
                           if (settingsBtn && settingsView) {
-                             settingsBtn.addEventListener("click", (e) => {
-                                 e.stopPropagation();
-                                 if (settingsView.classList.contains("open")) {
-                                     settingsView.classList.remove("open");
-                                 } else {
-                                     closeAllPages();
-                                     settingsView.classList.add("open");
-                                 }
-                             });
-                         }
+                              settingsBtn.addEventListener("click", (e) => {
+                                  e.stopPropagation();
+                                  if (settingsView.classList.contains("open")) {
+                                      settingsView.classList.remove("open");
+                                  } else {
+                                      closeAllPages();
+                                      settingsView.classList.add("open");
+                                      const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+                                      applyTheme(currentTheme);
+                                  }
+                              });
+                          }
+
+                          // Dark mode toggle
+                          function applyTheme(theme) {
+                              document.documentElement.setAttribute("data-theme", theme);
+                              localStorage.setItem("pulseTheme", theme);
+                              if (themeLightBtn) themeLightBtn.style.background = theme === "light" ? "#fff" : "#334155";
+                              if (themeLightBtn) themeLightBtn.style.color = theme === "light" ? "#0f172a" : "#94a3b8";
+                              if (themeDarkBtn) themeDarkBtn.style.background = theme === "dark" ? "#0f172a" : "#334155";
+                              if (themeDarkBtn) themeDarkBtn.style.color = theme === "dark" ? "#fff" : "#94a3b8";
+                          }
+
+                          if (themeLightBtn) {
+                              themeLightBtn.addEventListener("click", () => applyTheme("light"));
+                          }
+                          if (themeDarkBtn) {
+                              themeDarkBtn.addEventListener("click", () => applyTheme("dark"));
+                          }
+
+                          // Load saved theme on startup
+                          const savedTheme = localStorage.getItem("pulseTheme");
+                          if (savedTheme) {
+                              applyTheme(savedTheme);
+                          } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                              applyTheme("dark");
+                          }
 
                          if (trainingBtn && trainingView) {
                              trainingBtn.addEventListener("click", (e) => {
