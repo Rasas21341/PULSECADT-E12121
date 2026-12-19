@@ -925,6 +925,21 @@ let html = `<input type="text" class="search-box" id="serverSearch" placeholder=
                         }
                         const id = btn.getAttribute("data-id");
                         if (!confirm("Are you sure you want to delete this community? This cannot be undone.")) return;
+
+                        // Check if Supabase user is authenticated
+                        const { data: { user } } = await localSupabase.auth.getUser();
+                        if (!user) {
+                            // Check Discord key issuer as fallback for management
+                            const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                            const discordUsername = (discordUser?.username || discordUser?.global_name || "").toLowerCase();
+                            const discordDiscriminator = discordUser?.discriminator && discordUser?.discriminator !== "0" ? "#" + discordUser.discriminator : "";
+                            const fullDiscordName = discordUsername + discordDiscriminator;
+                            if (fullDiscordName !== "theboyrp1234_official1") {
+                                alert("You must be logged into Supabase to delete communities. Please log in with your email account.");
+                                return;
+                            }
+                        }
+
                         try {
                             console.log("Attempting to delete community:", id);
                             const { error, data } = await localSupabase

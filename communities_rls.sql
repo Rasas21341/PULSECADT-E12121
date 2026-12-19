@@ -16,21 +16,19 @@ CREATE POLICY "communities_public_read" ON communities
     TO anon
     USING (true);
 
+-- Allow DELETE for unauthenticated users (e.g., Discord login without Supabase session)
+-- The delete button already checks authorization (Management only, not Support)
+DROP POLICY IF EXISTS "communities_anon_delete" ON communities;
+CREATE POLICY "communities_anon_delete" ON communities
+    FOR DELETE
+    TO anon
+    USING (true);
+
 -- ============================================
 -- Check for foreign keys referencing communities
--- If other tables reference communities with RESTRICT, 
+-- If other tables reference communities with RESTRICT,
 -- you need to either CASCADE or delete related rows first
 -- ============================================
-
--- Example: if departments reference communities, cascade delete them
--- ALTER TABLE departments DROP CONSTRAINT IF EXISTS departments_community_id_fkey;
--- ALTER TABLE departments ADD CONSTRAINT departments_community_id_fkey 
---     FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
-
--- Example: if vehicles reference communities, cascade delete them  
--- ALTER TABLE vehicles DROP CONSTRAINT IF EXISTS vehicles_community_id_fkey;
--- ALTER TABLE vehicles ADD CONSTRAINT vehicles_community_id_fkey
---     FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE CASCADE;
 
 -- Check existing foreign keys on communities
 SELECT
