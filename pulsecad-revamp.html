@@ -3,16 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="devcode.js"></script>
-<script src="mobile-block.js"></script>
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="PulseCAD">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" type="image/png" href="/assets/icon-192.png">
-    <link rel="apple-touch-icon" href="/assets/icon-192.png">
     <title>PulseCAD Revamp</title>
     <style>
         * {
@@ -28,7 +18,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            color: #e2e8f0;
+            color: #1a202c;
             overflow: hidden;
         }
 
@@ -46,7 +36,7 @@
             text-align: center;
             padding: 60px 32px;
             max-width: 560px;
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(255, 255, 255, 0.95);
             border-radius: 12px;
             border: 1px solid #e2e8f0;
             z-index: 1;
@@ -54,61 +44,22 @@
         }
 
         .trusted-footer {
-            position: fixed;
-            left: 50%;
-            bottom: 22px;
-            transform: translateX(-50%);
-            z-index: 600;
             text-align: center;
-            pointer-events: none;
-        }
-
-        .trusted-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-            font-size: 14px;
+            padding: 18px;
+            font-size: 13px;
             font-weight: 600;
             color: #64748b;
-            white-space: nowrap;
-        }
-
-        .trusted-pill svg {
-            color: #2563eb;
-            flex: none;
-        }
-
-        .trusted-pill strong {
-            color: #0f172a;
-            font-weight: 800;
-        }
-
-        @media (max-width: 620px) {
-            .trusted-footer {
-                bottom: 14px;
-                width: calc(100% - 28px);
-            }
-
-            .trusted-pill {
-                font-size: 13px;
-                padding: 9px 16px;
-            }
         }
 
         .app-banner {
             position: fixed;
-            top: 8px;
+            top: 14px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 700;
             max-width: 1100px;
             width: calc(100% - 28px);
-            padding: 6px 16px;
+            padding: 11px 26px;
             border-radius: 999px;
             background: #fef3c7;
             border: 1px solid #f59e0b;
@@ -116,7 +67,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-size: 12.5px;
+            font-size: 14px;
             font-weight: 500;
             color: #92400e;
         }
@@ -174,22 +125,22 @@
 
         .topbar {
             position: fixed;
-            top: 10px;
+            top: 60px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
             z-index: 600;
         }
 
         .pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 3px 8px 3px 3px;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             color: #0f172a;
             background: #ffffff;
@@ -198,17 +149,17 @@
         }
 
         .pill img {
-            width: 24px;
-            height: 24px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             object-fit: cover;
         }
 
         .changelogs-btn {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #2563eb;
             background: #eff6ff;
@@ -223,9 +174,9 @@
 
         .login-btn {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #ffffff;
             background: #2563eb;
@@ -240,15 +191,15 @@
 
         .features-btn {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #0f172a;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             cursor: pointer;
-            margin-right: 6px;
+            margin-right: 8px;
         }
 
         .features-btn:hover {
@@ -314,9 +265,9 @@
 
         .pro-btn {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             color: #0f172a;
             background: linear-gradient(135deg, #fbbf24, #f59e0b);
@@ -388,8 +339,8 @@
 
         .topbar-right {
             position: fixed;
-            top: 10px;
-            right: 16px;
+            top: 24px;
+            right: 24px;
             z-index: 600;
         }
 
@@ -402,12 +353,12 @@
         }
 
         .user-email {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #334155;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
             cursor: pointer;
@@ -423,12 +374,12 @@
         .support-ticket-btn {
             display: inline-flex;
             align-items: center;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #2563eb;
             background: #eff6ff;
             border: 1px solid #bfdbfe;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
             cursor: pointer;
             white-space: nowrap;
@@ -727,12 +678,12 @@
         .premium-count {
             display: inline-flex;
             align-items: center;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             color: #854d0e;
             background: #fef9c3;
             border: 1px solid #fde68a;
-            padding: 4px 9px;
+            padding: 6px 12px;
             border-radius: 999px;
             user-select: none;
             flex: 0 0 auto;
@@ -1061,12 +1012,12 @@
 
         .top-left-logo {
             position: fixed;
-            top: 10px;
-            left: 16px;
+            top: 24px;
+            left: 24px;
             z-index: 800;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             color: #ffffff;
             -webkit-user-drag: none;
             pointer-events: auto;
@@ -1077,15 +1028,15 @@
         }
 
         .top-left-logo img {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
             object-fit: contain;
             filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
         }
 
         .top-left-logo-text {
-            font-size: 18px;
+            font-size: 25px;
             font-weight: 800;
             line-height: 1;
             letter-spacing: -0.5px;
@@ -1127,8 +1078,8 @@
 
         .top-actions {
             position: fixed;
-            top: 52px;
-            right: max(16px, calc((100% - 780px) / 2));
+            top: 88px;
+            right: max(24px, calc((100% - 780px) / 2));
             z-index: 511;
             display: flex;
             gap: 8px;
@@ -1159,8 +1110,8 @@
 
         .top-actions .create-community-centered-btn,
         .top-actions .join-community-centered-btn {
-            padding: 5px 10px;
-            font-size: 11.5px;
+            padding: 6px 12px;
+            font-size: 12px;
         }
 
         .top-actions .join-community-centered-btn {
@@ -1192,7 +1143,7 @@
             }
 
             .top-actions {
-                top: 48px;
+                top: 68px;
                 right: 12px;
             }
         }
@@ -1215,7 +1166,7 @@
 
         .panels-manage-card {
             position: fixed;
-            top: 104px;
+            top: 142px;
             left: 50%;
             transform: translateX(-50%);
             width: min(780px, calc(100% - 48px));
@@ -1272,7 +1223,7 @@
 
         @media (max-width: 560px) {
             .panels-manage-card {
-                top: 86px;
+                top: 100px;
                 width: calc(100% - 24px);
                 padding: 18px 14px 22px;
             }
@@ -1738,9 +1689,9 @@
 
         .pro-btn {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             color: #2563eb;
             background: #eff6ff;
@@ -2127,7 +2078,7 @@
           .advent-modal {
               background: #ffffff;
               border-radius: 16px;
-            border: 1px solid #334155;
+              border: 1px solid #e2e8f0;
               padding: 22px;
               width: 100%;
               max-width: 360px;
@@ -2296,7 +2247,7 @@ enable-ga="false"
             <button type="button" class="login-btn" id="topbarLoginBtn">Login</button>
             <button type="button" class="login-btn" id="topbarTeamBtn" onclick="location.href='team.html'">Team</button>
             <button type="button" class="login-btn" id="topbarPricingBtn" onclick="document.getElementById('pricingOverlay').style.display='flex'">Pricing</button>
-            <button type="button" class="login-btn" id="topbarDownloadAppBtn">Download App</button>
+            <a href="/downloads/PulseCAD-Setup.exe" download="PulseCAD-Setup.exe" class="login-btn" id="topbarDownloadAppBtn" style="text-decoration:none;">Download App</a>
             <div class="tos-dropdown-wrap">
                 <button type="button" class="features-btn" id="topbarTosBtn">More</button>
                 <button type="button" class="features-btn" id="topbarAdventBtn" style="background:#2563eb;color:#ffffff;border-color:#1d4ed8;">Advent</button>
@@ -2387,12 +2338,18 @@ enable-ga="false"
             </div>
         </div>
     </div>
-    <div class="trusted-footer" id="trustedFooter" style="display:none;" role="note" aria-label="Trusted by Servers">
-        <span class="trusted-pill">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-            Trusted by <strong>Servers</strong>
-        </span>
-    </div>
+    <div class="container" style="display:none;">
+        <h1>PulseCAD Revamp</h1>
+        <p>We are actively working on the PulseCAD Revamp. Updates are in progress.</p>
+        <span class="status"><span class="status-dot"></span>In Progress</span>
+
+        <div class="advent-calendar">
+            <div class="advent-title">🎄 Holiday Advent Calendar — 13 Days</div>
+            <div class="advent-release-note" id="adventReleaseNote" style="display:none;">🎨 Department Colors arrive today at 10:30 AM EST</div>
+            <div class="advent-grid" id="adventGrid" style="display:none;"></div>
+            <button type="button" class="advent-open-btn" id="adventOpenBtn">Open Advent Calendar</button>
+        </div>
+</div>
     
     <div class="logged-in-screen" id="loggedInScreen">
         <div class="top-actions">
@@ -4046,7 +4003,7 @@ if (loggedInScreen) loggedInScreen.classList.add("open");
             if (topLeftLogo) topLeftLogo.classList.add("visible");
                const trustedFooter = document.getElementById("trustedFooter");
               if (trustedFooter) trustedFooter.style.display = "none";
-              if (topbar) topbar.style.top = "10px";
+              if (topbar) topbar.style.top = "24px";
               updatePremiumUI();
           }
 
@@ -4058,7 +4015,7 @@ if (loggedInScreen) loggedInScreen.classList.add("open");
             const loggedInScreen = document.getElementById("loggedInScreen");
             const settingsScreen = document.getElementById("settingsScreen");
              const topLeftLogo = document.getElementById("topLeftLogo");
-             if (topbar) { topbar.style.display = "block"; topbar.style.top = "10px"; }
+             if (topbar) { topbar.style.display = "block"; topbar.style.top = "60px"; }
              if (topbarLoginBtn) topbarLoginBtn.textContent = "Login";
              if (userDropdown) userDropdown.style.display = "none";
 if (loggedInScreen) loggedInScreen.classList.remove("open");
@@ -5574,8 +5531,23 @@ if (joinCommunityCenteredBtn) {
             });
         }
 
-        // Snow animation
+        // Snow animation (only when logged in)
         async function initSnow() {
+            let loggedIn = false;
+            if (localSupabase) {
+                try {
+                    const { data: { user } } = await localSupabase.auth.getUser();
+                    if (user?.email) loggedIn = true;
+                } catch (err) { /* ignore */ }
+            }
+            if (!loggedIn) {
+                try {
+                    const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                    if (discordUser?.email) loggedIn = true;
+                } catch (err) { /* ignore */ }
+            }
+            if (!loggedIn) return;
+
             const snowCanvas = document.getElementById("snowCanvas");
             if (!snowCanvas) return;
             const ctx = snowCanvas.getContext("2d");
@@ -5696,63 +5668,6 @@ if (joinCommunityCenteredBtn) {
     <button type="button" class="advent-btn secondary">Close</button>
   </div>
 </div>
-
-<script>
-(function () {
-    var downloadBtn = document.getElementById("topbarDownloadAppBtn");
-    var deferredInstallPrompt = null;
-
-    function isStandalone() {
-        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    }
-
-    function markInstalled() {
-        if (!downloadBtn) return;
-        downloadBtn.textContent = "App Installed";
-        downloadBtn.disabled = true;
-    }
-
-    if (isStandalone()) markInstalled();
-
-    window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-    });
-
-    window.addEventListener("appinstalled", function () {
-        deferredInstallPrompt = null;
-        markInstalled();
-    });
-
-    if (downloadBtn) {
-        downloadBtn.addEventListener("click", async function () {
-            if (isStandalone()) {
-                markInstalled();
-                return;
-            }
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                var choice = await deferredInstallPrompt.userChoice.catch(function () { return null; });
-                deferredInstallPrompt = null;
-                if (choice && choice.outcome === "accepted") markInstalled();
-                return;
-            }
-            var isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
-            window.alert(isIos
-                ? "To install PulseCAD as an app, tap Share, then choose Add to Home Screen."
-                : "To install PulseCAD as an app, open your browser menu and choose Install app or Add to Home screen.");
-        });
-    }
-
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-            navigator.serviceWorker.register("/sw.js").catch(function (err) {
-                console.warn("PulseCAD app install support could not start:", err);
-            });
-        });
-    }
-})();
-</script>
 
 </body>
 </html>
