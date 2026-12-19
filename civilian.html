@@ -4124,11 +4124,72 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
             setInterval(updateTime, 1000);
             updateTime();
 
+            async function loadPhoneMoney() {
+                const checkingEl = document.getElementById("phoneCheckingBal");
+                const savingsEl = document.getElementById("phoneSavingsBal");
+                const totalEl = document.getElementById("phoneTotalBal");
+                const emptyEl = document.getElementById("phoneMoneyEmpty");
+                const cardEl = phone.querySelector(".phone-money-card");
+                if (!checkingEl || !savingsEl || !totalEl) return;
+
+                checkingEl.textContent = "$0.00";
+                savingsEl.textContent = "$0.00";
+                totalEl.textContent = "$0.00";
+                if (emptyEl) emptyEl.style.display = "none";
+                if (cardEl) cardEl.style.display = "block";
+
+                if (!localSupabase) {
+                    if (emptyEl) emptyEl.style.display = "flex";
+                    if (cardEl) cardEl.style.display = "none";
+                    return;
+                }
+
+                try {
+                    let civilianId = currentCivilianId || null;
+                    if (!civilianId && bankingIdInput && bankingIdInput.value.trim() && bankingIdInput.value.trim() !== "LC-00000") {
+                        const { data: acct } = await localSupabase
+                            .from("banking_accounts")
+                            .select("civilian_id, checking_balance, savings_balance")
+                            .eq("banking_id", bankingIdInput.value.trim())
+                            .limit(1)
+                            .maybeSingle();
+                        if (acct && acct.civilian_id) civilianId = acct.civilian_id;
+                    }
+
+                    if (!civilianId) {
+                        if (emptyEl) emptyEl.style.display = "flex";
+                        if (cardEl) cardEl.style.display = "none";
+                        return;
+                    }
+
+                    const { data: banking, error } = await localSupabase
+                        .from("banking_accounts")
+                        .select("checking_balance, savings_balance")
+                        .eq("civilian_id", civilianId)
+                        .maybeSingle();
+
+                    if (error) throw error;
+
+                    const checking = banking?.checking_balance != null ? Number(banking.checking_balance) : 0;
+                    const savings = banking?.savings_balance != null ? Number(banking.savings_balance) : 0;
+                    const total = checking + savings;
+
+                    checkingEl.textContent = "$" + checking.toFixed(2);
+                    savingsEl.textContent = "$" + savings.toFixed(2);
+                    totalEl.textContent = "$" + total.toFixed(2);
+                } catch (err) {
+                    console.error("Failed to load phone money:", err);
+                    if (emptyEl) emptyEl.style.display = "flex";
+                    if (cardEl) cardEl.style.display = "none";
+                }
+            }
+
             function openPhone() {
                 phone.style.display = "flex";
                 phone.style.left = "50%";
                 phone.style.top = "20%";
                 phone.style.transform = "translate(-50%, 0)";
+                loadPhoneMoney();
             }
 
             function resetPhone() {
