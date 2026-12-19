@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="devcode.js"></script>
+<script src="mobile-block.js"></script>
     <title>Document - PulseCAD</title>
     <style>
         * {
@@ -536,12 +538,37 @@
         .doc-bullets {
             margin: 8px 0 0 0;
             padding-left: 20px;
+            list-style: disc;
         }
 
         .doc-bullets li {
             margin-bottom: 6px;
             color: #334155;
             line-height: 1.6;
+        }
+
+        .doc-bullets li::marker {
+            color: var(--doc-bullet-color, #2563eb);
+        }
+
+        .doc-bullet-color {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .doc-bullet-color input[type="color"] {
+            width: 32px;
+            height: 28px;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
         }
 
         .doc-bullet-toolbar {
@@ -707,6 +734,37 @@
         }
 
         .doc-note-textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+        .doc-note-color-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            margin-right: auto;
+        }
+
+        .doc-note-color-wrap input[type="color"] {
+            width: 32px;
+            height: 28px;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .doc-note-color-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            vertical-align: middle;
+        }
 
         .doc-note-actions {
             display: flex;
@@ -1121,6 +1179,10 @@
                 <div id="editMode" style="display:none;">
                     <div class="doc-bullet-toolbar">
                         <button type="button" class="doc-bullet-btn" id="bulletsBtn" title="Toggle bullet points">• Bullets</button>
+                        <label class="doc-bullet-color" title="Bullet dot color">
+                            <input type="color" id="bulletColorInput" value="#2563eb" aria-label="Bullet dot color" />
+                            <span>Dot color</span>
+                        </label>
                         <button type="button" class="doc-bullet-btn" id="dropdownBtn" title="Insert collapsible dropdown">▾ Dropdown</button>
                     </div>
                     <input type="text" class="doc-title-input" id="editTitle" placeholder="Page name..." />
@@ -1141,6 +1203,11 @@
                                 </label>
                             </div>
                             <textarea class="doc-note-textarea" id="noteComposerText" placeholder="Write a note message..."></textarea>
+                            <div class="doc-note-composer-row">
+                                <label class="doc-note-color-wrap" style="margin-right:0;">Note color
+                                    <input type="color" id="noteComposerColor" value="#ef4444" title="Note color — saved with the document" />
+                                </label>
+                            </div>
                             <div class="doc-note-composer-actions">
                                 <button type="button" class="btn" id="noteComposerCancelBtn">Cancel</button>
                                 <button type="button" class="btn primary" id="noteComposerAddBtn">Add Note</button>
@@ -1174,6 +1241,10 @@
 <div class="doc-theme-row">
              <label for="themeAccent">Accent</label>
              <input type="color" id="themeAccent" value="#2563eb" />
+         </div>
+         <div class="doc-theme-row">
+             <label for="themeBulletColor">Bullet dots</label>
+             <input type="color" id="themeBulletColor" value="#2563eb" />
          </div>
 
          <div class="doc-theme-section-label">Sidebar</div>
@@ -1243,10 +1314,12 @@
         const noteTargetPage = document.getElementById("noteTargetPage");
         const noteTargetPosition = document.getElementById("noteTargetPosition");
         const noteComposerText = document.getElementById("noteComposerText");
+        const noteComposerColor = document.getElementById("noteComposerColor");
         const noteComposerAddBtn = document.getElementById("noteComposerAddBtn");
         const noteComposerCancelBtn = document.getElementById("noteComposerCancelBtn");
         const pendingNotesList = document.getElementById("pendingNotesList");
         const bulletsBtn = document.getElementById("bulletsBtn");
+        const bulletColorInput = document.getElementById("bulletColorInput");
         const dropdownBtn = document.getElementById("dropdownBtn");
         const editBtn = document.getElementById("editBtn");
         const saveBtn = document.getElementById("saveBtn");
@@ -1259,6 +1332,7 @@
 const themeBg = document.getElementById("themeBg");
          const themeText = document.getElementById("themeText");
          const themeAccent = document.getElementById("themeAccent");
+         const themeBulletColor = document.getElementById("themeBulletColor");
          const themeSidebarBg = document.getElementById("themeSidebarBg");
          const themeSidebarText = document.getElementById("themeSidebarText");
          const themeSidebarAccent = document.getElementById("themeSidebarAccent");
@@ -1272,12 +1346,13 @@ const themeBg = document.getElementById("themeBg");
          let pages = [];
          let selectedId = null;
          let isOwner = false;
+         let canEditDocuments = false;
          let editing = false;
          let pendingNotes = [];
          let draggedNoteItem = null;
          let draggedNoteSource = null;
          let currentCommunityName = "";
-         let currentTheme = { bg: "", text: "", accent: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
+         let currentTheme = { bg: "", text: "", accent: "", bulletColor: "", sidebarBg: "", sidebarText: "", sidebarAccent: "" };
          let searchTerm = "";
          let showingOverview = true;
 
@@ -1750,7 +1825,12 @@ const themeBg = document.getElementById("themeBg");
                 pageNotes.forEach((note) => {
                     const caution = document.createElement("div");
                     caution.className = "doc-caution";
-                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(note)}`;
+                    if (note.color) {
+                        caution.style.background = note.color + "26";
+                        caution.style.borderColor = note.color;
+                        caution.style.color = darkenHexColor(note.color, 0.55);
+                    }
+                    caution.innerHTML = `<span class="doc-caution-icon">⚠</span>${escapeHtml(note.text)}`;
                     viewContent.parentNode.insertBefore(caution, anchorNode.nextSibling);
                     anchorNode = caution;
                 });
@@ -1760,12 +1840,34 @@ const themeBg = document.getElementById("themeBg");
             buildWatermark(getWatermarkText());
         }
 
+        function normalizeHexColor(color) {
+            return /^#[0-9a-f]{6}$/i.test(color || "") ? String(color).toLowerCase() : "";
+        }
+
+        function darkenHexColor(hex, factor) {
+            const clean = normalizeHexColor(hex);
+            if (!clean) return "";
+            const num = parseInt(clean.slice(1), 16);
+            const r = Math.round(((num >> 16) & 255) * factor);
+            const g = Math.round(((num >> 8) & 255) * factor);
+            const b = Math.round((num & 255) * factor);
+            return "rgb(" + r + ", " + g + ", " + b + ")";
+        }
+
+        function normalizeNote(note) {
+            if (typeof note === "string") return { text: note, color: "" };
+            if (note && typeof note === "object") {
+                return { text: String(note.text || ""), color: normalizeHexColor(note.color) };
+            }
+            return { text: "", color: "" };
+        }
+
         function getPageNotes(page) {
             if (!page) return [];
             if (Array.isArray(page.notes)) {
-                return page.notes.map((n) => String(n)).filter((n) => n.trim() !== "");
+                return page.notes.map(normalizeNote).filter((n) => n.text.trim() !== "");
             }
-            return page.notes && String(page.notes).trim() ? [String(page.notes)] : [];
+            return page.notes && String(page.notes).trim() ? [{ text: String(page.notes), color: "" }] : [];
         }
 
         function attachNoteDragHandle(handle, item, source) {
@@ -1822,7 +1924,8 @@ const themeBg = document.getElementById("themeBg");
             });
         }
 
-        function createNoteItem(text) {
+        function createNoteItem(noteInput) {
+            const note = normalizeNote(noteInput);
             const item = document.createElement("div");
             item.className = "doc-note-item";
             const handle = document.createElement("span");
@@ -1832,7 +1935,25 @@ const themeBg = document.getElementById("themeBg");
             const textarea = document.createElement("textarea");
             textarea.className = "doc-note-textarea";
             textarea.placeholder = "Write a note...";
-            textarea.value = text || "";
+            textarea.value = note.text || "";
+            const colorLabel = document.createElement("label");
+            colorLabel.className = "doc-note-color-wrap";
+            colorLabel.title = "Note color — saved in the database with the document";
+            const colorInput = document.createElement("input");
+            colorInput.type = "color";
+            colorInput.className = "doc-note-color";
+            colorInput.value = note.color || "#f59e0b";
+            colorInput.setAttribute("aria-label", "Note color");
+            const colorText = document.createElement("span");
+            colorText.textContent = "Color";
+            colorLabel.append(colorInput, colorText);
+            const applyPreview = () => {
+                const c = normalizeHexColor(colorInput.value);
+                textarea.style.background = c ? c + "1a" : "";
+                textarea.style.borderColor = c || "";
+            };
+            colorInput.addEventListener("input", applyPreview);
+            if (note.color) applyPreview();
             const actions = document.createElement("div");
             actions.className = "doc-note-actions";
             const upBtn = document.createElement("button");
@@ -1859,7 +1980,7 @@ const themeBg = document.getElementById("themeBg");
             delBtn.className = "doc-note-delete";
             delBtn.textContent = "Delete";
             delBtn.addEventListener("click", () => item.remove());
-            actions.append(upBtn, downBtn, delBtn);
+            actions.append(colorLabel, upBtn, downBtn, delBtn);
             attachNoteDragHandle(handle, item, "edit");
             item.append(handle, textarea, actions);
             return item;
@@ -1884,7 +2005,7 @@ const themeBg = document.getElementById("themeBg");
             else if (pending.positionType === "after") idx = (pending.afterIndex || 0) + 1 + already;
             else idx = list.length;
             idx = Math.max(0, Math.min(idx, list.length));
-            list.splice(idx, 0, pending.text);
+            list.splice(idx, 0, { text: String(pending.text || ""), color: normalizeHexColor(pending.color) });
             offsets[key] = already + 1;
         }
 
@@ -1908,7 +2029,8 @@ const themeBg = document.getElementById("themeBg");
             addOpt("top", "At top");
             if (entry) {
                 effectiveNotesForPage(entry).forEach((note, i) => {
-                    addOpt("after:" + i, "After note " + (i + 1) + ": " + (note.length > 28 ? note.slice(0, 28) + "…" : note));
+                    const noteText = note && note.text ? note.text : String(note || "");
+                    addOpt("after:" + i, "After note " + (i + 1) + ": " + (noteText.length > 28 ? noteText.slice(0, 28) + "…" : noteText));
                 });
             }
             addOpt("bottom", "At bottom");
@@ -1953,7 +2075,17 @@ const themeBg = document.getElementById("themeBg");
                 meta.textContent = (entry ? (entry.title || "Untitled") : "Unknown page") + " · " + pendingPositionLabel(p);
                 const textEl = document.createElement("div");
                 textEl.className = "doc-note-pending-text";
-                textEl.textContent = p.text;
+                const pendingColor = normalizeHexColor(p.color);
+                if (pendingColor) {
+                    const dot = document.createElement("span");
+                    dot.className = "doc-note-color-dot";
+                    dot.style.background = pendingColor;
+                    textEl.appendChild(dot);
+                    textEl.style.background = pendingColor + "1a";
+                    textEl.style.borderRadius = "6px";
+                    textEl.style.padding = "4px 6px";
+                }
+                textEl.appendChild(document.createTextNode(p.text));
                 const actions = document.createElement("div");
                 actions.className = "doc-note-actions";
                 const upBtn = document.createElement("button");
@@ -2011,7 +2143,7 @@ const themeBg = document.getElementById("themeBg");
                 afterIndex = Number(posVal.slice(6));
                 if (Number.isNaN(afterIndex)) afterIndex = null;
             }
-            pendingNotes.push({ pageId: noteTargetPage.value, positionType, afterIndex, text });
+            pendingNotes.push({ pageId: noteTargetPage.value, positionType, afterIndex, text, color: noteComposerColor ? normalizeHexColor(noteComposerColor.value) : "" });
             if (noteComposerText) {
                 noteComposerText.value = "";
                 noteComposerText.focus();
@@ -2066,12 +2198,14 @@ const themeBg = document.getElementById("themeBg");
                 }
                 const ta = draggedNoteItem.querySelector(".doc-note-textarea");
                 const text = ta ? ta.value.trim() : "";
+                const colorInput = draggedNoteItem.querySelector(".doc-note-color");
+                const color = colorInput ? normalizeHexColor(colorInput.value) : "";
                 draggedNoteItem.remove();
                 if (!text) {
                     showStatus("Empty note removed.", "error");
                     return true;
                 }
-                pendingNotes.push({ pageId: targetEntry.id, positionType: "bottom", afterIndex: null, text });
+                pendingNotes.push({ pageId: targetEntry.id, positionType: "bottom", afterIndex: null, text, color });
             } else if (draggedNoteSource === "pending") {
                 const idx = Number(draggedNoteItem.dataset.pendingIndex);
                 if (!pendingNotes[idx]) return false;
@@ -2090,14 +2224,25 @@ const themeBg = document.getElementById("themeBg");
 
         function collectEditNotes() {
             if (!editNotesList) return [];
-            return Array.from(editNotesList.querySelectorAll(".doc-note-textarea"))
-                .map((ta) => ta.value.trim())
-                .filter(Boolean);
+            return Array.from(editNotesList.querySelectorAll(".doc-note-item"))
+                .map((item) => {
+                    const ta = item.querySelector(".doc-note-textarea");
+                    const colorInput = item.querySelector(".doc-note-color");
+                    return {
+                        text: ta ? ta.value.trim() : "",
+                        color: colorInput ? normalizeHexColor(colorInput.value) : ""
+                    };
+                })
+                .filter((n) => n.text !== "");
         }
 
         function enterEditMode() {
             const page = getSelected();
             if (!page) return;
+            if (!canEditDocuments) {
+                showStatus("You don't have permission to edit this document. Only the community creator or a role with the Documents permission can edit it.", "error");
+                return;
+            }
             showingOverview = false;
             editing = true;
             if (editTitle) editTitle.value = page.title || "";
@@ -2125,6 +2270,7 @@ const themeBg = document.getElementById("themeBg");
         }
 
         async function persistPages() {
+            if (!canEditDocuments) return false;
             if (!localSupabase || !currentDoc) return false;
             const { error } = await localSupabase
                 .from("documents")
@@ -2140,6 +2286,10 @@ const themeBg = document.getElementById("themeBg");
         async function savePage() {
             const page = getSelected();
             if (!page) return;
+            if (!canEditDocuments) {
+                showStatus("You don't have permission to edit this document.", "error");
+                return;
+            }
             const newTitle = editTitle ? editTitle.value.trim() : "";
             const newContent = editContent ? editContent.value : "";
             if (!newTitle) {
@@ -2165,33 +2315,76 @@ const themeBg = document.getElementById("themeBg");
             }
         }
 
+        function getCursorLineRange(ta) {
+            const val = ta.value || "";
+            const start = ta.selectionStart == null ? 0 : ta.selectionStart;
+            const end = ta.selectionEnd == null ? start : ta.selectionEnd;
+            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+            const blockEnd = end > start ? Math.max(start, end - 1) : start;
+            let lineEnd = val.indexOf("\n", blockEnd);
+            if (lineEnd === -1) lineEnd = val.length;
+            return { val, start, end, lineStart, lineEnd };
+        }
+
+        function updateBulletsBtnState() {
+            if (!bulletsBtn || !editContent) return;
+            const range = getCursorLineRange(editContent);
+            const line = range.val.slice(range.lineStart, range.lineEnd);
+            bulletsBtn.classList.toggle("active", /^\s*[•-](\s|$)/.test(line));
+        }
+
         function toggleBullets() {
             const ta = editContent;
             if (!ta) return;
-            const val = ta.value;
-            const start = ta.selectionStart;
-            const end = ta.selectionEnd;
-            const before = val.slice(0, start);
-            const after = val.slice(end);
-            const sel = val.slice(start, end);
-
-            const lines = sel.split("\n");
-            const hasBullets = lines.every((l) => l.trim() === "" || /^\s*•\s/.test(l) || /^\s*-\s/.test(l));
+            const range = getCursorLineRange(ta);
+            const block = range.val.slice(range.lineStart, range.lineEnd);
+            const lines = block.split("\n");
+            const nonEmpty = lines.filter((l) => l.trim() !== "");
+            const hasBullets = nonEmpty.length > 0 && nonEmpty.every((l) => /^\s*[•-](\s|$)/.test(l));
 
             const toggled = lines.map((l) => {
-                const trimmed = l.trim();
-                if (trimmed === "") return l;
-                if (hasBullets) {
-                    return l.replace(/^\s*(•|-)\s*/, "");
+                if (l.trim() === "") {
+                    return lines.length === 1 && !hasBullets ? "• " : l;
                 }
-                return "• " + l;
+                if (hasBullets) {
+                    return l.replace(/^\s*[•-]\s*/, "");
+                }
+                return "• " + l.replace(/^\s*[•-]\s*/, "");
             });
 
-            const newVal = before + toggled.join("\n") + after;
-            ta.value = newVal;
+            ta.value = range.val.slice(0, range.lineStart) + toggled.join("\n") + range.val.slice(range.lineEnd);
             ta.focus();
-            const newStart = start + toggled[0].length - lines[0].length;
-            ta.setSelectionRange(newStart, newStart + (toggled.join("\n").length - sel.length));
+            const cursor = lines.length === 1 && block.trim() === ""
+                ? range.lineStart + 2
+                : range.lineStart + toggled.join("\n").length;
+            ta.setSelectionRange(cursor, cursor);
+            updateBulletsBtnState();
+        }
+
+        function handleBulletEnter(event) {
+            if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+            const ta = editContent;
+            if (!ta || ta.selectionStart == null) return;
+            const pos = ta.selectionStart;
+            const val = ta.value || "";
+            const lineStart = val.lastIndexOf("\n", pos - 1) + 1;
+            let lineEnd = val.indexOf("\n", pos);
+            if (lineEnd === -1) lineEnd = val.length;
+            const line = val.slice(lineStart, lineEnd);
+            const match = line.match(/^(\s*)[•-]\s*(.*)$/);
+            if (!match) return;
+            const indent = match[1] || "";
+            event.preventDefault();
+            if (!match[2].trim()) {
+                ta.value = val.slice(0, lineStart) + indent + "\n" + val.slice(lineEnd);
+                const cursor = lineStart + indent.length + 1;
+                ta.setSelectionRange(cursor, cursor);
+            } else {
+                ta.value = val.slice(0, pos) + "\n" + indent + "• " + val.slice(ta.selectionEnd == null ? pos : ta.selectionEnd);
+                const cursor = pos + 1 + indent.length + 2;
+                ta.setSelectionRange(cursor, cursor);
+            }
+            updateBulletsBtnState();
         }
 
         function toggleDropdown() {
@@ -2299,6 +2492,8 @@ sw.addEventListener("click", () => {
                      if (themeSidebarBg) themeSidebarBg.value = p.sidebarBg || p.bg;
                      if (themeSidebarText) themeSidebarText.value = p.sidebarText || p.text;
                      if (themeSidebarAccent) themeSidebarAccent.value = p.sidebarAccent || p.accent;
+                     if (themeBulletColor) themeBulletColor.value = p.bulletColor || p.accent;
+                     if (bulletColorInput) bulletColorInput.value = p.bulletColor || p.accent;
                      applyTheme(p);
                  });
                 themePresets.appendChild(sw);
@@ -2310,6 +2505,7 @@ function applyTheme(t) {
                  bg: t.bg || "",
                  text: t.text || "",
                  accent: t.accent || "",
+                 bulletColor: t.bulletColor || "",
                  sidebarBg: t.sidebarBg || t.bg || "",
                  sidebarText: t.sidebarText || t.text || "",
                  sidebarAccent: t.sidebarAccent || t.accent || "",
@@ -2328,6 +2524,7 @@ function applyTheme(t) {
              if (document.body) document.body.style.background = "#ffffff";
              if (viewTitle) viewTitle.style.color = currentTheme.accent || "";
              if (viewContent) viewContent.style.color = currentTheme.text || "";
+             if (viewContent) viewContent.style.setProperty("--doc-bullet-color", currentTheme.bulletColor || currentTheme.accent || "#2563eb");
              if (editTitle) editTitle.style.color = currentTheme.accent || "";
              if (editContent) editContent.style.color = currentTheme.text || "";
              const activeNav = document.querySelector(".doc-nav-page.active");
@@ -2348,6 +2545,7 @@ function readThemeInputs() {
                  bg: themeBg ? themeBg.value : "",
                  text: themeText ? themeText.value : "",
                  accent: themeAccent ? themeAccent.value : "",
+                 bulletColor: themeBulletColor ? themeBulletColor.value : (bulletColorInput ? bulletColorInput.value : ""),
                  sidebarBg: themeSidebarBg ? themeSidebarBg.value : "",
                  sidebarText: themeSidebarText ? themeSidebarText.value : "",
                  sidebarAccent: themeSidebarAccent ? themeSidebarAccent.value : ""
@@ -2359,6 +2557,9 @@ function readThemeInputs() {
              if (themeBg) themeBg.value = t.bg || "#ffffff";
              if (themeText) themeText.value = t.text || "#334155";
              if (themeAccent) themeAccent.value = t.accent || "#2563eb";
+             const bulletValue = t.bulletColor || t.accent || "#2563eb";
+             if (themeBulletColor) themeBulletColor.value = bulletValue;
+             if (bulletColorInput) bulletColorInput.value = bulletValue;
              if (themeSidebarBg) themeSidebarBg.value = t.sidebarBg || t.bg || "#ffffff";
              if (themeSidebarText) themeSidebarText.value = t.sidebarText || t.text || "#334155";
              if (themeSidebarAccent) themeSidebarAccent.value = t.sidebarAccent || t.accent || "#2563eb";
@@ -2397,6 +2598,7 @@ function readThemeInputs() {
         }
 
         async function persistTheme() {
+            if (!canEditDocuments) return false;
             if (!localSupabase || !currentDoc) return false;
             const { error } = await localSupabase
                 .from("documents")
@@ -2458,8 +2660,15 @@ function readThemeInputs() {
 
                 try {
                     const { data: { user } } = await localSupabase.auth.getUser();
-                    if (user) {
-                        const userEmail = user.email;
+                    let userEmail = (user && user.email) || "";
+                    let userId = (user && user.id) || null;
+                    if (!userEmail) {
+                        try {
+                            const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                            if (discordUser && discordUser.email) userEmail = discordUser.email;
+                        } catch (e) {}
+                    }
+                    if (userEmail || userId) {
 
                         let communityPro = false;
                         try {
@@ -2468,7 +2677,52 @@ function readThemeInputs() {
                                 .select("creator_email, name, pro")
                                 .eq("id", data.community_id)
                                 .maybeSingle();
-                            isOwner = !!(community && community.creator_email === userEmail);
+                            const isCreator = !!(community && userEmail && (community.creator_email || "").trim().toLowerCase() === userEmail.trim().toLowerCase());
+                            const isGod = userEmail === "oceanviewrp1@gmail.com";
+                            let hasDocumentsPermission = false;
+                            if (!isCreator && !isGod && data.community_id) {
+                                try {
+                                    let roleAssignments = null;
+                                    if (userId) {
+                                        const byId = await localSupabase
+                                            .from("member_roles")
+                                            .select("role_id")
+                                            .eq("community_id", data.community_id)
+                                            .eq("user_id", userId);
+                                        roleAssignments = byId.data;
+                                    }
+                                    if ((!roleAssignments || roleAssignments.length === 0) && userEmail) {
+                                        const { data: userRow } = await localSupabase
+                                            .from("users")
+                                            .select("id")
+                                            .ilike("email", userEmail)
+                                            .maybeSingle();
+                                        if (userRow && userRow.id && userRow.id !== userId) {
+                                            const byEmail = await localSupabase
+                                                .from("member_roles")
+                                                .select("role_id")
+                                                .eq("community_id", data.community_id)
+                                                .eq("user_id", userRow.id);
+                                            roleAssignments = byEmail.data;
+                                        }
+                                    }
+                                    if (Array.isArray(roleAssignments) && roleAssignments.length > 0) {
+                                        const roleIds = roleAssignments.map((r) => r.role_id);
+                                        const { data: rolesData } = await localSupabase
+                                            .from("roles")
+                                            .select("permissions")
+                                            .in("id", roleIds);
+                                        hasDocumentsPermission = (rolesData || []).some((r) => {
+                                            const perms = ((r.permissions || "").split(",").map((p) => p.trim()));
+                                            return perms.includes("documents") || perms.includes("full") || perms.includes("admin");
+                                        });
+                                    }
+                                } catch (err) {
+                                    console.error("Documents permission check failed:", err);
+                                }
+                            }
+                            canEditDocuments = isCreator || isGod || hasDocumentsPermission;
+                            isOwner = canEditDocuments;
                             communityPro = !!(community && community.pro === true);
                             currentCommunityName = (community && community.name) || "";
                         } catch (err) {
@@ -2492,13 +2746,22 @@ function readThemeInputs() {
                     sidebarSub.textContent = depts.length ? depts.join(", ") : "";
                 }
                 if (layoutEl) layoutEl.style.display = "flex";
-                if (addBtns) addBtns.style.display = "flex";
+                if (addBtns) addBtns.style.display = canEditDocuments ? "flex" : "none";
                 if (copyLinkBtn) copyLinkBtn.style.display = "inline-block";
 
                 buildPresets();
                 renderSidebar();
                 renderMainView();
                 loadTheme();
+                if (params.get("edit") === "1" && canEditDocuments) {
+                    const firstPage = pages.find((e) => e.type === "page");
+                    if (firstPage) {
+                        selectedId = firstPage.id;
+                        showingOverview = false;
+                        renderMainView();
+                        enterEditMode();
+                    }
+                }
             } catch (err) {
                 console.error("Init failed:", err);
                 showFullscreenMessage("Failed to load document.");
@@ -2510,6 +2773,12 @@ function readThemeInputs() {
         if (cancelBtn) cancelBtn.addEventListener("click", () => { editing = false; exitEditMode(); });
         if (saveBtn) saveBtn.addEventListener("click", savePage);
         if (bulletsBtn) bulletsBtn.addEventListener("click", toggleBullets);
+        if (editContent) {
+            editContent.addEventListener("keydown", handleBulletEnter);
+            editContent.addEventListener("keyup", updateBulletsBtnState);
+            editContent.addEventListener("click", updateBulletsBtnState);
+            editContent.addEventListener("focus", updateBulletsBtnState);
+        }
         if (dropdownBtn) dropdownBtn.addEventListener("click", toggleDropdown);
         if (addNoteBtn) addNoteBtn.addEventListener("click", toggleNoteComposer);
         if (noteComposerAddBtn) noteComposerAddBtn.addEventListener("click", queuePendingNote);
@@ -2536,6 +2805,18 @@ function readThemeInputs() {
         if (themeBg) themeBg.addEventListener("input", () => applyTheme(readThemeInputs()));
         if (themeText) themeText.addEventListener("input", () => applyTheme(readThemeInputs()));
         if (themeAccent) themeAccent.addEventListener("input", () => applyTheme(readThemeInputs()));
+        [bulletColorInput, themeBulletColor].filter(Boolean).forEach((inp) => {
+            inp.addEventListener("input", () => {
+                [bulletColorInput, themeBulletColor].filter(Boolean).forEach((other) => { if (other !== inp) other.value = inp.value; });
+                applyTheme(readThemeInputs());
+            });
+            inp.addEventListener("change", async () => {
+                applyTheme(readThemeInputs());
+                saveThemeLocal(currentTheme);
+                const ok = await persistTheme();
+                if (ok) showStatus("Bullet dot color saved.", "success");
+            });
+        });
         if (themeSaveBtn) themeSaveBtn.addEventListener("click", saveTheme);
         if (themeResetBtn) themeResetBtn.addEventListener("click", resetTheme);
         document.addEventListener("click", (e) => {
