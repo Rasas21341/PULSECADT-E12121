@@ -5764,54 +5764,57 @@ if (joinCommunityCenteredBtn) {
 </div>
 
     <script>
-        // App update checker
+        // App update checker - auto reloads when a new version is deployed
         (function () {
             const updatePopup = document.getElementById("updatePopup");
             const updateNowBtn = document.getElementById("updateNow");
             const updateLaterBtn = document.getElementById("updateLater");
 
-            if (!updatePopup || !("serviceWorker" in navigator)) return;
+            if (!("serviceWorker" in navigator)) return;
 
-            function showUpdate() {
-                updatePopup.classList.add("open");
+            let reloaded = false;
+
+            function reloadApp() {
+                if (reloaded) return;
+                reloaded = true;
+                window.location.reload();
             }
 
-            function hideUpdate() {
-                updatePopup.classList.remove("open");
-            }
+            // Listen for update-ready message from the service worker
+            navigator.serviceWorker.addEventListener("message", (event) => {
+                if (event.data && event.data.type === "APP_UPDATE_READY") {
+                    reloadApp();
+                }
+            });
 
             if (updateNowBtn) {
                 updateNowBtn.addEventListener("click", () => {
-                    if (navigator.serviceWorker.controller) {
-                        navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
-                    }
-                    window.location.reload();
+                    reloadApp();
                 });
             }
 
             if (updateLaterBtn) {
-                updateLaterBtn.addEventListener("click", hideUpdate);
+                updateLaterBtn.addEventListener("click", () => {
+                    updatePopup.classList.remove("open");
+                });
             }
 
             // Check for updates on load
             navigator.serviceWorker.register("/sw.js").then((registration) => {
-                // Check for updates periodically and on load
                 registration.update().then(() => {
                     const waitingWorker = registration.waiting;
-                    if (waitingWorker) {
-                        showUpdate();
+                    if (waitingWorker && !reloaded) {
+                        updatePopup.classList.add("open");
                     }
                 });
 
-                // Listen for new SW found (updatefound)
                 registration.addEventListener("updatefound", () => {
                     const newWorker = registration.installing;
                     if (!newWorker) return;
 
                     newWorker.addEventListener("statechange", () => {
-                        if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                            // New version installed and waiting to activate
-                            showUpdate();
+                        if (newWorker.state === "installed" && navigator.serviceWorker.controller && !reloaded) {
+                            updatePopup.classList.add("open");
                         }
                     });
                 });

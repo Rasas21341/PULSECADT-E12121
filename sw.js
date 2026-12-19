@@ -32,6 +32,12 @@ self.addEventListener("activate", (event) => {
       ))
       .then(() => self.clients.claim())
   );
+  // Notify all open clients that a new version is active and they should reload
+  self.clients.matchAll().then((clients) => {
+    clients.forEach((client) => {
+      client.postMessage({ type: "APP_UPDATE_READY" });
+    });
+  });
 });
 
 self.addEventListener("fetch", (event) => {
