@@ -2698,6 +2698,10 @@
                   <input type="text" id="editDeptPasscode" placeholder="Passcode" />
               </div>
               <div class="field">
+                  <label for="editDeptHourlyPay">Hourly Pay ($)</label>
+                  <input type="number" id="editDeptHourlyPay" placeholder="0.00" min="0" step="0.01" />
+              </div>
+              <div class="field">
                   <label for="editDeptColor">Department Color</label>
                   <input type="color" id="editDeptColor" value="#2563eb" style="height:44px; padding:4px; cursor:pointer;" />
               </div>
@@ -5240,10 +5244,11 @@ async function addDepartment(name, passcode, banner, type, color) {
                          async function editDepartment(department) {
                              if (!department || !localSupabase) return;
                              const editModal = document.getElementById("editDepartmentModal");
-                             const editDeptName = document.getElementById("editDeptName");
-                             const editDeptType = document.getElementById("editDeptType");
-                              const editDeptPasscode = document.getElementById("editDeptPasscode");
-                              const editDeptColor = document.getElementById("editDeptColor");
+                              const editDeptName = document.getElementById("editDeptName");
+                              const editDeptType = document.getElementById("editDeptType");
+                               const editDeptPasscode = document.getElementById("editDeptPasscode");
+                               const editDeptHourlyPay = document.getElementById("editDeptHourlyPay");
+                               const editDeptColor = document.getElementById("editDeptColor");
                               const editDeptBanner = document.getElementById("editDeptBanner");
                              const editDeptBannerPreview = document.getElementById("editDeptBannerPreview");
                              const editDeptSubmitBtn = document.getElementById("editDeptSubmitBtn");
@@ -5256,7 +5261,8 @@ async function addDepartment(name, passcode, banner, type, color) {
                              
                               if (editDeptName) editDeptName.value = department.name || "";
                               if (editDeptType) editDeptType.value = department.type || "Police";
-                              if (editDeptPasscode) editDeptPasscode.value = department.passcode || "";
+                               if (editDeptPasscode) editDeptPasscode.value = department.passcode || "";
+                               if (editDeptHourlyPay) editDeptHourlyPay.value = department.hourly_pay != null ? Number(department.hourly_pay) : "";
                               if (editDeptColor) {
                                   const savedColor = String(department.color || department.department_color || "").trim();
                                   editDeptColor.value = /^#[0-9a-fA-F]{6}$/.test(savedColor) ? savedColor : getDepartmentColors(department.type || "Police").color;
@@ -5302,6 +5308,7 @@ async function addDepartment(name, passcode, banner, type, color) {
                                  const newName = editDeptName ? editDeptName.value.trim() : "";
                                  const newType = editDeptType ? editDeptType.value : "Other";
                                  const newPasscode = editDeptPasscode ? editDeptPasscode.value.trim() : "";
+                                 const newHourlyPay = editDeptHourlyPay ? editDeptHourlyPay.value.trim() : "";
                                  
                                  if (!newName) {
                                      if (editDeptError) { editDeptError.textContent = "Department name is required."; editDeptError.style.display = "block"; }
@@ -5312,6 +5319,8 @@ async function addDepartment(name, passcode, banner, type, color) {
                                      const payload = { name: newName, type: newType };
                                      if (newPasscode) payload.passcode = newPasscode;
                                      else payload.passcode = null;
+                                     if (newHourlyPay !== "") payload.hourly_pay = Number(newHourlyPay);
+                                     else payload.hourly_pay = 0;
                                      if (currentBanner !== null) payload.banner = currentBanner;
                                      const pickedColor = editDeptColor ? String(editDeptColor.value || "").trim() : "";
                                      if (/^#[0-9a-fA-F]{6}$/.test(pickedColor)) payload.color = pickedColor;
