@@ -6809,7 +6809,7 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
                      if (departmentList) departmentList.style.display = "none";
                       if (savedDept && departmentList) departmentList.style.display = "block";
                      document.getElementById("mdtCivilianBtn")?.addEventListener("click", () => {
-                         window.open(`/civilian.html?communityId=${id}`, "_blank");
+                          window.location.href = `/civilian.html?communityId=${id}`;
                      });
                     document.getElementById("mdtDepartmentBtn")?.addEventListener("click", () => {
                         departmentList?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -6933,7 +6933,7 @@ document.getElementById("mdtJoinDeptBtn")?.addEventListener("click", async () =>
 
                 contentEl.querySelectorAll(".role-btn[data-role='Civilian']").forEach((btn) => {
                     btn.addEventListener("click", () => {
-                        window.open(`/civilian.html?communityId=${currentCommunityId}`, "_blank");
+                        window.location.href = `/civilian.html?communityId=${currentCommunityId}`;
                     });
                 });
             } catch (err) {
