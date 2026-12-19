@@ -1384,6 +1384,70 @@ const userDepartment = await getUserDepartment();
             developmentBoardBtn.addEventListener("click", loadDevelopmentBoard);
         }
 
+        async function loadUserLookup() {
+            const staff = await ensureStaff();
+            if (!staff.allowed) return;
+            pageTitle.textContent = "User Lookup";
+            contentEl.innerHTML = `
+                <div class="user-lookup-card">
+                    <h2>User Lookup</h2>
+                    <p>Search for a user by their Supabase user ID.</p>
+                    <div class="lookup-field">
+                        <input type="text" id="lookupUserIdInput" placeholder="Enter user ID..." />
+                        <button type="button" class="verified-btn" id="lookupUserBtn">Lookup</button>
+                    </div>
+                    <div id="lookupResult"></div>
+                </div>
+            `;
+
+            const lookupUserBtn = document.getElementById("lookupUserBtn");
+            const lookupUserIdInput = document.getElementById("lookupUserIdInput");
+            const lookupResult = document.getElementById("lookupResult");
+
+            if (lookupUserBtn) {
+                lookupUserBtn.addEventListener("click", async () => {
+                    const userId = (lookupUserIdInput ? lookupUserIdInput.value : "").trim();
+                    if (!userId) {
+                        if (lookupResult) lookupResult.innerHTML = '<div class="empty">Please enter a user ID.</div>';
+                        return;
+                    }
+                    if (lookupResult) lookupResult.innerHTML = '<div class="empty">Searching...</div>';
+                    try {
+                        const { data, error } = await localSupabase
+                            .from("users")
+                            .select("*")
+                            .eq("id", userId)
+                            .maybeSingle();
+                        if (error) throw error;
+                        if (!data) {
+                            if (lookupResult) lookupResult.innerHTML = '<div class="empty">No user found with that ID.</div>';
+                            return;
+                        }
+                        const esc = (t) => (t || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                        let html = `<table><tr><th>Field</th><th>Value</th></tr>`;
+                        html += `<tr><td>ID</td><td style="font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;">${esc(data.id)}</td></tr>`;
+                        html += `<tr><td>Email</td><td>${esc(data.email)}</td></tr>`;
+                        html += `<tr><td>Department</td><td>${esc(data.department || "None")}</td></tr>`;
+                        html += `<tr><td>Created At</td><td>${data.created_at ? new Date(data.created_at).toLocaleString() : "N/A"}</td></tr>`;
+                        html += `<tr><td>Updated At</td><td>${data.updated_at ? new Date(data.updated_at).toLocaleString() : "N/A"}</td></tr>`;
+                        html += `</table>`;
+                        if (lookupResult) lookupResult.innerHTML = html;
+                    } catch (err) {
+                        console.error("User lookup failed:", err);
+                        if (lookupResult) lookupResult.innerHTML = `<div class="empty">Lookup failed: ${err.message}</div>`;
+                    }
+                });
+            }
+
+            if (lookupUserIdInput) {
+                lookupUserIdInput.addEventListener("keypress", (e) => {
+                    if (e.key === "Enter") {
+                        lookupUserBtn.click();
+                    }
+                });
+            }
+        }
+
         async function loadApplications() {
             const staff = await ensureStaff();
             if (!staff.allowed) return;
