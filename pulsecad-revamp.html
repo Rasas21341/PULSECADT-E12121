@@ -2294,6 +2294,16 @@ enable-ga="false"
 ></call-us>--> 
 <script defer src="https://downloads-global.3cx.com/downloads/livechatandtalk/v1/callus.js" id="tcx-callus-js" charset="utf-8"></script>
 <body>
+    <div id="updatePopup">
+        <div class="update-card">
+            <h2>Update Available</h2>
+            <p>A new version of PulseCAD is available. Reload to get the latest features and fixes.</p>
+            <div class="update-actions">
+                <button type="button" class="update-btn secondary" id="updateLater">Later</button>
+                <button type="button" class="update-btn primary" id="updateNow">Update</button>
+            </div>
+        </div>
+    </div>
     <canvas id="snowCanvas"></canvas>
     </div>
     <div class="top-left-logo" id="topLeftLogo" aria-label="PulseCAD">
@@ -5752,6 +5762,64 @@ if (joinCommunityCenteredBtn) {
     <button type="button" class="advent-btn secondary">Close</button>
   </div>
 </div>
+
+    <script>
+        // App update checker
+        (function () {
+            const updatePopup = document.getElementById("updatePopup");
+            const updateNowBtn = document.getElementById("updateNow");
+            const updateLaterBtn = document.getElementById("updateLater");
+
+            if (!updatePopup || !("serviceWorker" in navigator)) return;
+
+            function showUpdate() {
+                updatePopup.classList.add("open");
+            }
+
+            function hideUpdate() {
+                updatePopup.classList.remove("open");
+            }
+
+            if (updateNowBtn) {
+                updateNowBtn.addEventListener("click", () => {
+                    if (navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
+                    }
+                    window.location.reload();
+                });
+            }
+
+            if (updateLaterBtn) {
+                updateLaterBtn.addEventListener("click", hideUpdate);
+            }
+
+            // Check for updates on load
+            navigator.serviceWorker.register("/sw.js").then((registration) => {
+                // Check for updates periodically and on load
+                registration.update().then(() => {
+                    const waitingWorker = registration.waiting;
+                    if (waitingWorker) {
+                        showUpdate();
+                    }
+                });
+
+                // Listen for new SW found (updatefound)
+                registration.addEventListener("updatefound", () => {
+                    const newWorker = registration.installing;
+                    if (!newWorker) return;
+
+                    newWorker.addEventListener("statechange", () => {
+                        if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                            // New version installed and waiting to activate
+                            showUpdate();
+                        }
+                    });
+                });
+            }).catch((err) => {
+                console.warn("Service worker registration failed:", err);
+            });
+        })();
+    </script>
 
 </body>
 </html>
