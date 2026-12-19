@@ -1360,6 +1360,21 @@
              color: #ff4d4d;
          }
 
+         .phone-reset {
+             background: transparent;
+             border: none;
+             color: #ffffff;
+             font-size: 18px;
+             line-height: 1;
+             cursor: pointer;
+             padding: 0 6px;
+             margin-right: 8px;
+         }
+
+         .phone-reset:hover {
+             color: #4da6ff;
+         }
+
          .phone-body {
              flex: 1;
              padding: 16px;
@@ -3961,6 +3976,7 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
             phone.innerHTML = `
                 <div class="phone-header" id="phoneHeader">
                     <div class="phone-title">Phone</div>
+                    <button type="button" class="phone-reset" id="phoneReset">↺</button>
                     <button type="button" class="phone-close" id="phoneClose">×</button>
                 </div>
                 <div class="phone-body">
@@ -3978,6 +3994,7 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
 
             const header = document.getElementById("phoneHeader");
             const closeBtn = document.getElementById("phoneClose");
+            const resetBtn = document.getElementById("phoneReset");
             const timeEl = document.getElementById("phoneTime");
             let isDragging = false;
             let startX, startY, initialX, initialY;
@@ -3996,14 +4013,24 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
                 phone.style.transform = "translate(-50%, 0)";
             }
 
+            function resetPhone() {
+                phone.style.left = "50%";
+                phone.style.top = "20%";
+                phone.style.transform = "translate(-50%, 0)";
+            }
+
             function closePhone() {
                 phone.style.display = "none";
             }
 
             if (closeBtn) closeBtn.addEventListener("click", closePhone);
+            if (resetBtn) resetBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                resetPhone();
+            });
 
             header.addEventListener("mousedown", (e) => {
-                if (e.target === closeBtn) return;
+                if (e.target === closeBtn || e.target === resetBtn) return;
                 isDragging = true;
                 startX = e.clientX;
                 startY = e.clientY;

@@ -1,4 +1,5 @@
-const CACHE_NAME = "pulsecad-v1";
+const CACHE_NAME = "pulsecad-v2";
+const APP_VERSION = "2.0.0";
 const ICONS = [
   "/assets/icon-192.png",
   "/assets/icon-512.png",
@@ -57,4 +58,11 @@ self.addEventListener("fetch", (event) => {
       });
     }).catch(() => cached || new Response("Offline", { status: 503 }))
   );
+});
+
+// Notify clients when a new version is ready
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "GET_VERSION") {
+    event.ports[0].postMessage({ version: APP_VERSION, cache: CACHE_NAME });
+  }
 });
