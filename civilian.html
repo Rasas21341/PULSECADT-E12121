@@ -1313,7 +1313,89 @@
              background: #f1f5f9;
              color: #0f172a;
          }
-     </style>
+
+         .phone-gui {
+             position: fixed;
+             z-index: 9999;
+             width: 320px;
+             height: 560px;
+             background: #1a1a1a;
+             border-radius: 34px;
+             border: 4px solid #2d2d2d;
+             box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+             display: flex;
+             flex-direction: column;
+             transition: left 0.2s, top 0.2s;
+             cursor: default;
+         }
+
+         .phone-header {
+             display: flex;
+             align-items: center;
+             justify-content: space-between;
+             padding: 14px 18px;
+             border-bottom: 2px solid #3d3d3d;
+             border-radius: 30px 30px 0 0;
+             background: #252525;
+             cursor: move;
+         }
+
+         .phone-title {
+             color: #ffffff;
+             font-size: 16px;
+             font-weight: 700;
+         }
+
+         .phone-close {
+             background: transparent;
+             border: none;
+             color: #ffffff;
+             font-size: 24px;
+             line-height: 1;
+             cursor: pointer;
+             padding: 0 6px;
+         }
+
+         .phone-close:hover {
+             color: #ff4d4d;
+         }
+
+         .phone-body {
+             flex: 1;
+             padding: 16px;
+             overflow: hidden;
+             display: flex;
+             flex-direction: column;
+             background: #000000;
+             border-radius: 0 0 30px 30px;
+         }
+
+         .phone-status {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             margin-bottom: 14px;
+             color: #ffffff;
+             font-size: 12px;
+         }
+
+         .phone-time {
+             font-weight: 700;
+         }
+
+         .phone-content {
+             flex: 1;
+             color: #888888;
+             font-size: 14px;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+         }
+
+         .phone-empty {
+             opacity: 0.6;
+         }
+      </style>
  </head>
  <body>
      <div class="container">
@@ -3955,11 +4037,6 @@ const civilianSharedAccountDeposit = document.getElementById("civilianSharedAcco
             });
         })();
 
-        document.querySelectorAll(".modal-overlay").forEach((overlay) => {
-            overlay.classList.remove("open");
-        });
-        const licenseCard = document.getElementById("licenseCard");
-        if (licenseCard) licenseCard.classList.remove("open");
     </script>
 </body>
 </html>
