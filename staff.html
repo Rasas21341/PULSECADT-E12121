@@ -924,15 +924,44 @@ let html = `<input type="text" class="search-box" id="serverSearch" placeholder=
                             return;
                         }
                         const id = btn.getAttribute("data-id");
-                        const { error } = await localSupabase
-                            .from("communities")
-                            .delete()
-                            .eq("id", id);
-                        if (error) {
-                            alert("Failed to delete server: " + error.message);
-                            return;
+                        if (!confirm("Are you sure you want to delete this community? This cannot be undone.")) return;
+
+                        // Check if Supabase user is authenticated
+                        const { data: { user } } = await localSupabase.auth.getUser();
+                        if (!user) {
+                            // Check Discord key issuer as fallback for management
+                            const discordUser = JSON.parse(localStorage.getItem("discord_user") || "null");
+                            const discordUsername = (discordUser?.username || discordUser?.global_name || "").toLowerCase();
+                            const discordDiscriminator = discordUser?.discriminator && discordUser?.discriminator !== "0" ? "#" + discordUser.discriminator : "";
+                            const fullDiscordName = discordUsername + discordDiscriminator;
+                            if (fullDiscordName !== "theboyrp1234_official1") {
+                                alert("You must be logged into Supabase to delete communities. Please log in with your email account.");
+                                return;
+                            }
                         }
-                        loadServers();
+
+                        try {
+                            console.log("Attempting to delete community:", id);
+                            const { error, data } = await localSupabase
+                                .from("communities")
+                                .delete()
+                                .eq("id", id)
+                                .select();
+                            console.log("Delete result:", { error, data });
+                            if (error) {
+                                alert("Failed to delete server: " + error.message);
+                                return;
+                            }
+                            if (!data || data.length === 0) {
+                                alert("No community found with that ID. It may have already been deleted.");
+                                loadServers();
+                                return;
+                            }
+                            loadServers();
+                        } catch (err) {
+                            alert("Failed to delete server: " + (err.message || err));
+                            console.error("Delete community failed:", err);
+                        }
                     });
                 });
 
