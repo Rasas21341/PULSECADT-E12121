@@ -40,10 +40,10 @@
     overlay.innerHTML =
       '<div class="plk-card">' +
         '<div class="plk-icon">' + lockSvg + '</div>' +
-        '<div class="plk-badge">Desktop Locked</div>' +
-        '<h1>Site Under Maintenance</h1>' +
-        '<p>PulseCAD is currently locked for desktop access. Enter a valid dev code to continue.</p>' +
-        '<div class="plk-hint">Please contact an administrator for a dev unlock code.</div>' +
+        '<div class="plk-badge">Version 2.00 Coming Soon</div>' +
+        '<h1>PulseCAD Version 2.00</h1>' +
+        '<p>We&rsquo;re actively working on PulseCAD Version 2.00. The new site isn&rsquo;t available yet &mdash; thanks for your patience while we build it.</p>' +
+        '<div class="plk-hint">Version 2.00 is in development. Please check back soon.</div>' +
         '<div class="plk-dev"><button class="plk-dev-btn" id="plkDevBtn">Enter dev code</button></div>' +
         '<div class="plk-dev-wrap" id="plkDevWrap">' +
           '<input type="text" class="plk-dev-input" id="plkDevInput" placeholder="Dev code" maxlength="16" autocomplete="off">' +
