@@ -5759,38 +5759,6 @@ if (joinCommunityCenteredBtn) {
   var origAdd=DOMTokenList.prototype.add;})();
 </script>
 
-<!-- Create Community Modal -->
-<div class="cc-modal-overlay" id="ccModalOverlay" style="display:none;">
-  <div class="cc-modal">
-    <div class="cc-modal-header">
-      <div class="cc-modal-title">Create Community</div>
-      <button type="button" class="cc-modal-close" id="ccModalClose">&times;</button>
-    </div>
-    <div class="cc-modal-body">
-      <div class="cc-error" id="ccModalError"></div>
-      <div class="cc-modal-field">
-        <label class="cc-modal-label">Discord Server</label>
-        <select class="cc-modal-select" id="ccServerSelect">
-          <option value="">Loading servers...</option>
-        </select>
-        <div class="cc-modal-hint">Select the Discord server this community is for.</div>
-      </div>
-      <div class="cc-modal-field">
-        <label class="cc-modal-label">Community Name</label>
-        <input type="text" class="cc-modal-input" id="ccNameInput" placeholder="e.g. Ocean View RP" />
-      </div>
-      <div class="cc-modal-field">
-        <label class="cc-modal-label">Description</label>
-        <input type="text" class="cc-modal-input" id="ccDescInput" placeholder="Optional description" />
-      </div>
-    </div>
-    <div class="cc-modal-footer">
-      <button type="button" class="cc-btn-cancel" id="ccModalCancel">Cancel</button>
-      <button type="button" class="cc-btn-create" id="ccModalCreate">Create Community</button>
-    </div>
-  </div>
-</div>
-
 <div class="advent-popup" id="adventPopup">
   <div class="advent-modal">
     <button type="button" class="advent-modal-close" aria-label="Close">×</button>
