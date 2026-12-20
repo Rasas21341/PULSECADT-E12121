@@ -77,12 +77,11 @@
           return;
         }
         var code = devInput.value || '';
-        if (window.__pulseDevCode.check(code)) {
+            if (window.__pulseDevCode.check(code)) {
           devMsg.textContent = '';
           devWrap.style.display = 'none';
           document.documentElement.classList.remove('pulse-desktop-locked');
           if (overlay) overlay.style.display = 'none';
-          localStorage.setItem('pulseDesktopUnlocked', '1');
         } else {
           devMsg.textContent = 'Invalid code.';
           devInput.value = '';
