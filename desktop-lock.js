@@ -92,7 +92,6 @@
   }
 
   function apply() {
-    if (localStorage.getItem('pulseDesktopUnlocked') === '1') return;
     var blocked = mq.matches;
     document.documentElement.classList.toggle('pulse-desktop-locked', blocked);
     if (blocked) ensureOverlay();
