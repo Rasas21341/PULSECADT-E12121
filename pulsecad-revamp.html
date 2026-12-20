@@ -4209,6 +4209,14 @@ if (loggedInScreen) loggedInScreen.classList.remove("open");
                 console.log("[cc] insert result:", { insertData, error });
                 if (error) throw error;
                 if (insertData) {
+                    // Auto-add creator as a member so the community shows up on reload
+                    if (account.userId) {
+                        await localSupabase
+                            .from("user_communities")
+                            .insert([{ user_id: account.userId, community_id: insertData.id }])
+                            .then(() => undefined)
+                            .catch(() => undefined);
+                    }
                     addCommunityCard(name, insertData.description || "Community", false, insertData.id, true, !!insertData.verification_requested, !!insertData.suspended, !!insertData.members_only, insertData.banner, !!insertData.partner);
                 }
                 return insertData;
@@ -4699,7 +4707,7 @@ if (action === "leave") {
 
                         let community;
                         if (localSupabase && account.email) {
-                            community = await saveCommunity(name, description, serverId, false);
+                            community = await saveCommunity(name, description, "", false, serverId);
                         } else {
                             const result = await requestDiscordPanelApi("create", {
                                 name: name,
