@@ -2662,6 +2662,39 @@ enable-ga="false"
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="announcements.js"></script>
+
+<!-- Create Community Modal -->
+<div class="cc-modal-overlay" id="ccModalOverlay" style="display:none;">
+  <div class="cc-modal">
+    <div class="cc-modal-header">
+      <div class="cc-modal-title">Create Community</div>
+      <button type="button" class="cc-modal-close" id="ccModalClose">&times;</button>
+    </div>
+    <div class="cc-modal-body">
+      <div class="cc-error" id="ccModalError"></div>
+      <div class="cc-modal-field">
+        <label class="cc-modal-label">Discord Server</label>
+        <select class="cc-modal-select" id="ccServerSelect">
+          <option value="">Loading servers...</option>
+        </select>
+        <div class="cc-modal-hint">Select the Discord server this community is for.</div>
+      </div>
+      <div class="cc-modal-field">
+        <label class="cc-modal-label">Community Name</label>
+        <input type="text" class="cc-modal-input" id="ccNameInput" placeholder="e.g. Ocean View RP" />
+      </div>
+      <div class="cc-modal-field">
+        <label class="cc-modal-label">Description</label>
+        <input type="text" class="cc-modal-input" id="ccDescInput" placeholder="Optional description" />
+      </div>
+    </div>
+    <div class="cc-modal-footer">
+      <button type="button" class="cc-btn-cancel" id="ccModalCancel">Cancel</button>
+      <button type="button" class="cc-btn-create" id="ccModalCreate">Create Community</button>
+    </div>
+  </div>
+</div>
+
     <script>
         const SUPABASE_URL = "https://zwdogalwbczdtvxvhrfd.supabase.co";
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3ZG9nYWx3YmN6ZHR2eHZocmZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2NTA2MjQsImV4cCI6MjA5OTIyNjYyNH0.baPVVTtW0d3FDC2pTd1P3d5aoIc2FZkaD-6bBvDPFWw";
