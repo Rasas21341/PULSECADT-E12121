@@ -61,6 +61,12 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
+        [data-theme="dark"] .documents-view {
+            background: var(--bg-body) !important;
+            border-color: var(--border) !important;
+            color: var(--text-main) !important;
+        }
+
         [data-theme="dark"] .sidebar,
         [data-theme="dark"] .modal,
         [data-theme="dark"] .members-view-header,
@@ -123,7 +129,14 @@
 
         [data-theme="dark"] .members-view-header,
         [data-theme="dark"] .modal-header,
-        [data-theme="dark"] .phone-header {
+        [data-theme="dark"] .phone-header,
+        [data-theme="dark"] .document-card {
+            background: var(--bg-surface) !important;
+        }
+
+        [data-theme="dark"] .documents-view .members-view-header {
+            background: transparent !important;
+        }
             border-bottom-color: var(--border) !important;
         }
 
