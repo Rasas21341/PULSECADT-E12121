@@ -28,12 +28,25 @@ CREATE POLICY "communities_anon_delete" ON communities
     USING (true);
 
 -- ============================================
--- Fix type mismatches before adding FK constraints
--- communities.id is bigint; shared_accounts.community_id is text
+-- Fix type mismatches and orphaned data
 -- ============================================
 
--- Convert shared_accounts.community_id from text to bigint
+-- 1. Delete orphaned shared_accounts rows where community_id doesn't exist in communities
+DELETE FROM shared_accounts
+WHERE community_id IS NOT NULL
+  AND community_id::text NOT IN (SELECT id::text FROM communities);
+
+-- 2. Convert shared_accounts.community_id from text to bigint
 ALTER TABLE shared_accounts ALTER COLUMN community_id TYPE bigint USING community_id::bigint;
+
+-- 3. Also clean up other tables that might have orphaned community_id references
+DELETE FROM departments WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM vehicles WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM penal_codes WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM roles WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM documents WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM applications WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
+DELETE FROM user_communities WHERE community_id IS NOT NULL AND community_id NOT IN (SELECT id FROM communities);
 
 -- ============================================
 -- Add ON DELETE CASCADE to foreign keys referencing communities
