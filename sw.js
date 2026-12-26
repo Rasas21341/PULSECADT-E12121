@@ -46,10 +46,18 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   const isIcon = url.origin === self.location.origin && url.pathname.startsWith("/assets/icon-");
+  const isHtml = request.mode === "navigate" || url.pathname.endsWith(".html");
+
   if (isIcon) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );
+    return;
+  }
+
+  // Always fetch HTML/navigation from network first so users get fresh pages
+  if (isHtml) {
+    event.respondWith(fetch(request));
     return;
   }
 
