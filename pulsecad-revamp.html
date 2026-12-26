@@ -4294,162 +4294,8 @@ if (action === "leave") {
             }
         }
 
-        // Advent Calendar (shows only when not signed in)
-        (function initAdventCalendar() {
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initAdventCalendar, { once: true });
-                return;
-            }
-
-            const grid = document.getElementById("adventGrid");
-            const popup = document.getElementById("adventPopup");
-            const openBtn = document.getElementById("adventOpenBtn");
-            if (!grid || !popup) return;
-
-            const ADVENT_DAYS = 13;
-            // Department Colors (Day 1 + community dashboard) come out at 10:30 AM EST on Dec 12, 2026 (15:30 UTC).
-            const DEPARTMENT_COLORS_RELEASE = new Date("2026-12-12T15:30:00Z");
-            function departmentColorsReleased() {
-                return new Date() >= DEPARTMENT_COLORS_RELEASE;
-            }
-
-            const prizes = [
-                { icon: "🎨", text: "Department Colors", desc: "Color-code your departments in the community dashboard: Police, Dispatch, Fire, Court and Other each get their own color." },
-                { icon: "⭐", text: "Bonus XP Boost", desc: "Double XP for your next session." },
-                { icon: "🎟️", text: "Redeem Ticket", desc: "One free community redeem ticket." },
-                { icon: "💎", text: "Gem Shard", desc: "A shard of premium currency." },
-                { icon: "🧢", text: "Exclusive Hat", desc: "Limited-edition winter hat." },
-                { icon: "🎫", text: "Fast Pass", desc: "Skip the queue once." },
-                { icon: "🦊", text: "Pet Fox", desc: "A loyal companion for your profile." },
-                { icon: "🪙", text: "500 Coins", desc: "Add some coins to your wallet." },
-                { icon: "🎧", text: "Support Badge", desc: "Show you helped the community." },
-                { icon: "🔮", text: "Mystery Box", desc: "What's inside? Open to find out." },
-                { icon: "🎨", text: "Theme Pack", desc: "Customize your look." },
-                { icon: "🏆", text: "Trophy", desc: "Display your achievement." },
-                { icon: "🎄", text: "Tree Ornament", desc: "Festive profile decoration." }
-            ];
-
-            const today = new Date();
-            let opened = [];
-            try {
-                opened = JSON.parse(localStorage.getItem("pulsecad_advent_opened_v13") || "[]");
-            } catch (_) {
-                opened = [];
-            }
-            let doorsRendered = false;
-            const doors = [];
-
-            function isDayUnlocked(day) {
-                if (day === 1 && !departmentColorsReleased()) return false;
-                const d = new Date(today.getFullYear(), 11, day, 0, 0, 0, 0);
-                return today >= d;
-            }
-
-            function updateReleaseNote() {
-                const note = document.getElementById("adventReleaseNote");
-                if (note) note.style.display = departmentColorsReleased() ? "none" : "block";
-            }
-
-            function renderDoors() {
-                if (doorsRendered) return;
-                doorsRendered = true;
-                grid.style.display = "grid";
-                if (openBtn) openBtn.style.display = "none";
-
-                for (let i = 1; i <= ADVENT_DAYS; i++) {
-                    const doorEl = document.createElement("div");
-                    doorEl.className = "advent-door";
-                    doorEl.dataset.day = i;
-
-                    const dayNumEl = document.createElement("div");
-                    dayNumEl.className = "advent-day";
-                    dayNumEl.textContent = "Day " + i;
-
-                    const iconEl = document.createElement("div");
-                    iconEl.className = "advent-icon";
-                    iconEl.textContent = prizes[i - 1]?.icon || "❓";
-
-                    doorEl.appendChild(dayNumEl);
-                    doorEl.appendChild(iconEl);
-                    grid.appendChild(doorEl);
-                    doors.push({ el: doorEl, day: i, prize: prizes[i - 1] || { icon: "❓", text: "Surprise", desc: "A mystery reward." } });
-                }
-                render();
-            }
-
-            function render() {
-                updateReleaseNote();
-                doors.forEach(({ el, day, prize }) => {
-                    const alreadyOpened = opened.includes(day);
-                    const unlocked = isDayUnlocked(day);
-                    el.classList.toggle("advent-door-day1", day === 1 && departmentColorsReleased());
-
-                    if (alreadyOpened) {
-                        el.classList.add("opened");
-                        el.classList.remove("locked");
-                        el.querySelector(".advent-day").textContent = "Day " + day + " ✓";
-                        el.onclick = null;
-                    } else if (unlocked) {
-                        el.classList.remove("opened", "locked");
-                        el.onclick = () => openDoor(day, prize);
-                    } else {
-                        el.classList.add("locked");
-                        el.classList.remove("opened");
-                        el.onclick = null;
-                    }
-                });
-            }
-
-            function openDoor(day, prize) {
-                if (opened.includes(day)) return;
-                if (!isDayUnlocked(day)) return;
-
-                opened.push(day);
-                try {
-                    localStorage.setItem("pulsecad_advent_opened_v13", JSON.stringify(opened));
-                } catch (_) {
-                    // Storage can be unavailable when tracking prevention is enabled.
-                }
-
-                const modal = popup.querySelector(".advent-modal");
-                const dayEl = modal.querySelector(".advent-modal-day");
-                const iconEl = modal.querySelector(".advent-modal-icon");
-                const contentEl = modal.querySelector(".advent-modal-content");
-                const descEl = modal.querySelector(".advent-modal-desc");
-
-                dayEl.textContent = "Day " + day;
-                iconEl.textContent = prize.icon;
-                contentEl.textContent = prize.text;
-                descEl.textContent = prize.desc;
-
-                popup.classList.add("open");
-                render();
-            }
-
-            popup.querySelector(".advent-modal-close").onclick = () => popup.classList.remove("open");
-            popup.querySelector(".advent-btn.secondary").onclick = () => popup.classList.remove("open");
-            popup.onclick = (e) => { if (e.target === popup) popup.classList.remove("open"); };
-
-            if (openBtn) {
-                openBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    renderDoors();
-                });
-            }
-            window.renderAdventDoors = renderDoors;
-
-            updateReleaseNote();
-            const msUntilRelease = DEPARTMENT_COLORS_RELEASE.getTime() - Date.now();
-            if (msUntilRelease > 0) {
-                setTimeout(() => {
-                    updateReleaseNote();
-                    if (doorsRendered) render();
-                }, msUntilRelease);
-            }
-        })();
-
         loadCommunities();
-
+        
         if (createCommunityCenteredBtn) {
             console.log("[cc] create btn found, setting up modal");
             const ccModalOverlay = document.getElementById("ccModalOverlay");
@@ -5420,40 +5266,8 @@ if (joinCommunityCenteredBtn) {
             tosDropdown.addEventListener("click", (e) => {
                 e.stopPropagation();
             });
-        }
+         }
 
-        const topbarAdventBtn = document.getElementById("topbarAdventBtn");
-        const adventOpenBtn = document.getElementById("adventOpenBtn");
-        function attachAdventHandlers() {
-            const adventPopup = document.getElementById("adventPopup");
-            if (topbarAdventBtn && adventPopup) {
-                topbarAdventBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    if (tosDropdown) tosDropdown.classList.remove("open");
-                    if (typeof window.renderAdventDoors === "function") window.renderAdventDoors();
-                    adventPopup.classList.toggle("open");
-                });
-                document.addEventListener("click", (e) => {
-                    if (adventPopup && !adventPopup.contains(e.target) && e.target !== topbarAdventBtn && e.target !== adventOpenBtn) {
-                        adventPopup.classList.remove("open");
-                    }
-                });
-                adventPopup.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                });
-            }
-            if (adventOpenBtn && adventPopup) {
-                adventOpenBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    adventPopup.classList.add("open");
-                });
-            }
-        }
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", attachAdventHandlers, { once: true });
-        } else {
-            attachAdventHandlers();
-        }
 
         function setTosDropdownVisible(visible) {
             const wrap = document.querySelector(".tos-dropdown-wrap");
@@ -5584,18 +5398,6 @@ if (joinCommunityCenteredBtn) {
   // toggle display on open/close via class
   var origAdd=DOMTokenList.prototype.add;})();
 </script>
-
-<div class="advent-popup" id="adventPopup">
-  <div class="advent-modal">
-    <button type="button" class="advent-modal-close" aria-label="Close">×</button>
-    <div class="advent-modal-day">Day 1</div>
-    <div class="advent-modal-icon">🎨</div>
-    <div class="advent-modal-content">Department Colors</div>
-    <div class="advent-modal-desc">Color-code your departments in the community dashboard: Police, Dispatch, Fire, Court and Other each get their own color.</div>
-    <button type="button" class="advent-btn">Claim</button>
-    <button type="button" class="advent-btn secondary">Close</button>
-  </div>
-</div>
 
     <script>
         // App update checker - auto reloads when a new version is deployed
